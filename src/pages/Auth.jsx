@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Cloud, LogIn, LogOut, Mail, ShieldCheck, User } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { supabaseConfigError } from '../lib/supabase';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 
 export default function Auth() {
@@ -23,6 +24,12 @@ export default function Auth() {
     <div className="mx-auto max-w-xl space-y-5">
       <SectionTitle jp="アカウント" bn="অ্যাকাউন্ট ・ ログイン" sub="Supabase auth দিয়ে প্রгреস সব ডিভাইসে sync করো" />
       <NeuCard>
+        {supabaseConfigError && (
+          <div className="neu-inset mb-4 rounded-2xl p-4 text-sm leading-7 text-accent">
+            ⚠️ Supabase কনফিগারেশন ঠিক নেই: {supabaseConfigError}<br />
+            `.env`-এর URL ও anon key ঠিক করে আবার build করো। অ্যাপটি এখন লোকাল মোডে চলছে।
+          </div>
+        )}
         {!supabaseEnabled && (
           <div className="neu-inset mb-4 rounded-2xl p-4 text-sm leading-7">
             <Cloud className="mb-2 text-accent" />
