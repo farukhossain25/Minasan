@@ -100,6 +100,19 @@ button{font-family:inherit;cursor:pointer;min-height:44px}
 .explain{display:none;margin-top:10px;font-size:14.5px;background:var(--chip);padding:10px 12px;border-radius:10px}
 .explain.show{display:block}
 .scorebar{font-weight:800;font-size:17px;margin:8px 0 14px}
+.progSummary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
+.progSummary .prow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.progSummary .pstats{font-weight:700;font-size:15.5px}
+.progSummary .pstats span{color:var(--muted);font-weight:600;font-size:14px}
+.progbar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin-top:10px}
+.progbar>div{height:100%;background:var(--good);border-radius:99px;transition:width .3s}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.pbtns button{border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink)}
+.pbtns button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
+.pbtns button.danger{background:var(--red);color:#fff;border-color:var(--red)}
+.lcard .pstatus{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--good)}
+.lcard .pstatus.mid{color:var(--teal)}
+.lcard .pstatus.seen{color:var(--muted)}
 /* A-Z */
 .letters{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0;position:sticky;top:118px;background:var(--bg);padding:6px 0;z-index:5}
 .letters a{min-width:36px;min-height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none;font-weight:800}
@@ -147,6 +160,7 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 4
   <section id="view-lessons">
     <h2 class="sectionTitle" id="gridTitle">N5 — Lesson 1 থেকে 25</h2>
     <p class="sectionSub">প্রতিটি লেসনে আলাদা করে আছে: শব্দভাণ্ডার (শব্দে ক্লিক = উচ্চারণ 🔊) • সহজ গ্রামার • Textbook বাক্য • Quiz। যেকোনো লেসনে ক্লিক করো।<br><span style="font-size:14px">Each lesson has vocabulary, easy grammar, textbook sentences &amp; quiz. Tap any lesson to open it.</span></p>
+    <div class="progSummary" id="progressSummary"></div>
     <div class="grid" id="lessonGrid"></div>
     <div id="lessonDetail"></div>
   </section>
@@ -296,15 +310,78 @@ var N4 = [
 ];
 </script>
 <script>
-/* ================= APP LOGIC ================= */
-var level='N5', currentLesson=null, currentTab='vocab', quizScore={}, bookLesson=1;
+/* ================= APP LOGIC + PERSISTENT PROGRESS (localStorage) ================= */
+var STORE_KEY='minasan_progress_v1';
+function defaultStore(){ return {v:1, level:'N5', quiz:{N5:{},N4:{}}, picks:{N5:{},N4:{}}, visited:{N5:{},N4:{}}, book:{N5:1,N4:1}, last:{N5:null,N4:null}}; }
+function loadStore(){
+  try{
+    var raw=localStorage.getItem(STORE_KEY); if(!raw) return defaultStore();
+    var p=JSON.parse(raw); if(!p||typeof p!=='object') return defaultStore();
+    var d=defaultStore();
+    if(p.level==='N5'||p.level==='N4') d.level=p.level;
+    if(p.quiz){ d.quiz.N5=p.quiz.N5||{}; d.quiz.N4=p.quiz.N4||{}; }
+    if(p.picks){ d.picks.N5=p.picks.N5||{}; d.picks.N4=p.picks.N4||{}; }
+    if(p.visited){ d.visited.N5=p.visited.N5||{}; d.visited.N4=p.visited.N4||{}; }
+    if(p.book){ d.book.N5=p.book.N5||1; d.book.N4=p.book.N4||1; }
+    if(p.last){ d.last.N5=p.last.N5||null; d.last.N4=p.last.N4||null; }
+    return d;
+  }catch(e){ return defaultStore(); }
+}
+var store=loadStore();
+function saveStore(){ try{ localStorage.setItem(STORE_KEY, JSON.stringify(store)); }catch(e){} }
+function savedQuizFor(lv,n){ var q=(store.quiz[lv]&&store.quiz[lv][n])?store.quiz[lv][n]:{}; var out={}; for(var k in q) out[k]=!!q[k]; return out; }
+function savedPicksFor(lv,n){ var q=(store.picks[lv]&&store.picks[lv][n])?store.picks[lv][n]:{}; var out={}; for(var k in q) out[k]=q[k]; return out; }
+function persistQuiz(){
+  if(!currentLesson) return;
+  store.quiz[level][currentLesson.n]=quizScore;
+  store.picks[level][currentLesson.n]=quizPicks;
+  store.visited[level][currentLesson.n]=true;
+  store.last[level]=currentLesson.n;
+  saveStore();
+}
+function lessonQuizStats(lv,n,total){
+  var q=(store.quiz[lv]&&store.quiz[lv][n])?store.quiz[lv][n]:null; if(!q) return null;
+  var done=Object.keys(q).length, right=0; for(var k in q) if(q[k]) right++;
+  return {done:done, right:right, total:total, complete:done>=total};
+}
+function overallStats(){
+  var totalLessons=0, completed=0, answered=0, correct=0;
+  ['N5','N4'].forEach(function(lv){ var arr=(lv==='N5'?N5:N4); arr.forEach(function(L){ totalLessons++; var st=lessonQuizStats(lv,L.n,L.q.length); if(st){ answered+=st.done; correct+=st.right; if(st.complete) completed++; } }); });
+  return {totalLessons:totalLessons, completed:completed, answered:answered, correct:correct};
+}
+var level=store.level||'N5', currentLesson=null, currentTab='vocab', quizScore={}, quizPicks={}, bookLesson=(store.book[level]||1);
+var resetArmed=false, resetTimer=null;
+function renderProgress(){
+  var el=document.getElementById('progressSummary'); if(!el) return;
+  var st=overallStats();
+  var pct=st.totalLessons?Math.round(st.completed/st.totalLessons*100):0;
+  var lastN=store.last[level];
+  var lastL=lastN?DATA()[lastN-1]:null;
+  var h='<div class="prow"><div class="pstats">📈 তোমার অগ্রগতি: '+st.completed+' / '+st.totalLessons+' লেসনের কুইজ সম্পন্ন <span>• মোট সঠিক উত্তর: '+st.correct+' / '+st.answered+'</span></div>'
+    +'<div class="pbtns">'
+    +(lastL?'<button class="primary" onclick="resumeLast()">▶ Continue — '+level+' Lesson '+lastN+': '+esc(lastL.t)+'</button>':'')
+    +'<button id="resetProgBtn" onclick="resetProgress()">🗑 '+(resetArmed?'নিশ্চিত? আবার চাপ দাও — সব মুছে যাবে':'Progress মুছে ফেলো')+'</button>'
+    +'</div></div>'
+    +'<div class="progbar" aria-label="Progress"><div style="width:'+pct+'%"></div></div>'
+    +'<div style="font-size:13px;color:var(--muted);margin-top:6px">'+pct+'% সম্পন্ন — কুইজের উত্তর দিলেই অগ্রগতি এই ডিভাইসে সেভ হয়ে থাকবে, পেজ রিলোড করলেও মুছবে না।</div>';
+  el.innerHTML=h;
+}
+function resumeLast(){ var n=store.last[level]; if(n) openLesson(n); }
+function resetProgress(){
+  if(!resetArmed){ resetArmed=true; renderProgress(); var b=document.getElementById('resetProgBtn'); if(b){ b.classList.add('danger'); } clearTimeout(resetTimer); resetTimer=setTimeout(function(){ resetArmed=false; renderProgress(); }, 3500); return; }
+  clearTimeout(resetTimer); resetArmed=false;
+  store=defaultStore(); store.level=level; saveStore();
+  quizScore={}; quizPicks={}; currentLesson=null; bookLesson=1;
+  document.getElementById('lessonDetail').innerHTML='';
+  renderGrid(); renderProgress(); renderBook();
+}
 function DATA(){ return level==='N5'?N5:N4; }
-function setLevel(lv){ stopSpeak(); level=lv; currentLesson=null; bookLesson=1; quizScore={};
+function setLevel(lv){ stopSpeak(); level=lv; store.level=lv; currentLesson=null; bookLesson=(store.book[lv]||1); quizScore={}; quizPicks={}; saveStore();
   document.getElementById('btnN5').classList.toggle('on', lv==='N5');
   document.getElementById('btnN4').classList.toggle('on', lv==='N4');
   document.getElementById('gridTitle').textContent = lv+' — Lesson 1 থেকে 25';
   document.getElementById('lessonDetail').innerHTML='';
-  renderGrid(); renderAZ(); renderGrammar(); renderBook(); }
+  renderGrid(); renderProgress(); renderAZ(); renderGrammar(); renderBook(); }
 var currentView='lessons';
 function showView(v, noScroll){
   if(v!==currentView) stopSpeak();
@@ -319,14 +396,21 @@ function showView(v, noScroll){
 function renderGrid(){
   var h='';
   DATA().forEach(function(L){
-    h+='<button class="lcard" onclick="openLesson('+L.n+')"><span class="num">Lesson '+L.n+'</span><h3>'+esc(L.t)+'</h3><div class="jpT jp">'+esc(L.jp)+'</div><p>'+esc(L.tb)+'</p><div class="meta">📖 '+L.v.length+' শব্দ • 📝 '+L.g.length+' গ্রামার • ❓ '+L.q.length+' কুইজ ›</div></button>';
+    var st=lessonQuizStats(level,L.n,L.q.length);
+    var seen=!!(store.visited[level]&&store.visited[level][L.n]);
+    var status='';
+    if(st&&st.complete) status='<div class="pstatus">✅ কুইজ সম্পন্ন — '+st.right+' / '+st.total+' সঠিক</div>';
+    else if(st&&st.done>0) status='<div class="pstatus mid">📝 কুইজ চলছে — '+st.done+' / '+st.total+' উত্তর দেওয়া ('+st.right+' সঠিক)</div>';
+    else if(seen) status='<div class="pstatus seen">👀 লেসন খোলা হয়েছে — কুইজ বাকি</div>';
+    h+='<button class="lcard" onclick="openLesson('+L.n+')"><span class="num">Lesson '+L.n+'</span><h3>'+esc(L.t)+'</h3><div class="jpT jp">'+esc(L.jp)+'</div><p>'+esc(L.tb)+'</p><div class="meta">📖 '+L.v.length+' শব্দ • 📝 '+L.g.length+' গ্রামার • ❓ '+L.q.length+' কুইজ ›</div>'+status+'</button>';
   });
   document.getElementById('lessonGrid').innerHTML=h;
 }
 function openLesson(n){
   stopSpeak();
-  currentLesson = DATA()[n-1]; currentTab='vocab'; quizScore={};
-  renderDetail();
+  currentLesson = DATA()[n-1]; currentTab='vocab'; quizScore=savedQuizFor(level,n); quizPicks=savedPicksFor(level,n);
+  store.visited[level][n]=true; store.last[level]=n; saveStore();
+  renderDetail(); renderGrid(); renderProgress();
   document.getElementById('lessonDetail').scrollIntoView({behavior:'smooth',block:'start'});
   if(autoRead) setTimeout(autoReadLesson, 600);
 }
@@ -372,21 +456,34 @@ function renderDetailBody(){
     var done=Object.keys(quizScore).length, right=0; for(var k in quizScore) if(quizScore[k]) right++;
     h+='<div class="scorebar">🏆 Score: '+right+' / '+L.q.length+(done===L.q.length?(right===L.q.length?' — 🎉 পারফেক্ট! পরের লেসনে যাও।':right>=Math.ceil(L.q.length*0.6)?' — 👍 ভালো! ভুলগুলো আবার দেখে নাও।':' — 📚 আরেকবার লেসনটা পড়ে আবার চেষ্টা করো।'):'')+'</div>';
     L.q.forEach(function(q,qi){
+      var answered=quizScore.hasOwnProperty(qi);
+      var picked=answered?quizPicks[qi]:null;
       h+='<div class="qbox"><h4>Q'+(qi+1)+'. '+esc(q[0])+'</h4><div class="opts">';
-      q[1].forEach(function(opt,oi){ h+='<button data-q="'+qi+'" data-o="'+oi+'" onclick="answer(this,'+qi+','+oi+')">'+esc(opt)+'</button>'; });
-      h+='</div><div class="explain" id="ex-'+qi+'">✅ সঠিক উত্তর: <b>'+esc(q[1][q[2]])+'</b><br>'+esc(q[3])+'</div></div>';
+      q[1].forEach(function(opt,oi){
+        var cls='', dis='';
+        if(answered){ dis=' disabled'; if(oi===q[2]) cls=' class="right"'; else if(oi===picked) cls=' class="wrong"'; }
+        h+='<button'+cls+dis+' data-q="'+qi+'" data-o="'+oi+'" onclick="answer(this,'+qi+','+oi+')">'+esc(opt)+'</button>';
+      });
+      h+='</div><div class="explain'+(answered?' show':'')+'" id="ex-'+qi+'">✅ সঠিক উত্তর: <b>'+esc(q[1][q[2]])+'</b><br>'+esc(q[3])+'</div></div>';
     });
+    if(done>0 && done<L.q.length) h+='<p style="color:var(--muted);font-size:14px">💾 তোমার দেওয়া '+done+'টি উত্তর সেভ আছে — রিলোড করলেও থাকবে। বাকিগুলো শেষ করো।</p>';
+    if(done===L.q.length) h+='<button class="bigplay" style="margin-top:4px" onclick="retryQuiz()">🔁 এই লেসনের কুইজ আবার দাও (স্কোর নতুন করে গোনা হবে)</button>';
   }
   el.innerHTML=h;
 }
+function retryQuiz(){
+  if(!currentLesson) return;
+  quizScore={}; quizPicks={}; persistQuiz(); renderDetailBody(); renderGrid(); renderProgress();
+}
 function answer(btn, qi, oi){
   var L=currentLesson, q=L.q[qi]; if(quizScore.hasOwnProperty(qi)) return;
-  quizScore[qi] = (oi===q[2]);
+  quizScore[qi] = (oi===q[2]); quizPicks[qi]=oi; persistQuiz(); renderGrid(); renderProgress();
   var box=btn.closest('.qbox'); box.querySelectorAll('button').forEach(function(b){ var o=+b.dataset.o; if(o===q[2]) b.classList.add('right'); else if(o===oi) b.classList.add('wrong'); b.disabled=true; });
   document.getElementById('ex-'+qi).classList.add('show');
   var jpWord = q[1][q[2]]; if(/[\u3040-\u30ff\u4e00-\u9faf]/.test(jpWord)) speak(jpWord);
   var done=Object.keys(quizScore).length, right=0; for(var k in quizScore) if(quizScore[k]) right++;
   var sb=document.querySelector('.scorebar'); if(sb) sb.textContent='🏆 Score: '+right+' / '+L.q.length+(done===L.q.length?(right===L.q.length?' — 🎉 পারফেক্ট! পরের লেসনে যাও।':right>=Math.ceil(L.q.length*0.6)?' — 👍 ভালো! ভুলগুলো আবার দেখে নাও।':' — 📚 আরেকবার লেসনটা পড়ে আবার চেষ্টা করো।'):'');
+  if(done===L.q.length){ setTimeout(function(){ if(currentLesson===L&&currentTab==='quiz') renderDetailBody(); }, 600); }
 }
 function readVocab(){ if(currentLesson) speakSeq(currentLesson.v.map(function(w){return w[0];})); }
 function readBook(){ if(currentLesson) speakSeq(currentLesson.s.map(function(s){return s[0];})); }
@@ -431,12 +528,15 @@ function renderBook(){
   L.v.forEach(function(w){ h+=vocabRow(w); }); h+='</div></div>';
   document.getElementById('bookBody').innerHTML=h;
 }
-function setBookLesson(n){ bookLesson=n; renderBook(); if(autoRead) setTimeout(readBookLesson, 400); }
+function setBookLesson(n){ bookLesson=n; store.book[level]=n; saveStore(); renderBook(); if(autoRead) setTimeout(readBookLesson, 400); }
 function readBookLesson(){ var L=DATA()[bookLesson-1]; speakSeq(L.s.map(function(s){return s[0];})); }
 /* SEARCH */
 function onSearch(){ var f=document.getElementById('searchBox').value.trim(); if(f){ if(currentView!=='vocab') showView('vocab', true); renderAZ(f); } else { renderAZ(); } }
-/* INIT */
-renderGrid(); renderAZ(); renderGrammar(); renderBook();
+/* INIT — restore saved level / textbook lesson / progress */
+document.getElementById('btnN5').classList.toggle('on', level==='N5');
+document.getElementById('btnN4').classList.toggle('on', level==='N4');
+document.getElementById('gridTitle').textContent = level+' — Lesson 1 থেকে 25';
+renderGrid(); renderProgress(); renderAZ(); renderGrammar(); renderBook();
 </script>
 </body>
 </html>

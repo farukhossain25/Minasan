@@ -12,6 +12,7 @@ Bangla-first Japanese learning app for JLPT **N5 and N4** — Minna no Nihongo L
 - **Easy grammar** — explained simply in Bangla, with tappable examples
 - **Auto Reading** — turn it on and lessons / textbook sentences are read aloud automatically
 - **Quiz after every lesson** — with instant score and Bangla explanations
+- **Progress saving** — quiz answers/scores, visited lessons, last lesson, level and textbook lesson are saved in the browser with localStorage (`minasan_progress_v1`) and survive a reload
 
 ## How to run / চালানোর নিয়ম
 
