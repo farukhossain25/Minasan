@@ -6,6 +6,7 @@ import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
 import { N5, N4 } from '../data/lessons';
 import { conversationItems } from '../lib/conversation';
+import { kanaOf } from '../lib/japanese';
 
 function renderApp(route = '/conversation/N5') {
   return render(
@@ -31,25 +32,25 @@ beforeEach(() => {
 describe('Minna no Nihongo conversational-practice book', () => {
   it('opens all 25 conversations with Japanese, Romaji and Bangla', () => {
     renderApp('/conversation/N5');
-    expect(screen.getByText('কথোপকথনের বই ・ 会話')).toBeInTheDocument();
-    expect(screen.getByText('Minna no Nihongo-র 初級Ⅰ ・ ২৫টি 会話 ・ Japanese + Romaji + বাংলা')).toBeInTheDocument();
-    expect(screen.getAllByText('第1課').length).toBeGreaterThan(0);
-    expect(screen.getAllByText(N5[0].d[0][0]).length).toBeGreaterThan(0);
+    expect(screen.getByText('কথোপকথনের বই ・ かいわ')).toBeInTheDocument();
+    expect(screen.getByText('Minna no Nihongo-র しょきゅうⅠ ・ ২৫টি かいわ ・ かな + Romaji + বাংলা')).toBeInTheDocument();
+    expect(screen.getAllByText('だい1か').length).toBeGreaterThan(0);
+    expect(screen.getAllByText(kanaOf(N5[0].d[0][0], N5[0].d[0][1])).length).toBeGreaterThan(0);
     expect(screen.getAllByText(N5[0].d[0][1]).length).toBeGreaterThan(0);
     expect(screen.getAllByText(N5[0].d[0][2]).length).toBeGreaterThan(0);
-    expect(screen.getByText('লেসন বাছো ・ 課を選ぼう')).toBeInTheDocument();
+    expect(screen.getByText('লেসন বাছো ・ かをえらぼう')).toBeInTheDocument();
   });
 
   it('switches to N4 conversation lessons', () => {
     renderApp('/conversation/N4');
-    expect(screen.getByText('Minna no Nihongo-র 初級Ⅱ ・ ২৫টি 会話 ・ Japanese + Romaji + বাংলা')).toBeInTheDocument();
-    expect(screen.getAllByText(N4[0].d[0][0]).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('第25課').length).toBeGreaterThan(0);
+    expect(screen.getByText('Minna no Nihongo-র しょきゅうⅡ ・ ২৫টি かいわ ・ かな + Romaji + বাংলা')).toBeInTheDocument();
+    expect(screen.getAllByText(kanaOf(N4[0].d[0][0], N4[0].d[0][1])).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('だい25か').length).toBeGreaterThan(0);
   });
 
   it('plays Japanese then Bangla meaning for the current conversation', async () => {
     renderApp('/conversation/N5');
-    fireEvent.click(screen.getByRole('button', { name: 'এই 会話 শোনো' }));
+    fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => {
       expect(speechTexts()).toContain(N5[0].d[0][0]);
       expect(speechTexts()).toContain(`মানে ${N5[0].d[0][2]}`);
@@ -61,7 +62,7 @@ describe('Minna no Nihongo conversational-practice book', () => {
   it('can remove Bangla meanings from the auto-read audio', async () => {
     renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: /অডিওতে বাংলা অর্থ/ }));
-    fireEvent.click(screen.getByRole('button', { name: 'এই 会話 শোনো' }));
+    fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => expect(speechTexts()).toContain(N5[0].d[0][0]));
     expect(speechTexts()).not.toContain(`মানে ${N5[0].d[0][2]}`);
   });
@@ -86,13 +87,13 @@ describe('Minna no Nihongo conversational-practice book', () => {
   it('starts continuous listening for the whole book', () => {
     renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: /পুরো N5 বই/ }));
-    expect(screen.getByText('পুরো বই চলছে ・ 連続再生中')).toBeInTheDocument();
+    expect(screen.getByText('পুরো বই চলছে ・ れんぞくさいせいちゅう')).toBeInTheDocument();
   });
 
   it('links the textbook conversation section to the listening book', async () => {
     renderApp('/textbook/N5/1');
-    fireEvent.click(screen.getByRole('button', { name: /会話の練習帳/ }));
-    expect(await screen.findByText('কথোপকথনের বই ・ 会話')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /かいのれんしゅうちょう/ }));
+    expect(await screen.findByText('কথোপকথনের বই ・ かいわ')).toBeInTheDocument();
   });
 
   it('builds the correct 25-lesson auto-read queue', () => {

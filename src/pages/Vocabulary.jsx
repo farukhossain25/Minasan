@@ -4,8 +4,10 @@ import { Search, Star, Volume2 } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
-import { FlowNav, FlowStepper } from '../components/LearningFlow';
+import { FlowNav } from '../components/LearningFlow';
+import KanaText, { KanjiToggle } from '../components/KanaText';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { lessonKana, wordKana } from '../lib/japanese';
 import { allWords, cn, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
@@ -42,7 +44,7 @@ export default function Vocabulary() {
       if (lesson !== 'all' && lessonNo !== Number(lesson)) return false;
       if (favOnly && !progress.fav[wordKey(lv, word)]) return false;
       if (!q) return true;
-      return word.join(' ').toLowerCase().includes(q);
+      return `${word.join(' ')} ${wordKana(word)}`.toLowerCase().includes(q);
     });
   }, [sourceWords, query, favOnly, lesson, progress.fav]);
 
@@ -72,15 +74,20 @@ export default function Vocabulary() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        jp="単語"
-        bn={level === 'all' ? 'সব শব্দভান্ডার ・ 単語帳' : `${level} শব্দের অর্থ ・ 単語帳`}
+        jp="たんご"
+        bn={level === 'all' ? 'সব শব্দভান্ডার ・ たんごちょう' : `${level} শব্দের অর্থ ・ たんごちょう`}
         sub={level === 'all'
-          ? `মোট ${ALL_WORDS.length.toLocaleString()}টি অনন্য শব্দ ・ 検索 / খোঁজো`
-          : `${level}-এর ${LEVEL_WORDS[level].length.toLocaleString()}টি শব্দ ・ レッスン別に学ぼう`}
-        action={<NeuButton onClick={toggleScript}>{showRomaji ? 'あ 日本語' : 'Aa Romaji'}</NeuButton>}
+          ? `মোট ${ALL_WORDS.length.toLocaleString()}টি অনন্য শব্দ ・ けんさく / খোঁজো`
+          : `${level}-এর ${LEVEL_WORDS[level].length.toLocaleString()}টি শব্দ ・ レッスンべつにまなぼう`}
+        action={(
+          <div className="flex flex-wrap gap-2">
+            <KanjiToggle />
+            <NeuButton onClick={toggleScript}>{showRomaji ? 'あ かな' : 'Aa Romaji'}</NeuButton>
+            {level !== 'all' && <NeuButton onClick={() => navigate(`/learn/${level}/1`)}>লেসন অনুযায়ী</NeuButton>}
+          </div>
+        )}
       />
 
-      <FlowStepper level={flowLevel} current="vocabulary" />
 
       <NeuCard className="!p-4">
         <div className="flex flex-wrap items-center gap-3">
@@ -110,7 +117,7 @@ export default function Vocabulary() {
             <button onClick={() => setLesson('all')} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold', lesson === 'all' && 'pressed text-accent')}>সব লেসন</button>
             {data[level].map((item) => (
               <button key={item.n} onClick={() => setLesson(String(item.n))} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold jp', Number(lesson) === item.n && 'pressed text-accent')}>
-                第{item.n}課 <span className="subtext">({item.v.length})</span>
+                {lessonKana(item.n)} <span className="subtext">({item.v.length})</span>
               </button>
             ))}
           </div>
@@ -131,7 +138,7 @@ export default function Vocabulary() {
         </div>
       )}
 
-      {groups.length === 0 && <NeuCard className="text-center subtext">কিছু পাওয়া যায়নি ・ 見つかりません</NeuCard>}
+      {groups.length === 0 && <NeuCard className="text-center subtext">কিছু পাওয়া যায়নি ・ みつかりません</NeuCard>}
 
       {groups.map(([letter, items]) => (
         <section key={letter} id={`letter-${letter}`} className="scroll-mt-40">
@@ -146,10 +153,10 @@ export default function Vocabulary() {
               return (
                 <div key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="neu-sm flex items-center gap-3 p-3.5">
                   <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
-                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? word[1] : word[0]}</div>
-                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <span className="jp">{word[0]}</span> : word[1]}</div>
+                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? word[1] : <KanaText jp={word[0]} romaji={word[1]} />}</div>
+                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <KanaText jp={word[0]} romaji={word[1]} /> : word[1]}</div>
                     <div className="mt-1 text-sm font-semibold text-success wrap-anywhere">{word[3]}</div>
-                    <div className="subtext mt-0.5 text-[11px]">{lv} ・ 第{lessonNo}課</div>
+                    <div className="subtext mt-0.5 text-[11px]">{lv} ・ {lessonKana(lessonNo)}</div>
                   </button>
                   <button onClick={() => toggleFav(key)} className={cn('shrink-0', fav ? 'text-accent' : 'subtext')} aria-label="প্রিয়">
                     <Star size={18} fill={fav ? 'currentColor' : 'none'} />

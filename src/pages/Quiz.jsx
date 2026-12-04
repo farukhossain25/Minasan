@@ -3,10 +3,12 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, ListChecks, Play, Shuffle } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
-import { FlowNav, FlowStepper } from '../components/LearningFlow';
+import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
+import KanaText, { KanjiToggle } from '../components/KanaText';
 import { NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import { buildRandomQuiz } from '../lib/quiz';
+import { lessonKana } from '../lib/japanese';
 import { cn, quizStats } from '../lib/utils';
 
 const data = { N5, N4 };
@@ -31,22 +33,23 @@ export default function Quiz() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        jp={mode === 'random' ? 'ランダム'
-          : '練習'}
-        bn={mode === 'random' ? 'র‍্যান্ডম কুইজ ・ ランダムクイズ' : 'লেসন-ভিত্তিক কুইজ ・ 練習'}
+        jp={mode === 'random' ? 'ランダム' : 'れんしゅう'}
+        bn={mode === 'random' ? 'র‍্যান্ডম কুইজ ・ ランダムクイズ' : 'লেসন-ভিত্তিক কুইজ ・ れんしゅう'}
         sub={mode === 'random'
           ? 'প্রতিবার নতুন প্রশ্ন, নতুন ক্রম ও নতুন অপশন — একই কুইজ বারবার হবে না।'
           : `${level}-এর ২৫টি লেসনের প্রশ্ন ・ নিজের গতিতে অনুশীলন করো`}
         action={(
-          <div className="neu-inset flex rounded-2xl p-1">
-            {['N5', 'N4'].map((lv) => (
-              <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            <KanjiToggle />
+            <div className="neu-inset flex rounded-2xl p-1">
+              {['N5', 'N4'].map((lv) => (
+                <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+              ))}
+            </div>
           </div>
         )}
       />
 
-      <FlowStepper level={level} current={mode === 'random' ? 'random' : 'quiz'} />
 
       <div className="neu-inset flex rounded-[22px] p-1.5">
         <button onClick={() => goMode('lesson')} className={cn('flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold', mode === 'lesson' ? 'neu-btn text-accent' : 'subtext')}>
@@ -64,13 +67,13 @@ export default function Quiz() {
             return (
               <NeuCard key={lesson.n} className="flex flex-col !p-5">
                 <div className="flex items-start justify-between gap-2">
-                  <span className="chip text-accent jp">第{lesson.n}課</span>
+                  <span className="chip text-accent jp">{lessonKana(lesson.n)}か</span>
                   {st?.complete && <CheckCircle2 size={20} className="text-success" />}
                 </div>
-                <h3 className="jp mt-3 text-lg font-extrabold">{lesson.jp}</h3>
+                <h3 className="mt-3 text-lg font-extrabold"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h3>
                 <p className="subtext mt-1 line-clamp-2 flex-1 text-xs leading-5">{lesson.tb}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
-                  <span className="chip">練習 {lesson.q.length}টি প্রশ্ন</span>
+                  <span className="chip">れんしゅう {lesson.q.length}টি প্রশ্ন</span>
                   {st && <span className="chip text-success">{st.right}/{st.total} সঠিক</span>}
                 </div>
                 {st && st.done > 0 && <ProgressBar value={(st.right / st.total) * 100} className="mt-3" />}
@@ -91,8 +94,8 @@ export default function Quiz() {
                 {level}-এর সব লেসন থেকে ৮টি শব্দ ও ৪টি grammar প্রশ্ন — মোট ১২টি। «শুরু করো» চাপলেই প্রশ্ন, অপশন ও ক্রম নতুন করে তৈরি হবে।
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2 text-[11px]">
-                <span className="chip">単語 ৮টি</span>
-                <span className="chip">文法 ৪টি</span>
+                <span className="chip">たんご ৮টি</span>
+                <span className="chip">ぶんぽう ৪টি</span>
                 <span className="chip">প্রতিবার নতুন</span>
               </div>
               <NeuButton className="mt-6 !bg-accent !text-white" onClick={startRandom}><Play size={17} /> শুরু করো ・ スタート</NeuButton>

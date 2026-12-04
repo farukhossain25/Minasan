@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, ClipboardCheck, Play, RotateCcw } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
-import { FlowNav, FlowStepper } from '../components/LearningFlow';
+import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { buildMockTest } from '../lib/quiz';
@@ -29,8 +29,8 @@ export default function MockTest() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        jp="模擬試験"
-        bn={`${level} মক টেস্ট ・ 模擬試験`}
+        jp="もぎしけん"
+        bn={`${level} মক টেস্ট ・ もぎしけん`}
         sub="কানা, কাঞ্জি, শব্দ ও grammar — সব মিলিয়ে শেষ ধাপের পরীক্ষা।"
         action={(
           <div className="neu-inset flex rounded-2xl p-1">
@@ -41,7 +41,6 @@ export default function MockTest() {
         )}
       />
 
-      <FlowStepper level={level} current="mock" />
 
       {!session ? (
         <NeuCard className="relative overflow-hidden">
@@ -50,7 +49,7 @@ export default function MockTest() {
             <div className="flex flex-wrap items-center gap-4">
               <div className="neu-inset flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] text-accent"><ClipboardCheck size={30} /></div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-2xl font-extrabold">প্রস্তুত? ・ 準備はいい？</h3>
+                <h3 className="text-2xl font-extrabold">প্রস্তুত? ・ じゅんびはいい？</h3>
                 <p className="subtext mt-1 text-sm">মোট ২৫টি প্রশ্ন ・ সময়সীমা নেই ・ negative marking নেই</p>
               </div>
             </div>
@@ -58,9 +57,9 @@ export default function MockTest() {
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 ['かな', 'কানা', '৪টি প্রশ্ন', 'হিরাগানা / কাতাকানা'],
-                ['漢字', 'কাঞ্জি', '৪টি প্রশ্ন', `${level}-এর কাঞ্জি`],
-                ['単語', 'শব্দ', '৮টি প্রশ্ন', 'জাপানি ↔ বাংলা'],
-                ['文法', 'ব্যাকরণ', '৯টি প্রশ্ন', 'লেসন ১–২৫'],
+                ['かんじ', 'কাঞ্জি', '৪টি প্রশ্ন', `${level}-এর かんじ`],
+                ['たんご', 'শব্দ', '৮টি প্রশ্ন', 'জাপানি ↔ বাংলা'],
+                ['ぶんぽう', 'ব্যাকরণ', '৯টি প্রশ্ন', 'লেসন ১–২৫'],
               ].map(([jp, bn, count, sub]) => (
                 <div key={jp} className="neu-sm p-4">
                   <div className="jp text-lg font-extrabold text-accent">{jp}</div>
@@ -86,7 +85,7 @@ export default function MockTest() {
           <QuizRunner
             questions={session}
             title={`${level} মক টেস্ট`}
-            subtitle="かな・漢字・単語・文法 ・ মোট ২৫টি প্রশ্ন"
+            subtitle="かな・かんじ・たんご・ぶんぽう ・ মোট ২৫টি প্রশ্ন"
             onRestart={start}
             passMark={60}
           />

@@ -28,23 +28,23 @@ describe('Minasan React app', () => {
   it('renders dashboard with full lesson vocabulary counts', () => {
     renderApp('/');
     expect(screen.getAllByText(/জাপানি শেখো/).length).toBeGreaterThan(0);
-    expect(screen.getAllByText('第1課').length).toBeGreaterThan(0);
-    expect(screen.getByText('単語 47')).toBeInTheDocument();
-    expect(screen.getByText('単語 68')).toBeInTheDocument();
+    expect(screen.getAllByText('だい1か').length).toBeGreaterThan(0);
+    expect(screen.getByText('たんご 47')).toBeInTheDocument();
+    expect(screen.getByText('たんご 68')).toBeInTheDocument();
     expect(screen.getByText(/2,692টি শব্দ/)).toBeInTheDocument();
   });
 
   it('opens a dedicated lesson page with all vocabulary and tabs', async () => {
     renderApp('/lesson/N5/1');
     expect(await screen.findByText(/সব লেসন/)).toBeInTheDocument();
-    expect(screen.getAllByText('単語').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('たんご').length).toBeGreaterThan(0);
     expect(screen.getByText(/মোট/)).toHaveTextContent('47');
     expect(screen.getByText('watashi')).toBeInTheDocument();
     expect(screen.getByText('আমি')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /会話/ }));
-    expect(screen.getByText(/ブラジルから 来ました/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /かいわ/ }));
+    expect(screen.getByText(/ブラジルから きました/)).toBeInTheDocument();
     expect(screen.getByText(/burajiru kara kimashita/)).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: /文型・例文/ }));
+    fireEvent.click(screen.getByRole('button', { name: /ぶんけい・れいぶん/ }));
     expect(screen.getAllByText(/N1 wa N2 desu/).length).toBeGreaterThan(0);
   });
 
@@ -53,7 +53,7 @@ describe('Minasan React app', () => {
     expect(screen.getByText('かのうけい')).toBeInTheDocument();
     expect(screen.getByText('kanoukei')).toBeInTheDocument();
     expect(screen.getByText(/মোট/)).toHaveTextContent('62');
-    expect(screen.getByText(/মোট/).parentElement).toHaveTextContent('単語');
+    expect(screen.getByText(/মোট/).parentElement).toHaveTextContent('たんご');
   });
 
   it('searches vocabulary in romaji and filters favorites', () => {
@@ -68,8 +68,8 @@ describe('Minasan React app', () => {
 
   it('renders Minna-style textbook sections and auto-read', () => {
     renderApp('/textbook/N5/1');
-    expect(screen.getByText('みんなの日本語 初級 Ⅰ')).toBeInTheDocument();
-    ['単語', '文型', '例文', '会話', '文法', '練習'].forEach((section) => {
+    expect(screen.getByText('みんなの日本語 しょきゅう Ⅰ')).toBeInTheDocument();
+    ['たんご', 'ぶんけい', 'れいぶん', 'かいわ', 'ぶんぽう', 'れんしゅう'].forEach((section) => {
       expect(screen.getAllByText(section).length).toBeGreaterThan(0);
     });
     expect(screen.getByText(/পুরো পাতা অটো-রিডিং/)).toBeInTheDocument();
@@ -86,7 +86,7 @@ describe('Minasan React app', () => {
 
   it('answers quiz and saves progress', async () => {
     renderApp('/lesson/N5/1');
-    fireEvent.click(screen.getByRole('button', { name: /練習/ }));
+    fireEvent.click(screen.getByRole('button', { name: /れんしゅう/ }));
     const correct = await screen.findByRole('button', { name: 'আমি ছাত্র' });
     fireEvent.click(correct);
     expect(screen.getByText(/がくせい = ছাত্র/)).toBeInTheDocument();

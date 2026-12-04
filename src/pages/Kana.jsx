@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Volume2 } from 'lucide-react';
 import { KANA_STROKES } from '../data/kanaStrokes';
 import { HIRAGANA, KATAKANA } from '../data/kana';
 import { useSpeech } from '../context/SpeechContext';
-import { FlowNav, FlowStepper } from '../components/LearningFlow';
+import { FlowNav } from '../components/LearningFlow';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import StrokePlayer from '../components/StrokePlayer';
 import DrawingCanvas from '../components/DrawingCanvas';
@@ -37,7 +37,7 @@ export default function Kana() {
     <div className="space-y-5">
       <SectionTitle
         jp="かな"
-        bn="হিরাগানা / কাতাকানা ・ 書き方"
+        bn="হিরাগানা / কাতাকানা ・ かきかた"
         sub="কোন stroke আগে, কোনটা পরে — লাল দাগ দেখে ধাপে ধাপে শিখো, তারপর হাতে লেখো।"
         action={(
           <div className="neu-inset flex rounded-2xl p-1">
@@ -47,7 +47,6 @@ export default function Kana() {
         )}
       />
 
-      <FlowStepper current="kana" />
 
       <NeuCard className="!p-4">
         <div className="grid gap-3 sm:grid-cols-3">
@@ -66,7 +65,7 @@ export default function Kana() {
 
       <NeuCard className="!p-4">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="font-extrabold">অক্ষর বাছো ・ 文字を選ぼう</h3>
+          <h3 className="font-extrabold">অক্ষর বাছো ・ もじをえらぼう</h3>
           <span className="subtext text-xs">{list.length}টি অক্ষর</span>
         </div>
         <div className="grid grid-cols-5 gap-2 sm:grid-cols-8 md:grid-cols-10 lg:grid-cols-12">
@@ -103,7 +102,7 @@ export default function Kana() {
         </NeuCard>
 
         <NeuCard>
-          <h3 className="mb-1 text-lg font-extrabold">নিজে লেখো ・ 書いてみよう</h3>
+          <h3 className="mb-1 text-lg font-extrabold">নিজে লেখো ・ かいてみよう</h3>
           <p className="subtext mb-4 text-sm">ধাপ ১: ওপরের stroke order দেখো → ধাপ ২: গাইড রেখে লেখো → ধাপ ৩: গাইড লুকিয়ে আবার লেখো।</p>
           <DrawingCanvas guide={selected} />
         </NeuCard>

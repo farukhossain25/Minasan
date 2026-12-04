@@ -3,12 +3,12 @@ import { Eraser, Eye, EyeOff, Undo2 } from 'lucide-react';
 import { NeuButton } from './ui';
 import { cn } from '../lib/utils';
 
-export default function DrawingCanvas({ guide, className }) {
+export default function DrawingCanvas({ guide, className, initialShowGuide = true }) {
   const canvasRef = useRef(null);
   const drawing = useRef(false);
   const strokes = useRef([]);
   const current = useRef([]);
-  const [showGuide, setShowGuide] = useState(true);
+  const [showGuide, setShowGuide] = useState(initialShowGuide);
   const [hasInk, setHasInk] = useState(false);
 
   const redraw = () => {
@@ -125,7 +125,7 @@ export default function DrawingCanvas({ guide, className }) {
         <NeuButton className="!px-3" onClick={clear} disabled={!hasInk}><Eraser size={16} /> মুছো</NeuButton>
         <NeuButton className="!px-3" onClick={() => setShowGuide((v) => !v)}>{showGuide ? <EyeOff size={16} /> : <Eye size={16} />} {showGuide ? 'গাইড লুকাও' : 'গাইড দেখাও'}</NeuButton>
       </div>
-      <p className="subtext text-center text-xs">আঙুল বা মাউস দিয়ে ঘরের ভিতরে লেখো ・ 指やマウスで書いてみよう</p>
+      <p className="subtext text-center text-xs">আঙুল বা মাউস দিয়ে ঘরের ভিতরে লেখো ・ ゆびやマウスでかいてみよう</p>
     </div>
   );
 }

@@ -3,7 +3,9 @@ import { Check, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Volume2 } from 'l
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import KanaText, { KanjiToggle } from '../components/KanaText';
 import { NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
+import { lessonKana } from '../lib/japanese';
 import { cn, lessonList, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
@@ -64,13 +66,16 @@ export default function Flashcards() {
     <div className="space-y-5">
       <SectionTitle
         jp="カード"
-        bn="ফ্ল্যাশকার্ড ・ 単語カード"
+        bn="ফ্ল্যাশকার্ড ・ たんごカード"
         sub="কার্ড উল্টে অর্থ দেখো, তারপর ‘পারি’ বা ‘আবার’ চাপো"
         action={(
-          <div className="neu-inset flex rounded-2xl p-1">
-            {['N5', 'N4'].map((lv) => (
-              <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
-            ))}
+          <div className="flex flex-wrap gap-2">
+            <KanjiToggle />
+            <div className="neu-inset flex rounded-2xl p-1">
+              {['N5', 'N4'].map((lv) => (
+                <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+              ))}
+            </div>
           </div>
         )}
       />
@@ -81,14 +86,14 @@ export default function Flashcards() {
           onChange={(e) => { setLessonNo(Number(e.target.value)); setDeck([]); }}
           className="neu-btn min-w-0 flex-1 bg-transparent px-4 py-3 text-sm font-semibold outline-none"
         >
-          <option value={0}>সব শব্দ ({level}) ・ 全部</option>
-          {lessons.map((l) => <option key={l.n} value={l.n}>第{l.n}課 ・ {l.jp} ({l.v.length})</option>)}
+          <option value={0}>সব শব্দ ({level}) ・ ぜんぶ</option>
+          {lessons.map((l) => <option key={l.n} value={l.n}>{lessonKana(l.n)} ・ {l.jp} ({l.v.length})</option>)}
         </select>
-        <NeuButton onClick={() => build(false)}>デッキを作る ・ বানাও</NeuButton>
+        <NeuButton onClick={() => build(false)}>デッキをつくる ・ বানাও</NeuButton>
         <NeuButton onClick={() => build(true)}><Shuffle size={16} /> এলোমেলো</NeuButton>
       </NeuCard>
 
-      {!deck.length && <NeuCard className="text-center subtext">লেসন বেছে «বানাও» চাপো ・ デッキを作ってください</NeuCard>}
+      {!deck.length && <NeuCard className="text-center subtext">লেসন বেছে «বানাও» চাপো ・ デッキをつくってください</NeuCard>}
 
       {current && (
         <div className="mx-auto max-w-xl">
@@ -100,13 +105,13 @@ export default function Flashcards() {
           >
             {!flipped ? (
               <>
-                <span className={cn('text-4xl font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? current[1] : current[0]}</span>
-                <span className="subtext text-sm">{showRomaji ? <span className="jp">{current[0]}</span> : current[1]} ・ চাপ = উল্টাও 🔄</span>
+                <span className={cn('text-4xl font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? current[1] : <KanaText jp={current[0]} romaji={current[1]} />}</span>
+                <span className="subtext text-sm">{showRomaji ? <KanaText jp={current[0]} romaji={current[1]} /> : current[1]} ・ চাপ = উল্টাও 🔄</span>
               </>
             ) : (
               <>
                 <span className="romaji text-xl">{current[1]}</span>
-                <span className="jp text-2xl font-extrabold">{current[0]}</span>
+                <span className="text-2xl font-extrabold"><KanaText jp={current[0]} romaji={current[1]} /></span>
                 <span className="text-lg font-bold text-success">{current[3]}</span>
                 <span className="neu-btn flex h-11 w-11 items-center justify-center text-accent" onClick={(e) => { e.stopPropagation(); speak(current[0]); }}><Volume2 size={19} /></span>
               </>

@@ -51,7 +51,7 @@ export default function StrokePlayer({ char, data, className }) {
         <div className="absolute right-3 top-3 rounded-full bg-accent px-2.5 py-1 text-[11px] font-extrabold text-white">{Math.min(step + 1, strokes.length)}/{strokes.length}</div>
       </div>
       <div className="text-center">
-        <div className="font-extrabold">ধাপ {currentNumber} ・ <span className="jp">書き順</span></div>
+        <div className="font-extrabold">ধাপ {currentNumber} ・ <span className="jp">かきじゅん</span></div>
         <p className="subtext text-xs">লাল stroke-টা আগে আঁকো, তারপর «পরের ধাপ» চাপো</p>
       </div>
       <div className="flex flex-wrap justify-center gap-2">

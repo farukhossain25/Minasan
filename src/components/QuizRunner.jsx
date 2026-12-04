@@ -70,11 +70,11 @@ export default function QuizRunner({
           <div className={cn('mx-auto flex h-20 w-20 items-center justify-center rounded-full', passed ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent')}>
             {passed ? <Trophy size={38} /> : <RotateCcw size={38} />}
           </div>
-          <h3 className="mt-4 text-2xl font-extrabold">{passed ? 'দারুণ করেছো! ・ おめでとう' : 'আরেকবার চেষ্টা করো ・ もう一度'}</h3>
+          <h3 className="mt-4 text-2xl font-extrabold">{passed ? 'দারুণ করেছো! ・ おめでとう' : 'আরেকবার চেষ্টা করো ・ もういちど'}</h3>
           <p className="subtext mt-1 text-sm">{title} ・ ফলাফল</p>
           <div className="my-5 text-5xl font-extrabold text-accent">{score}<span className="text-2xl subtext"> / {questions.length}</span></div>
           <ProgressBar value={percent} className="mx-auto max-w-md" />
-          <p className="mt-3 text-sm font-bold">{percent}% সঠিক ・ 正解率 {percent}%</p>
+          <p className="mt-3 text-sm font-bold">{percent}% সঠিক ・ せいかいりつ {percent}%</p>
           <p className="subtext mt-1 text-xs">পাস মার্ক {passMark}% ・ {passed ? 'পাস করেছো' : 'আরেকটু অনুশীলন দরকার'}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
             <NeuButton className="!bg-accent !text-white" onClick={restart}><RotateCcw size={16} /> নতুন প্রশ্নে আবার</NeuButton>
@@ -153,7 +153,7 @@ export default function QuizRunner({
 
       {answered && (
         <div className={cn('mt-4 rounded-[22px] p-4 text-sm leading-7', picked === question.answer ? 'bg-success/15' : 'bg-accent/10')}>
-          <b>{picked === question.answer ? '✅ সঠিক! ・ 正解' : '❌ সঠিক উত্তর: ' + question.options[question.answer]}</b>
+          <b>{picked === question.answer ? '✅ সঠিক! ・ せいかい' : '❌ সঠিক উত্তর: ' + question.options[question.answer]}</b>
           <p className="mt-1">{question.explanation}</p>
         </div>
       )}

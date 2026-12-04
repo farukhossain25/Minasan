@@ -4,8 +4,10 @@ import { BookOpen, ChevronLeft, ChevronRight, Headphones, MessagesSquare, Play, 
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import KanaText, { KanjiToggle } from '../components/KanaText';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { conversationItems } from '../lib/conversation';
+import { lessonKana } from '../lib/japanese';
 import { cn } from '../lib/utils';
 
 const data = { N5, N4 };
@@ -103,12 +105,13 @@ export default function ConversationBook() {
   return (
     <div className="space-y-5">
       <SectionTitle
-        jp="会話の練習帳"
-        bn="কথোপকথনের বই ・ 会話"
-        sub={`Minna no Nihongo-র ${level === 'N5' ? '初級Ⅰ' : '初級Ⅱ'} ・ ২৫টি 会話 ・ Japanese + Romaji + বাংলা`}
+        jp="かいのれんしゅうちょう"
+        bn="কথোপকথনের বই ・ かいわ"
+        sub={`Minna no Nihongo-র ${level === 'N5' ? 'しょきゅうⅠ' : 'しょきゅうⅡ'} ・ ২৫টি かいわ ・ かな + Romaji + বাংলা`}
         action={(
           <div className="flex flex-wrap gap-2">
-            <NeuButton onClick={() => navigate(`/textbook/${level}/${lessonNo}`)}><BookOpen size={16} /> 教科書</NeuButton>
+            <KanjiToggle />
+            <NeuButton onClick={() => navigate(`/textbook/${level}/${lessonNo}`)}><BookOpen size={16} /> きょうかしょ</NeuButton>
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
                 <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
@@ -127,7 +130,7 @@ export default function ConversationBook() {
             <span className="min-w-0 flex-1">
               <span className="block font-extrabold">Auto-read {progress.autoRead ? 'চালু আছে' : 'বন্ধ আছে'}</span>
               <span className="subtext mt-0.5 block text-xs leading-5">
-                {progress.autoRead ? 'লেসন বদলালেই 会話 নিজে থেকে পড়া শুরু হবে।' : 'চালু করলে এই বইয়ের 会話 অটোমেটিক শোনা যাবে।'}
+                {progress.autoRead ? 'লেসন বদলালেই かいわ নিজে থেকে পড়া শুরু হবে。' : 'চালু করলে এই বইয়ের かいわ অটোমেটিক শোনা যাবে।'}
               </span>
             </span>
             <span className={cn('relative h-8 w-14 shrink-0 rounded-full transition', progress.autoRead ? 'bg-success' : 'neu-inset')}>
@@ -136,7 +139,7 @@ export default function ConversationBook() {
           </button>
 
           <div className="neu-sm flex flex-wrap items-center gap-2 p-4">
-            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Play size={16} /> এই 会話 শোনো</NeuButton>
+            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Play size={16} /> এই かいわ শোনো</NeuButton>
             <NeuButton onClick={() => start(true)}><Headphones size={16} /> পুরো {level} বই</NeuButton>
             <NeuButton onClick={stopListening}><Square size={15} /> থামাও</NeuButton>
           </div>
@@ -149,12 +152,12 @@ export default function ConversationBook() {
           <button onClick={() => setShowBangla((value) => !value)} className={cn('neu-btn px-3.5 py-2 text-xs font-extrabold', showBangla && 'pressed text-accent')}>
             {showBangla ? '✅' : '⬜'} বাংলা অর্থ দেখাও
           </button>
-          <NeuButton onClick={toggleScript}>{showRomaji ? 'あ 日本語' : 'Aa Romaji'}</NeuButton>
-          {bookMode && <span className="chip text-success">পুরো বই চলছে ・ 連続再生中</span>}
+          <NeuButton onClick={toggleScript}>{showRomaji ? 'あ にほんご' : 'Aa Romaji'}</NeuButton>
+          {bookMode && <span className="chip text-success">পুরো বই চলছে ・ れんぞくさいせいちゅう</span>}
         </div>
 
         <p className="subtext mt-3 text-xs leading-6">
-          ধাপ ১: Auto-read চালু করো → ধাপ ২: লেসন বাছো → ধাপ ৩: A/B লাইন শুনে শুনে জোরে বলো। «পুরো বই» চাপলে ২৫টি 会話 একের পর এক শোনা যাবে।
+          ধাপ ১: Auto-read চালু করো → ধাপ ২: লেসন বাছো → ধাপ ৩: A/B লাইন শুনে শুনে জোরে বলো। «পুরো বই» চাপলে ২৫টি かいわ একের পর এক শোনা যাবে。
         </p>
       </NeuCard>
 
@@ -162,7 +165,7 @@ export default function ConversationBook() {
         <NeuCard className="flex flex-wrap items-center gap-3 !p-4">
           <span className="neu-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-success"><Volume2 size={18} /></span>
           <div className="min-w-0 flex-1">
-            <div className="text-xs font-extrabold text-accent">এখন শোনা যাচ্ছে ・ 再生中 {player.index + 1}/{player.total}</div>
+            <div className="text-xs font-extrabold text-accent">এখন শোনা যাচ্ছে ・ さいせいちゅう {player.index + 1}/{player.total}</div>
             <div className="truncate text-sm font-bold">{player.text}</div>
           </div>
         </NeuCard>
@@ -170,7 +173,7 @@ export default function ConversationBook() {
 
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         <NeuCard className="!p-4">
-          <h3 className="mb-3 font-extrabold">লেসন বাছো ・ 課を選ぼう</h3>
+          <h3 className="mb-3 font-extrabold">লেসন বাছো ・ かをえらぼう</h3>
           <div className="no-scrollbar grid grid-cols-5 gap-2 lg:max-h-[680px] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
             {lessonItems.map((item) => (
               <button
@@ -181,7 +184,7 @@ export default function ConversationBook() {
                   item.n === lessonNo ? 'neu-inset text-accent' : 'neu-btn',
                 )}
               >
-                <span className="jp shrink-0">第{item.n}課</span>
+                <span className="jp shrink-0">{lessonKana(item.n)}</span>
                 <span className="hidden truncate lg:block">{item.jp}</span>
               </button>
             ))}
@@ -191,12 +194,12 @@ export default function ConversationBook() {
         <NeuCard className="!p-5 md:!p-7">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
             <div>
-              <div className="jp text-sm font-bold text-accent">第{lesson.n}課 ・ {level}</div>
-              <h2 className="jp mt-1 text-2xl font-extrabold">{lesson.jp}</h2>
+              <div className="jp text-sm font-bold text-accent">{lessonKana(lesson.n)} ・ {level}</div>
+              <h2 className="mt-1 text-2xl font-extrabold"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h2>
               <div className="romaji mt-1">{lesson.jr}</div>
               <p className="subtext mt-2 text-sm">{lesson.tb}</p>
             </div>
-            <button className="neu-btn flex h-12 w-12 shrink-0 items-center justify-center text-accent" onClick={() => start(false)} aria-label="হেডফোনে এই 会話 শোনো">
+            <button className="neu-btn flex h-12 w-12 shrink-0 items-center justify-center text-accent" onClick={() => start(false)} aria-label="হেডফোনে এই かいわ শোনো">
               <Headphones size={21} />
             </button>
           </div>
@@ -208,7 +211,7 @@ export default function ConversationBook() {
                   {index % 2 === 0 ? 'A' : 'B'}
                 </span>
                 <button className="min-w-0 flex-1 text-left" onClick={() => speak(line[0])}>
-                  <span className="jp block text-lg font-extrabold leading-8 wrap-anywhere">{line[0]}</span>
+                  <span className="block text-lg font-extrabold leading-8 wrap-anywhere"><KanaText jp={line[0]} romaji={line[1]} /></span>
                   {showRomaji && <span className="romaji mt-1 block">{line[1]}</span>}
                   {showBangla && <span className="mt-1.5 block text-sm font-semibold text-success wrap-anywhere">{line[2]}</span>}
                 </button>
@@ -220,9 +223,9 @@ export default function ConversationBook() {
           </div>
 
           <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[var(--line)] pt-5">
-            <NeuButton onClick={() => chooseLesson(lessonNo - 1)} disabled={lessonNo <= 1}><ChevronLeft size={17} /> আগের 会話</NeuButton>
+            <NeuButton onClick={() => chooseLesson(lessonNo - 1)} disabled={lessonNo <= 1}><ChevronLeft size={17} /> আগের かいわ</NeuButton>
             <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Headphones size={16} /> আবার শোনো</NeuButton>
-            <NeuButton onClick={() => chooseLesson(lessonNo + 1)} disabled={lessonNo >= 25}>পরের 会話 <ChevronRight size={17} /></NeuButton>
+            <NeuButton onClick={() => chooseLesson(lessonNo + 1)} disabled={lessonNo >= 25}>পরের かいわ <ChevronRight size={17} /></NeuButton>
           </div>
         </NeuCard>
       </div>
