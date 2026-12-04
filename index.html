@@ -4,139 +4,243 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="light dark"/>
-<link rel="icon" href="data:,"/>
+<meta name="theme-color" content="#0f766e"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="description" content="Minasan — বাংলা দিয়ে সহজে জাপানি শেখো। JLPT N5 ও N4: ৫০টি লেসন, শব্দ, গ্রামার, টেক্সটবুক অটো-রিডিং, কানা চার্ট, ফ্ল্যাশকার্ড ও কুইজ।"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23dc2626'/%3E%3Ctext x='32' y='42' font-size='30' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E3%81%BF%3C/text%3E%3C/svg%3E"/>
 <title>Minasan — Japanese Learning | জাপানি শেখো সহজে</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fdf6ec; --bg2:#fffdf8; --card:#ffffff; --ink:#1c2420; --muted:#5c665f;
-  --red:#c73e2e; --red-d:#a52f22; --teal:#14635d; --teal-l:#e3f2ef; --gold:#e9a426;
-  --line:#eadfc9; --chip:#f6ecd9; --good:#177245; --bad:#c0392b;
-  --shadow:0 4px 18px rgba(60,40,10,.08);
+  --bg:#f6f3ec; --bg2:#fffdf7; --card:#ffffff; --ink:#17211c; --muted:#5f6a63;
+  --red:#dc2626; --red-d:#b91c1c; --teal:#0f766e; --teal-d:#0b5a54; --teal-l:#e0f2ef;
+  --gold:#f59e0b; --line:#e8dfca; --chip:#f3ead6; --good:#15803d; --bad:#dc2626;
+  --shadow:0 6px 22px rgba(60,40,10,.09); --shadow-lg:0 14px 40px rgba(60,40,10,.14);
+  --r:16px; --navH:62px;
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#121613; --bg2:#171c19; --card:#1e2421; --ink:#f0ead9; --muted:#b6beb8;
-  --line:#333b36; --chip:#262d29; --teal-l:#1d2f2c; --shadow:0 4px 18px rgba(0,0,0,.35); }
+  :root{ --bg:#10140f; --bg2:#161b17; --card:#1c221e; --ink:#f2ecdc; --muted:#aeb8b0;
+  --line:#2f3833; --chip:#242c27; --teal-l:#17302c; --shadow:0 6px 22px rgba(0,0,0,.4); --shadow-lg:0 14px 40px rgba(0,0,0,.5); }
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
-button{font-family:inherit;cursor:pointer;min-height:44px}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans JP",system-ui,sans-serif;line-height:1.55;padding-bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 14px)}
+button{font-family:inherit;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .jp{font-family:"Noto Sans JP",sans-serif}
-.wrap{max-width:1060px;margin:0 auto;padding:0 16px 60px}
-/* HERO */
-.hero{background:var(--teal);color:#fff;padding:26px 16px 22px;text-align:center}
-.hero .kana{font-size:15px;letter-spacing:.35em;opacity:.85}
-.hero h1{margin:4px 0 2px;font-size:42px;line-height:1.1;font-weight:900}
+.wrap{max-width:1080px;margin:0 auto;padding:0 14px 40px}
+.hidden{display:none!important}
+::selection{background:var(--gold);color:#1c2420}
+
+/* ===== HERO ===== */
+.hero{background:linear-gradient(135deg,var(--teal-d),var(--teal) 55%,#14b8a6);color:#fff;padding:22px 16px 20px;position:relative;overflow:hidden}
+.hero::after{content:"あ";position:absolute;right:-18px;top:-30px;font-size:150px;font-weight:900;opacity:.10;font-family:"Noto Sans JP";pointer-events:none}
+.hero .kana{font-size:14px;letter-spacing:.35em;opacity:.85}
+.hero h1{margin:4px 0 2px;font-size:clamp(30px,7vw,44px);line-height:1.1;font-weight:900;position:relative;z-index:1}
 .hero h1 span{color:#ffd97a}
-.hero p{margin:6px auto 0;max-width:640px;font-size:16px;opacity:.95}
-.hero .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
-.hero .stats b{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
-/* CONTROLS */
-.controls{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.hero p{margin:6px auto 0;max-width:660px;font-size:15.5px;opacity:.95;position:relative;z-index:1}
+.hero .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px;position:relative;z-index:1}
+.hero .stats b{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.32);padding:6px 12px;border-radius:999px;font-size:13px;font-weight:600;backdrop-filter:blur(2px)}
+
+/* ===== CONTROLS ===== */
+.controls{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:10px 0}
 .controls .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-weight:700;font-size:15px;color:var(--ink)}
-.seg button.on{background:var(--red);color:#fff}
-.navtabs{display:flex;gap:6px;flex-wrap:wrap}
-.navtabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14.5px}
-.navtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.toggle{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-weight:600;font-size:14.5px}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:4px;flex:1;min-width:0}
+.seg button{border:0;background:transparent;padding:9px 10px;border-radius:999px;font-weight:700;font-size:14.5px;color:var(--ink);flex:1;white-space:nowrap}
+.seg button.on{background:var(--red);color:#fff;box-shadow:0 3px 10px rgba(220,38,38,.35)}
+.toggle{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-weight:600;font-size:14px}
 .switch{width:52px;height:30px;border-radius:999px;background:#c9c2b2;border:0;position:relative;flex:none;min-height:30px}
-.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
 .switch.on{background:var(--good)}
 .switch.on::after{left:25px}
-.stopbtn{border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
-.search{flex:1;min-width:180px}
-.search input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;background:var(--card);color:var(--ink);font-family:inherit}
+.stopbtn{border:0;background:var(--red);color:#fff;border-radius:999px;padding:9px 16px;font-weight:700;font-size:14.5px}
+.search{flex:1 1 100%}
+.search input{width:100%;min-height:46px;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;background:var(--card);color:var(--ink);font-family:inherit}
 .nowplaying{display:none;margin-top:8px;background:var(--teal-l);border-radius:10px;padding:8px 12px;font-size:14px}
 .nowplaying.show{display:block}
-/* LESSON GRID */
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
-.lcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;box-shadow:var(--shadow);width:100%}
-.lcard .num{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px}
-.lcard h3{margin:8px 0 2px;font-size:17px;line-height:1.3}
-.lcard .jpT{font-size:19px;font-weight:700}
-.lcard p{margin:4px 0 0;color:var(--muted);font-size:14px}
-.lcard .meta{margin-top:10px;font-size:13px;color:var(--teal);font-weight:600}
-.sectionTitle{margin:26px 0 4px;font-size:24px}
-.sectionSub{color:var(--muted);margin:0 0 6px}
-/* DETAIL */
-.detail{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}
-.detail h2{margin:0;font-size:26px;line-height:1.25}
-.detail .sub{color:var(--muted);margin:4px 0 0}
-.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
-.dtabs button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14.5px}
-.dtabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
-.vlist{display:flex;flex-direction:column;gap:8px}
-.vrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
-.vrow:active{border-color:var(--teal)}
-.vrow .wjp{font-size:21px;font-weight:700;min-width:110px}
-.vrow .wmid{flex:1}
-.vrow .wmid b{display:block;font-size:15px}
-.vrow .wmid span{color:var(--muted);font-size:14px}
-.speak{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:19px;display:grid;place-items:center}
-.gcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--bg2)}
-.gcard .pat{font-size:19px;font-weight:800;color:var(--red)}
-.gcard p{margin:6px 0}
-.easy{background:var(--teal-l);border-radius:10px;padding:10px 12px;font-size:15px}
-.ex{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
-.ex button{background:none;border:0;color:var(--teal);font-weight:700;padding:6px 4px;min-height:36px;text-align:left;font-size:16px}
-.tline{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
-.tline .txt{flex:1}
-.tline .txt .jp{font-size:18px;font-weight:600}
-.tline .txt small{display:block;color:var(--muted);font-size:14px}
-.bigplay{width:100%;background:var(--red);color:#fff;border:0;border-radius:12px;padding:13px;font-size:17px;font-weight:800;margin-bottom:12px}
-.bigplay.teal{background:var(--teal)}
-/* QUIZ */
-.qbox{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg2)}
-.qbox h4{margin:0 0 10px;font-size:16.5px}
-.opts{display:grid;gap:8px}
-.opts button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 14px;text-align:left;font-size:15.5px;font-weight:600}
-.opts button.right{border-color:var(--good);background:#e6f6ec;color:#0d5c33}
-.opts button.wrong{border-color:var(--bad);background:#fdecea;color:#8f2418}
-@media (prefers-color-scheme: dark){ .opts button.right{background:#173526;color:#9be3b8} .opts button.wrong{background:#3a1d19;color:#f3b3a8} }
-.explain{display:none;margin-top:10px;font-size:14.5px;background:var(--chip);padding:10px 12px;border-radius:10px}
-.explain.show{display:block}
-.scorebar{font-weight:800;font-size:17px;margin:8px 0 14px}
-.progSummary{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
+
+/* ===== DESKTOP TOP NAV ===== */
+.topnav{display:none;gap:6px;flex-wrap:wrap}
+.topnav button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14.5px}
+.topnav button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+@media(min-width:861px){ .topnav{display:flex} .bottomnav{display:none!important} body{padding-bottom:30px} }
+
+/* ===== BOTTOM NAV (mobile) ===== */
+.bottomnav{position:fixed;left:0;right:0;bottom:0;z-index:70;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;padding:4px 2px calc(4px + env(safe-area-inset-bottom))}
+.bottomnav button{flex:1;border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;min-height:50px;border-radius:12px}
+.bottomnav button .ic{font-size:20px;line-height:1.1}
+.bottomnav button.on{color:var(--red);background:var(--chip)}
+
+/* ===== PLAYER BAR ===== */
+.player{position:fixed;left:10px;right:10px;bottom:calc(var(--navH) + env(safe-area-inset-bottom) + 8px);z-index:65;background:var(--ink);color:var(--bg);border-radius:16px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:4px;padding:8px 10px}
+@media(min-width:861px){ .player{left:50%;right:auto;transform:translateX(-50%);width:min(680px,94vw);bottom:16px} }
+.player button{border:0;background:rgba(255,255,255,.14);color:inherit;border-radius:12px;min-width:44px;min-height:44px;font-size:17px;flex:none}
+.player button:active{background:rgba(255,255,255,.3)}
+.player .plText{flex:1;min-width:0;text-align:center}
+.player .plText .jp{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.player .plText small{opacity:.75;font-size:12px}
+.player #plSpeed{font-weight:800;font-size:13px;padding:0 10px}
+
+/* ===== DASHBOARD ===== */
+.dash{margin-top:16px}
+.greet{font-size:clamp(20px,4.5vw,26px);font-weight:800;margin:6px 0 2px}
+.greetSub{color:var(--muted);margin:0 0 12px;font-size:14.5px}
+.statCards{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(min-width:700px){ .statCards{grid-template-columns:repeat(4,1fr)} }
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;box-shadow:var(--shadow)}
+.stat .big{font-size:26px;font-weight:900;line-height:1.1}
+.stat .lbl{color:var(--muted);font-size:13px;font-weight:600}
+.continueCard{margin-top:12px;background:linear-gradient(120deg,var(--teal-l),var(--chip));border:1px solid var(--line);border-radius:var(--r);padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap;box-shadow:var(--shadow)}
+.continueCard .ccTxt{flex:1;min-width:200px}
+.continueCard .ccTxt b{font-size:17px;display:block}
+.continueCard .ccTxt span{color:var(--muted);font-size:14px}
+.bigBtn{border:0;background:var(--red);color:#fff;border-radius:12px;padding:13px 20px;font-size:16px;font-weight:800;box-shadow:0 6px 16px rgba(220,38,38,.3)}
+.bigBtn.teal{background:var(--teal);box-shadow:0 6px 16px rgba(15,118,110,.3)}
+.quickGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+@media(min-width:700px){ .quickGrid{grid-template-columns:repeat(4,1fr)} }
+.quick{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 12px;text-align:center;box-shadow:var(--shadow);color:var(--ink);font-weight:700;font-size:15px}
+.quick .ic{font-size:28px;display:block;margin-bottom:4px}
+.quick small{display:block;color:var(--muted);font-weight:600;font-size:12.5px;margin-top:2px}
+.progSummary{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-top:14px;box-shadow:var(--shadow)}
 .progSummary .prow{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 .progSummary .pstats{font-weight:700;font-size:15.5px}
 .progSummary .pstats span{color:var(--muted);font-weight:600;font-size:14px}
 .progbar{height:10px;background:var(--chip);border-radius:99px;overflow:hidden;margin-top:10px}
-.progbar>div{height:100%;background:var(--good);border-radius:99px;transition:width .3s}
+.progbar>div{height:100%;background:linear-gradient(90deg,var(--teal),var(--good));border-radius:99px;transition:width .4s}
 .pbtns{display:flex;gap:8px;flex-wrap:wrap}
 .pbtns button{border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;border:1.5px solid var(--line);background:var(--bg2);color:var(--ink)}
 .pbtns button.primary{background:var(--teal);color:#fff;border-color:var(--teal)}
 .pbtns button.danger{background:var(--red);color:#fff;border-color:var(--red)}
-.lcard .pstatus{margin-top:8px;font-size:13.5px;font-weight:700;color:var(--good)}
+
+/* ===== LESSON GRID ===== */
+.sectionTitle{margin:26px 0 4px;font-size:clamp(21px,4.5vw,26px)}
+.sectionSub{color:var(--muted);margin:0 0 6px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(min-width:700px){ .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px} }
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;text-align:left;box-shadow:var(--shadow);width:100%;color:var(--ink);position:relative;transition:transform .12s}
+.lcard:active{transform:scale(.98)}
+.lcard .num{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12px;padding:3px 10px;border-radius:999px}
+.lcard h3{margin:8px 0 2px;font-size:15.5px;line-height:1.3}
+.lcard .jpT{font-size:17px;font-weight:700}
+.lcard p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.lcard .meta{margin-top:10px;font-size:12.5px;color:var(--teal);font-weight:700}
+.lcard .pstatus{margin-top:8px;font-size:12.5px;font-weight:700;color:var(--good)}
 .lcard .pstatus.mid{color:var(--teal)}
 .lcard .pstatus.seen{color:var(--muted)}
-/* A-Z */
+.lcard .doneBadge{position:absolute;top:10px;right:10px;font-size:18px}
+
+/* ===== DETAIL ===== */
+.detail{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-top:16px;box-shadow:var(--shadow)}
+@media(min-width:700px){ .detail{padding:22px} }
+.detail h2{margin:0;font-size:clamp(20px,4.5vw,26px);line-height:1.25}
+.detail .sub{color:var(--muted);margin:4px 0 0;font-size:14px}
+.dtabs{display:flex;gap:6px;margin:14px -16px 0;padding:0 16px 4px;overflow-x:auto;scrollbar-width:none}
+.dtabs::-webkit-scrollbar{display:none}
+.dtabs button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;font-size:14px;white-space:nowrap;flex:none}
+.dtabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+#detailBody{margin-top:12px}
+.vlist{display:flex;flex-direction:column;gap:8px}
+.vrow{display:flex;align-items:stretch;gap:8px}
+.vmain{flex:1;display:flex;align-items:center;gap:12px;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink);min-width:0}
+.vmain:active{border-color:var(--teal)}
+.vmain .wjp{font-size:19px;font-weight:700;min-width:96px}
+.vmain .wmid{flex:1;min-width:0}
+.vmain .wmid b{display:block;font-size:14.5px}
+.vmain .wmid span{color:var(--muted);font-size:13.5px}
+.speak{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:18px;display:grid;place-items:center;align-self:center}
+.favbtn{flex:none;width:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--muted);font-size:19px;align-self:stretch;min-height:44px}
+.favbtn.on{color:var(--gold);border-color:var(--gold);background:var(--chip)}
+.reading{background:var(--teal-l)!important;border-color:var(--teal)!important;box-shadow:0 0 0 2px var(--teal) inset}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--bg2)}
+.gcard .pat{font-size:18px;font-weight:800;color:var(--red)}
+.gcard p{margin:6px 0}
+.easy{background:var(--teal-l);border-radius:10px;padding:10px 12px;font-size:14.5px;margin-top:8px}
+.ex{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.ex button{background:none;border:0;color:var(--teal);font-weight:700;padding:6px 4px;min-height:36px;text-align:left;font-size:15.5px}
+.tline{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.tline .txt{flex:1;min-width:0}
+.tline .txt .jp{font-size:17px;font-weight:600}
+.tline .txt small{display:block;color:var(--muted);font-size:13.5px}
+.bigplay{width:100%;background:var(--red);color:#fff;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:800;margin-bottom:12px;box-shadow:0 6px 16px rgba(220,38,38,.25)}
+.bigplay.teal{background:var(--teal);box-shadow:0 6px 16px rgba(15,118,110,.25)}
+.prevNext{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.prevNext button{flex:1;min-width:140px;border:0;background:var(--teal);color:#fff;border-radius:12px;padding:12px;font-weight:800;font-size:15px}
+
+/* ===== QUIZ ===== */
+.qbox{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg2)}
+.qbox h4{margin:0 0 10px;font-size:16px}
+.opts{display:grid;gap:8px}
+.opts button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:12px 14px;text-align:left;font-size:15px;font-weight:600}
+.opts button.right{border-color:var(--good);background:#e6f6ec;color:#0d5c33}
+.opts button.wrong{border-color:var(--bad);background:#fdecea;color:#8f2418}
+@media (prefers-color-scheme: dark){ .opts button.right{background:#173526;color:#9be3b8} .opts button.wrong{background:#3a1d19;color:#f3b3a8} }
+.explain{display:none;margin-top:10px;font-size:14px;background:var(--chip);padding:10px 12px;border-radius:10px}
+.explain.show{display:block}
+.scorebar{font-weight:800;font-size:17px;margin:8px 0 14px}
+
+/* ===== A-Z ===== */
 .letters{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0;position:sticky;top:118px;background:var(--bg);padding:6px 0;z-index:5}
-.letters a{min-width:36px;min-height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none;font-weight:800}
+.letters a{min-width:36px;min-height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none;font-weight:800;font-size:14px}
 .letterHead{font-size:22px;margin:22px 0 8px;color:var(--red)}
-.tip{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px}
-footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 40px}
-.hidden{display:none!important}
-@media(max-width:560px){ .hero h1{font-size:34px} .vrow .wjp{min-width:86px;font-size:18px} .letters{top:150px} }
+.chipRow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chip{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px}
+.chip.on{background:var(--gold);border-color:var(--gold);color:#1c2420}
+
+/* ===== KANA ===== */
+.kanaGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+@media(min-width:700px){ .kanaGrid{grid-template-columns:repeat(8,1fr)} }
+.kcell{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 4px;text-align:center;color:var(--ink);box-shadow:var(--shadow)}
+.kcell:active{border-color:var(--teal);transform:scale(.96)}
+.kcell .k{font-size:26px;font-weight:800;font-family:"Noto Sans JP";display:block;line-height:1.2}
+.kcell .r{font-size:12.5px;color:var(--muted);font-weight:700}
+
+/* ===== FLASHCARDS ===== */
+.fcWrap{max-width:520px;margin:14px auto 0}
+.fcCard{perspective:900px;height:300px;cursor:pointer}
+.fcInner{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.fcCard.flipped .fcInner{transform:rotateY(180deg)}
+.fcFace{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:20px;text-align:center;box-shadow:var(--shadow-lg);border:1px solid var(--line)}
+.fcFront{background:linear-gradient(140deg,var(--teal-d),var(--teal));color:#fff}
+.fcFront .w{font-size:clamp(34px,9vw,52px);font-weight:900}
+.fcFront small{opacity:.85;font-size:14px}
+.fcBack{background:var(--card);transform:rotateY(180deg)}
+.fcBack .rom{font-size:24px;font-weight:800;color:var(--red)}
+.fcBack .en{font-size:17px;font-weight:700}
+.fcBack .bn{color:var(--muted);font-size:15px}
+.fcBtns{display:flex;gap:10px;margin-top:14px}
+.fcBtns button{flex:1;border:0;border-radius:12px;padding:14px;font-size:16px;font-weight:800}
+.fcBtns .again{background:var(--chip);color:var(--ink);border:1.5px solid var(--line)}
+.fcBtns .know{background:var(--good);color:#fff}
+.fcNav{display:flex;gap:8px;margin-top:10px}
+.fcNav button{flex:1;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:10px;font-weight:700}
+.fcSel{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fcSel select{flex:1;min-width:150px;min-height:46px;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font-size:15px;background:var(--card);color:var(--ink);font-family:inherit}
+.fcSel button{border:0;background:var(--teal);color:#fff;border-radius:12px;padding:10px 16px;font-weight:800}
+
+.tip{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:14.5px;margin-top:18px}
+footer{color:var(--muted);font-size:13px;text-align:center;padding:24px 16px 20px}
+@media(max-width:560px){ .vmain .wjp{min-width:80px;font-size:17px} .letters{top:150px} .hero h1{font-size:32px} }
+@media(max-width:380px){ .grid{grid-template-columns:1fr 1fr} .kanaGrid{grid-template-columns:repeat(4,1fr)} }
 </style>
 </head>
 <body>
 <header class="hero">
   <div class="kana jp">みなさん ・ こんにちは</div>
   <h1>MINASAN <span>みなさん</span></h1>
-  <p><b>সহজে জাপানি শেখো!</b> বাংলা + English অর্থসহ শব্দ, সহজ গ্রামার, অডিও রিডিং আর প্রতি লেসনে কুইজ — JLPT N5 ও N4-এর জন্য।<br><span style="font-size:14px;opacity:.9">Learn Japanese easily — Bangla + English meanings, tap-to-listen words, simple grammar &amp; a quiz in every lesson.</span></p>
-  <div class="stats"><b>📚 N5: Lesson 1–25</b><b>📗 N4: Lesson 1–25</b><b>🔤 300+ Words A–Z</b><b>🔊 Tap word = Sound</b><b>❓ Quiz in every lesson</b></div>
+  <p><b>সহজে জাপানি শেখো!</b> বাংলা + English অর্থসহ শব্দ, সহজ গ্রামার, টেক্সটবুক অটো-রিডিং, কানা চার্ট, ফ্ল্যাশকার্ড আর প্রতি লেসনে কুইজ — JLPT N5 ও N4-এর জন্য।<br><span style="font-size:13.5px;opacity:.9">Learn Japanese easily — Bangla + English meanings, tap-to-listen words, textbook auto-reading &amp; quizzes.</span></p>
+  <div class="stats"><b>📚 N5 + N4: ৫০ লেসন</b><b>🔤 ৩০০+ শব্দ</b><b>🔊 Tap = Sound</b><b>🔥 <span id="heroStreak">0</span> দিনের স্ট্রিক</b></div>
 </header>
 
 <div class="wrap">
   <div class="controls">
     <div class="row">
       <div class="seg" role="group" aria-label="Level">
-        <button id="btnN5" class="on" onclick="setLevel('N5')">🇯🇵 N5 — Beginner</button>
-        <button id="btnN4" onclick="setLevel('N4')">🎌 N4 — Next Level</button>
+        <button id="btnN5" class="on" onclick="setLevel('N5')">🇯🇵 N5</button>
+        <button id="btnN4" onclick="setLevel('N4')">🎌 N4</button>
       </div>
       <div class="toggle">🔊 Auto Reading
         <button class="switch" id="autoSwitch" aria-label="Toggle auto reading" onclick="toggleAuto()"></button>
@@ -145,21 +249,35 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 4
       <button class="stopbtn" onclick="stopSpeak()">⏹ Stop</button>
     </div>
     <div class="row" style="margin-top:8px">
-      <div class="navtabs">
-        <button id="tabLessons" class="on" onclick="showView('lessons')">📚 Lessons</button>
-        <button id="tabVocab" onclick="showView('vocab')">🔤 Vocabulary A–Z</button>
-        <button id="tabGrammar" onclick="showView('grammar')">📝 Grammar</button>
-        <button id="tabBook" onclick="showView('book')">📖 Textbook Reading</button>
+      <div class="topnav" id="topNav">
+        <button data-v="home" class="on" onclick="showView('home')">🏠 হোম</button>
+        <button data-v="vocab" onclick="showView('vocab')">🔤 শব্দ A–Z</button>
+        <button data-v="grammar" onclick="showView('grammar')">📝 গ্রামার</button>
+        <button data-v="book" onclick="showView('book')">📖 টেক্সটবুক</button>
+        <button data-v="kana" onclick="showView('kana')">あ কানা</button>
+        <button data-v="cards" onclick="showView('cards')">🃏 ফ্ল্যাশকার্ড</button>
       </div>
-      <div class="search"><input id="searchBox" type="search" placeholder="🔍 শব্দ খোঁজো — Search word (e.g. water, পানি, みず)…" oninput="onSearch()"></div>
+      <div class="search"><input id="searchBox" type="search" placeholder="🔍 শব্দ খোঁজো — Search (water, পানি, みず)…" oninput="onSearch()"></div>
     </div>
     <div class="nowplaying" id="nowPlaying">🔊 এখন পড়া হচ্ছে… <span class="jp" id="npText"></span></div>
   </div>
 
-  <!-- LESSONS VIEW -->
-  <section id="view-lessons">
+  <!-- HOME / DASHBOARD -->
+  <section id="view-home">
+    <div class="dash">
+      <h2 class="greet" id="greetTxt">স্বাগতম! 👋</h2>
+      <p class="greetSub" id="greetSub">আজও একটু করে শিখো — প্রতিদিন ১টা লেসনই যথেষ্ট। がんばって！</p>
+      <div class="statCards" id="statCards"></div>
+      <div id="continueSlot"></div>
+      <div class="quickGrid">
+        <button class="quick" onclick="showView('book')"><span class="ic">📖</span>টেক্সটবুক<small>Auto Reading</small></button>
+        <button class="quick" onclick="showView('cards')"><span class="ic">🃏</span>ফ্ল্যাশকার্ড<small>মুখস্থ করো</small></button>
+        <button class="quick" onclick="showView('kana')"><span class="ic">あ</span>কানা চার্ট<small>হিরাগানা + কাতাকানা</small></button>
+        <button class="quick" onclick="showView('vocab')"><span class="ic">🔤</span>শব্দ A–Z<small>৩০০+ শব্দ</small></button>
+      </div>
+    </div>
     <h2 class="sectionTitle" id="gridTitle">N5 — Lesson 1 থেকে 25</h2>
-    <p class="sectionSub">প্রতিটি লেসনে আলাদা করে আছে: শব্দভাণ্ডার (শব্দে ক্লিক = উচ্চারণ 🔊) • সহজ গ্রামার • Textbook বাক্য • Quiz। যেকোনো লেসনে ক্লিক করো।<br><span style="font-size:14px">Each lesson has vocabulary, easy grammar, textbook sentences &amp; quiz. Tap any lesson to open it.</span></p>
+    <p class="sectionSub">প্রতিটি লেসনে: শব্দভাণ্ডার (শব্দে ক্লিক = উচ্চারণ 🔊) • সহজ গ্রামার • Textbook বাক্য • Quiz। যেকোনো লেসনে ক্লিক করো।<br><span style="font-size:13.5px">Each lesson: vocabulary, easy grammar, textbook sentences &amp; quiz. Tap any lesson.</span></p>
     <div class="progSummary" id="progressSummary"></div>
     <div class="grid" id="lessonGrid"></div>
     <div id="lessonDetail"></div>
@@ -168,7 +286,11 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 4
   <!-- VOCAB A-Z VIEW -->
   <section id="view-vocab" class="hidden">
     <h2 class="sectionTitle">🔤 Vocabulary — A to Z</h2>
-    <p class="sectionSub">সব শব্দ Romaji-এর A–Z ক্রমে সাজানো। যেকোনো শব্দে ক্লিক করলেই জাপানি উচ্চারণ শুনতে পাবে। উপরের সার্চে বাংলা, English বা Japanese — যেকোনোটা লিখে খুঁজতে পারো।</p>
+    <p class="sectionSub">সব শব্দ Romaji-এর A–Z ক্রমে সাজানো। যেকোনো শব্দে ক্লিক করলেই জাপানি উচ্চারণ শুনতে পাবে। ⭐ চাপলে প্রিয় শব্দ সেভ হবে।</p>
+    <div class="chipRow">
+      <button class="chip" id="favChip" onclick="toggleFavFilter()">⭐ শুধু প্রিয় শব্দ</button>
+      <button class="chip" onclick="speakSeq(allWords().map(function(x){return x.w[0];}))">🔊 সব শব্দ পড়ে শোনাও</button>
+    </div>
     <div class="letters" id="letterNav"></div>
     <div id="azList"></div>
   </section>
@@ -183,70 +305,61 @@ footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 4
   <!-- TEXTBOOK VIEW -->
   <section id="view-book" class="hidden">
     <h2 class="sectionTitle">📖 Textbook — Auto Reading</h2>
-    <p class="sectionSub">লেসন বেছে “▶ পুরো লেসন পড়ে শোনাও” চাপ দাও — সব বাক্য একটার পর একটা অটো পড়ে শোনাবে। Auto Reading ON থাকলে লেসন খুললেই পড়া শুরু হয়ে যাবে।</p>
+    <p class="sectionSub">লেসন বেছে “▶ পুরো লেসন পড়ে শোনাও” চাপ দাও — সব বাক্য একটার পর একটা অটো পড়ে শোনাবে, চলমান বাক্য হাইলাইট হবে। Auto Reading ON থাকলে লেসন বদলালেই পড়া শুরু হবে।</p>
     <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
-      <div class="seg" id="bookSeg"></div>
+      <div class="seg" id="bookSeg" style="overflow-x:auto"></div>
     </div>
     <div id="bookBody"></div>
   </section>
 
-  <div class="tip">💡 <b>কীভাবে শিখবে / How to study:</b> ১) প্রতিদিন ১টা লেসন খোলো → ২) প্রতিটি শব্দে ক্লিক করে শুনে শুনে ৩ বার বলো → ৩) গ্রামারের “সহজ করে বুঝো” পড়ো → ৪) Textbook অটো রিডিং চালিয়ে ছায়ার মতো সাথে সাথে বলো (shadowing) → ৫) শেষে Quiz দিয়ে নিজেকে যাচাই করো। ৮০%+ পেলে পরের লেসনে যাও!</div>
+  <!-- KANA VIEW -->
+  <section id="view-kana" class="hidden">
+    <h2 class="sectionTitle">あ কানা চার্ট — Hiragana &amp; Katakana</h2>
+    <p class="sectionSub">জাপানি লেখার মূল ৪৬ অক্ষর + ডাকুটেন। যেকোনো অক্ষরে ক্লিক করলেই উচ্চারণ শুনতে পাবে। প্রতিদিন ৫টা করে শিখলেই ২ সপ্তাহে শেষ!</p>
+    <div class="chipRow">
+      <button class="chip on" id="kanaH" onclick="setKana('h')">ひらがな হিরাগানা</button>
+      <button class="chip" id="kanaK" onclick="setKana('k')">カタカナ কাতাকানা</button>
+    </div>
+    <div class="kanaGrid" id="kanaGrid"></div>
+    <div class="tip">💡 <b>টিপস:</b> কানজি পড়তে হলে আগে কানা জানতেই হবে। কানা শিখে ফ্ল্যাশকার্ড দিয়ে প্রতিদিন রিভিশন দাও — ১০ মিনিটেই কাজ শেষ!</div>
+  </section>
+
+  <!-- FLASHCARDS VIEW -->
+  <section id="view-cards" class="hidden">
+    <h2 class="sectionTitle">🃏 Flashcards — মুখস্থ করো</h2>
+    <p class="sectionSub">কার্ডে ক্লিক করে উল্টাও → অর্থ দেখো → “পারি” বা “আবার” চাপ দাও। “পারি” দেওয়া শব্দ সেভ হয়ে থাকবে।</p>
+    <div class="fcSel">
+      <select id="fcLesson" onchange="buildDeck()"></select>
+      <button onclick="buildDeck(true)">🔀 Shuffle</button>
+    </div>
+    <div class="fcWrap" id="fcWrap"></div>
+  </section>
+
+  <div class="tip">💡 <b>কীভাবে শিখবে / How to study:</b> ১) প্রতিদিন ১টা লেসন খোলো → ২) প্রতিটি শব্দে ক্লিক করে শুনে শুনে ৩ বার বলো → ৩) গ্রামারের “সহজ করে বুঝো” পড়ো → ৪) Textbook অটো রিডিং চালিয়ে ছায়ার মতো সাথে সাথে বলো (shadowing) → ৫) ফ্ল্যাশকার্ডে মুখস্থ করো → ৬) শেষে Quiz দিয়ে নিজেকে যাচাই করো। ৮০%+ পেলে পরের লেসনে যাও!</div>
 </div>
+
+<!-- PLAYER BAR -->
+<div class="player hidden" id="player">
+  <button id="plPrev" onclick="plPrev()" aria-label="Previous">⏮</button>
+  <button id="plToggle" onclick="plToggle()" aria-label="Play or pause">⏸</button>
+  <button id="plNext" onclick="plNext()" aria-label="Next">⏭</button>
+  <div class="plText"><span class="jp" id="plNow"></span><small id="plCount"></small></div>
+  <button id="plSpeed" onclick="plSpeed()" aria-label="Reading speed">1x</button>
+  <button id="plStop" onclick="stopSpeak()" aria-label="Stop">⏹</button>
+</div>
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottomnav" id="bottomNav">
+  <button data-v="home" class="on" onclick="showView('home')"><span class="ic">🏠</span>হোম</button>
+  <button data-v="vocab" onclick="showView('vocab')"><span class="ic">🔤</span>শব্দ</button>
+  <button data-v="grammar" onclick="showView('grammar')"><span class="ic">📝</span>গ্রামার</button>
+  <button data-v="book" onclick="showView('book')"><span class="ic">📖</span>বই</button>
+  <button data-v="kana" onclick="showView('kana')"><span class="ic">あ</span>কানা</button>
+  <button data-v="cards" onclick="showView('cards')"><span class="ic">🃏</span>কার্ড</button>
+</nav>
+
 <footer>Minasan みなさん — Bangla + English Japanese Learning • N5 &amp; N4 • শব্দে ক্লিক করলেই উচ্চারণ 🔊 • がんばって！ (Ganbatte — চেষ্টা চালিয়ে যাও!)</footer>
 
-<script>
-/* ============ SPEECH (device Japanese voice + streamed Japanese TTS fallback) ============ */
-var autoRead = false, speaking = false, speakIdx = 0;
-var voicesCache = [], preferStreamTTS = false, ttsAudio = null;
-try{ ttsAudio = new Audio(); ttsAudio.preload = 'auto'; }catch(e){}
-function refreshVoices(){ try{ voicesCache = ('speechSynthesis' in window) ? (speechSynthesis.getVoices() || []) : []; }catch(e){ voicesCache = []; } }
-if('speechSynthesis' in window){ refreshVoices(); try{ speechSynthesis.onvoiceschanged = refreshVoices; }catch(e){} }
-function jpVoice(){ for(var i=0;i<voicesCache.length;i++){ var v=voicesCache[i]; if(v.lang && v.lang.replace('_','-').toLowerCase().indexOf('ja')===0) return v; } return null; }
-function showNP(text){ var np=document.getElementById('nowPlaying'); if(np){ document.getElementById('npText').textContent=text; np.classList.add('show'); } }
-function hideNP(){ var np=document.getElementById('nowPlaying'); if(np) np.classList.remove('show'); }
-function playStreamTTS(text, fin){
-  if(!ttsAudio){ fin(); return; }
-  try{
-    ttsAudio.onended = fin;
-    ttsAudio.onerror = function(){ fin(); };
-    ttsAudio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=' + encodeURIComponent(text);
-    var p = ttsAudio.play();
-    if(p && p.catch) p.catch(function(){ fin(); });
-  }catch(e){ fin(); }
-}
-function speakOne(text, done){
-  showNP(text);
-  var finished = false;
-  function fin(){ if(finished) return; finished = true; if(done) done(); }
-  /* Many phones have speech voices but NO Japanese voice — the built-in voice
-     then stays silent or misreads. In that case stream Japanese TTS audio. */
-  if(!('speechSynthesis' in window) || preferStreamTTS || (voicesCache.length>0 && !jpVoice())){ playStreamTTS(text, fin); return; }
-  var started = false;
-  try{
-    var u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate=0.85;
-    var v = jpVoice(); if(v) u.voice = v;
-    u.onstart = function(){ started = true; };
-    u.onend = fin;
-    u.onerror = function(){ if(!started && !finished){ preferStreamTTS = true; playStreamTTS(text, fin); } else fin(); };
-    speechSynthesis.speak(u);
-    try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
-    /* Watchdog: some devices accept the utterance but never start speaking.
-       If nothing starts within 1.6s, fall back to streamed TTS for good. */
-    setTimeout(function(){ if(!started && !finished){ try{ speechSynthesis.cancel(); }catch(e){} preferStreamTTS = true; playStreamTTS(text, fin); } }, 1600);
-  }catch(e){ playStreamTTS(text, fin); }
-}
-/* Small delay after cancel(): Chrome drops utterances spoken in the same tick as a cancel. */
-function speak(text){ stopSpeak(); setTimeout(function(){ speakOne(text, hideNP); }, 90); }
-function speakSeq(list){
-  stopSpeak(); if(!list || !list.length) return; speaking = true; speakIdx = 0;
-  function next(){ if(!speaking || speakIdx>=list.length){ speaking = false; hideNP(); return; }
-    speakOne(list[speakIdx], function(){ speakIdx++; setTimeout(next, 350); }); }
-  setTimeout(next, 90);
-}
-function stopSpeak(){ speaking = false; if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } if(ttsAudio){ try{ ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.pause(); }catch(e){} } hideNP(); }
-function toggleAuto(){ autoRead=!autoRead; document.getElementById('autoSwitch').classList.toggle('on', autoRead); document.getElementById('autoState').textContent = autoRead?'ON':'OFF'; if(autoRead && currentLesson){ autoReadLesson(); } if(!autoRead) stopSpeak(); }
-function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
-</script>
 <script>
 /* ================= DATA: N5 (Minna no Nihongo style, Lesson 1-25) =================
 v = [Japanese, Romaji, English, Bangla] | g = [Pattern, সহজ ব্যাখ্যা (Bangla), Example JP, Example Bangla]
@@ -310,9 +423,145 @@ var N4 = [
 ];
 </script>
 <script>
-/* ================= APP LOGIC + PERSISTENT PROGRESS (localStorage) ================= */
+/* ============ SPEECH ENGINE (device Japanese voice + streamed Japanese TTS fallback) ============ */
+var autoRead = false, preferStreamTTS = false, ttsAudio = null, readRate = 1;
+var voicesCache = [];
+try{ ttsAudio = new Audio(); ttsAudio.preload = 'auto'; }catch(e){}
+function refreshVoices(){ try{ voicesCache = ('speechSynthesis' in window) ? (speechSynthesis.getVoices() || []) : []; }catch(e){ voicesCache = []; } }
+if('speechSynthesis' in window){ refreshVoices(); try{ speechSynthesis.onvoiceschanged = refreshVoices; }catch(e){} }
+function jpVoice(){ for(var i=0;i<voicesCache.length;i++){ var v=voicesCache[i]; if(v.lang && v.lang.replace('_','-').toLowerCase().indexOf('ja')===0) return v; } return null; }
+function showNP(text){ var np=document.getElementById('nowPlaying'); if(np){ document.getElementById('npText').textContent=text; np.classList.add('show'); } }
+function hideNP(){ var np=document.getElementById('nowPlaying'); if(np) np.classList.remove('show'); }
+function playStreamTTS(text, fin){
+  if(!ttsAudio){ fin(); return; }
+  try{
+    ttsAudio.onended = fin;
+    ttsAudio.onerror = function(){ fin(); };
+    ttsAudio.playbackRate = readRate;
+    ttsAudio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=' + encodeURIComponent(text);
+    var p = ttsAudio.play();
+    if(p && p.catch) p.catch(function(){ fin(); });
+  }catch(e){ fin(); }
+}
+function speakOne(text, done){
+  showNP(text);
+  var finished = false;
+  function fin(){ if(finished) return; finished = true; if(done) done(); }
+  /* Many phones have speech voices but NO Japanese voice — the built-in voice
+     then stays silent or misreads. In that case stream Japanese TTS audio. */
+  if(!('speechSynthesis' in window) || preferStreamTTS || (voicesCache.length>0 && !jpVoice())){ playStreamTTS(text, fin); return; }
+  var started = false;
+  try{
+    var u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate = readRate;
+    var v = jpVoice(); if(v) u.voice = v;
+    u.onstart = function(){ started = true; };
+    u.onend = fin;
+    u.onerror = function(){ if(!started && !finished){ preferStreamTTS = true; playStreamTTS(text, fin); } else fin(); };
+    speechSynthesis.speak(u);
+    try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+    /* Watchdog: some devices accept the utterance but never start speaking.
+       If nothing starts within 1.6s, fall back to streamed TTS for good. */
+    setTimeout(function(){ if(!started && !finished){ try{ speechSynthesis.cancel(); }catch(e){} preferStreamTTS = true; playStreamTTS(text, fin); } }, 1600);
+  }catch(e){ playStreamTTS(text, fin); }
+}
+/* Small delay after cancel(): Chrome drops utterances spoken in the same tick as a cancel. */
+function speak(text){ stopSpeak(); setTimeout(function(){ speakOne(text, hideNP); }, 90); }
+
+/* ============ READING SESSION (auto-reading player with highlight + pause/next/prev) ============ */
+var session = { list:[], idx:0, playing:false, paused:false, onStep:null, timer:null, token:0 };
+function clearHighlights(){ document.querySelectorAll('.reading').forEach(function(el){ el.classList.remove('reading'); }); }
+function highlightStep(i){
+  clearHighlights();
+  var el = document.querySelector('[data-seq="'+i+'"]');
+  if(el){ el.classList.add('reading'); try{ el.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){} }
+}
+function updatePlayer(){
+  var pl = document.getElementById('player');
+  if(!session.playing){ pl.classList.add('hidden'); return; }
+  pl.classList.remove('hidden');
+  document.getElementById('plNow').textContent = session.list[session.idx] || '';
+  document.getElementById('plCount').textContent = (session.idx+1) + ' / ' + session.list.length + (session.paused ? ' — ⏸ থামানো' : '');
+  document.getElementById('plToggle').textContent = session.paused ? '▶' : '⏸';
+  document.getElementById('plSpeed').textContent = readRate + 'x';
+}
+function speakSeq(list, onStep){
+  stopSpeak(true);
+  if(!list || !list.length) return;
+  session.list = list; session.idx = 0; session.playing = true; session.paused = false;
+  session.onStep = onStep || highlightStep;
+  session.token++;
+  updatePlayer();
+  setTimeout(function(){ seqStep(session.token); }, 90);
+}
+function seqStep(token){
+  if(!session.playing || token !== session.token) return;
+  if(session.idx >= session.list.length){ endSession(); return; }
+  if(session.onStep) session.onStep(session.idx);
+  updatePlayer();
+  speakOne(session.list[session.idx], function(){
+    if(!session.playing || token !== session.token) return;
+    session.idx++;
+    session.timer = setTimeout(function(){ seqStep(token); }, 350);
+  });
+}
+function endSession(){ session.playing = false; session.paused = false; hideNP(); clearHighlights(); updatePlayer(); }
+function pauseSession(){
+  if(!session.playing || session.paused) return;
+  session.paused = true;
+  if('speechSynthesis' in window){ try{ speechSynthesis.pause(); }catch(e){} }
+  if(ttsAudio){ try{ ttsAudio.pause(); }catch(e){} }
+  updatePlayer();
+}
+function resumeSession(){
+  if(!session.playing || !session.paused) return;
+  session.paused = false;
+  if('speechSynthesis' in window){ try{ speechSynthesis.resume(); }catch(e){} }
+  if(ttsAudio){ try{ ttsAudio.play(); }catch(e){} }
+  updatePlayer();
+}
+function plToggle(){ if(session.paused) resumeSession(); else pauseSession(); }
+function plNext(){ if(!session.playing) return; session.idx = Math.min(session.idx+1, session.list.length-1); restartCurrent(); }
+function plPrev(){ if(!session.playing) return; session.idx = Math.max(session.idx-1, 0); restartCurrent(); }
+function restartCurrent(){
+  session.token++; var token = session.token;
+  if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  if(ttsAudio){ try{ ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.pause(); }catch(e){} }
+  session.paused = false;
+  setTimeout(function(){ seqStep(token); }, 120);
+}
+function plSpeed(){
+  var rates = [0.7, 0.85, 1, 1.15];
+  var i = rates.indexOf(readRate);
+  readRate = rates[(i+1) % rates.length];
+  store.speed = readRate; saveStore();
+  if(ttsAudio) try{ ttsAudio.playbackRate = readRate; }catch(e){}
+  updatePlayer();
+}
+function stopSpeak(keepPlayer){
+  session.token++;
+  if(session.timer){ clearTimeout(session.timer); session.timer = null; }
+  var wasPlaying = session.playing;
+  session.playing = false; session.paused = false;
+  if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} }
+  if(ttsAudio){ try{ ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.pause(); }catch(e){} }
+  hideNP(); clearHighlights();
+  if(!keepPlayer) updatePlayer();
+  return wasPlaying;
+}
+function toggleAuto(){
+  autoRead = !autoRead;
+  document.getElementById('autoSwitch').classList.toggle('on', autoRead);
+  document.getElementById('autoState').textContent = autoRead ? 'ON' : 'OFF';
+  store.autoRead = autoRead; saveStore();
+  if(autoRead && currentLesson) autoReadLesson();
+  if(!autoRead) stopSpeak();
+}
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+function escQ(s){ return esc(s).replace(/'/g,"\\'"); }
+
+/* ================= STORE (localStorage, backward compatible) ================= */
 var STORE_KEY='minasan_progress_v1';
-function defaultStore(){ return {v:1, level:'N5', quiz:{N5:{},N4:{}}, picks:{N5:{},N4:{}}, visited:{N5:{},N4:{}}, book:{N5:1,N4:1}, last:{N5:null,N4:null}}; }
+function defaultStore(){ return {v:1, level:'N5', quiz:{N5:{},N4:{}}, picks:{N5:{},N4:{}}, visited:{N5:{},N4:{}}, book:{N5:1,N4:1}, last:{N5:null,N4:null}, fav:{}, known:{}, streak:{last:null,count:0}, speed:1, autoRead:false}; }
 function loadStore(){
   try{
     var raw=localStorage.getItem(STORE_KEY); if(!raw) return defaultStore();
@@ -324,6 +573,11 @@ function loadStore(){
     if(p.visited){ d.visited.N5=p.visited.N5||{}; d.visited.N4=p.visited.N4||{}; }
     if(p.book){ d.book.N5=p.book.N5||1; d.book.N4=p.book.N4||1; }
     if(p.last){ d.last.N5=p.last.N5||null; d.last.N4=p.last.N4||null; }
+    if(p.fav && typeof p.fav==='object') d.fav=p.fav;
+    if(p.known && typeof p.known==='object') d.known=p.known;
+    if(p.streak && typeof p.streak==='object') d.streak=p.streak;
+    if(p.speed) d.speed=p.speed;
+    if(typeof p.autoRead==='boolean') d.autoRead=p.autoRead;
     return d;
   }catch(e){ return defaultStore(); }
 }
@@ -349,8 +603,58 @@ function overallStats(){
   ['N5','N4'].forEach(function(lv){ var arr=(lv==='N5'?N5:N4); arr.forEach(function(L){ totalLessons++; var st=lessonQuizStats(lv,L.n,L.q.length); if(st){ answered+=st.done; correct+=st.right; if(st.complete) completed++; } }); });
   return {totalLessons:totalLessons, completed:completed, answered:answered, correct:correct};
 }
+function touchStreak(){
+  var today=new Date().toDateString();
+  var s=store.streak||{last:null,count:0};
+  if(s.last===today) return;
+  var y=new Date(Date.now()-864e5).toDateString();
+  s.count = (s.last===y) ? s.count+1 : 1;
+  s.last=today; store.streak=s; saveStore();
+  var el=document.getElementById('heroStreak'); if(el) el.textContent=s.count;
+  renderDash();
+}
+function favKey(w){ return level+':'+w[1].toLowerCase(); }
+function isFav(w){ return !!store.fav[favKey(w)]; }
+function toggleFav(key, ev){
+  if(ev) ev.stopPropagation();
+  store.fav[key] = !store.fav[key];
+  if(!store.fav[key]) delete store.fav[key];
+  saveStore();
+  document.querySelectorAll('[data-fav="'+key+'"]').forEach(function(b){ b.classList.toggle('on', !!store.fav[key]); b.textContent = store.fav[key] ? '★' : '☆'; });
+  if(favOnly) renderAZ(document.getElementById('searchBox').value.trim());
+}
 var level=store.level||'N5', currentLesson=null, currentTab='vocab', quizScore={}, quizPicks={}, bookLesson=(store.book[level]||1);
-var resetArmed=false, resetTimer=null;
+var resetArmed=false, resetTimer=null, favOnly=false, currentView='home';
+
+/* ================= DASHBOARD ================= */
+function renderDash(){
+  var st=overallStats();
+  var knownCount=Object.keys(store.known||{}).length;
+  var streak=(store.streak&&store.streak.count)||0;
+  var acc = st.answered ? Math.round(st.correct/st.answered*100) : 0;
+  var h=new Date().getHours();
+  var greet = h<12 ? 'সুপ্রভাত! ☀️' : h<17 ? 'শুভ দুপুর! 🌤️' : h<20 ? 'শুভ বিকেল! 🌇' : 'শুভ রাত্রি! 🌙';
+  document.getElementById('greetTxt').textContent = greet + ' আজ কী শিখবে?';
+  document.getElementById('heroStreak').textContent = streak;
+  document.getElementById('statCards').innerHTML =
+    '<div class="stat"><div class="big">🔥 '+streak+'</div><div class="lbl">দিনের স্ট্রিক</div></div>'
+    +'<div class="stat"><div class="big">✅ '+st.completed+'/'+st.totalLessons+'</div><div class="lbl">লেসন সম্পন্ন</div></div>'
+    +'<div class="stat"><div class="big">🃏 '+knownCount+'</div><div class="lbl">শব্দ শেখা (কার্ড)</div></div>'
+    +'<div class="stat"><div class="big">🎯 '+acc+'%</div><div class="lbl">কুইজ সঠিক হার</div></div>';
+  var lastN=store.last[level];
+  var lastL=lastN?DATA()[lastN-1]:null;
+  var nextN = lastN ? Math.min(lastN+1,25) : 1;
+  var nextL = DATA()[nextN-1];
+  var slot=document.getElementById('continueSlot');
+  if(lastL){
+    slot.innerHTML='<div class="continueCard"><div class="ccTxt"><b>▶ চালিয়ে যাও — '+level+' Lesson '+lastN+': '+esc(lastL.t)+'</b><span>'+esc(lastL.tb)+' • পরের ধাপ: Lesson '+nextN+' — '+esc(nextL.t)+'</span></div>'
+      +'<button class="bigBtn" onclick="openLesson('+lastN+')">শুরু করো</button>'
+      +'<button class="bigBtn teal" onclick="openLesson('+nextN+')">পরের Lesson ›</button></div>';
+  } else {
+    slot.innerHTML='<div class="continueCard"><div class="ccTxt"><b>🚀 শুরু করো — '+level+' Lesson 1: '+esc(nextL.t)+'</b><span>'+esc(nextL.tb)+' • প্রথম লেসন দিয়েই শুরু করো!</span></div>'
+      +'<button class="bigBtn" onclick="openLesson(1)">শুরু করো</button></div>';
+  }
+}
 function renderProgress(){
   var el=document.getElementById('progressSummary'); if(!el) return;
   var st=overallStats();
@@ -370,27 +674,27 @@ function resumeLast(){ var n=store.last[level]; if(n) openLesson(n); }
 function resetProgress(){
   if(!resetArmed){ resetArmed=true; renderProgress(); var b=document.getElementById('resetProgBtn'); if(b){ b.classList.add('danger'); } clearTimeout(resetTimer); resetTimer=setTimeout(function(){ resetArmed=false; renderProgress(); }, 3500); return; }
   clearTimeout(resetTimer); resetArmed=false;
-  store=defaultStore(); store.level=level; saveStore();
+  var keepLevel=level;
+  store=defaultStore(); store.level=keepLevel; saveStore();
   quizScore={}; quizPicks={}; currentLesson=null; bookLesson=1;
   document.getElementById('lessonDetail').innerHTML='';
-  renderGrid(); renderProgress(); renderBook();
+  renderGrid(); renderProgress(); renderDash(); renderBook(); renderAZ(); renderGrammar(); buildDeck();
 }
 function DATA(){ return level==='N5'?N5:N4; }
-function setLevel(lv){ stopSpeak(); level=lv; store.level=lv; currentLesson=null; bookLesson=(store.book[lv]||1); quizScore={}; quizPicks={}; saveStore();
+function setLevel(lv){
+  stopSpeak(); level=lv; store.level=lv; currentLesson=null; bookLesson=(store.book[lv]||1); quizScore={}; quizPicks={}; saveStore();
   document.getElementById('btnN5').classList.toggle('on', lv==='N5');
   document.getElementById('btnN4').classList.toggle('on', lv==='N4');
   document.getElementById('gridTitle').textContent = lv+' — Lesson 1 থেকে 25';
   document.getElementById('lessonDetail').innerHTML='';
-  renderGrid(); renderProgress(); renderAZ(); renderGrammar(); renderBook(); }
-var currentView='lessons';
+  renderGrid(); renderProgress(); renderDash(); renderAZ(); renderGrammar(); renderBook(); buildDeck();
+}
 function showView(v, noScroll){
   if(v!==currentView) stopSpeak();
   currentView=v;
-  ['lessons','vocab','grammar','book'].forEach(function(x){ document.getElementById('view-'+x).classList.toggle('hidden', x!==v); });
-  document.getElementById('tabLessons').classList.toggle('on', v==='lessons');
-  document.getElementById('tabVocab').classList.toggle('on', v==='vocab');
-  document.getElementById('tabGrammar').classList.toggle('on', v==='grammar');
-  document.getElementById('tabBook').classList.toggle('on', v==='book');
+  ['home','vocab','grammar','book','kana','cards'].forEach(function(x){ document.getElementById('view-'+x).classList.toggle('hidden', x!==v); });
+  document.querySelectorAll('#topNav button, #bottomNav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  if(v==='cards') buildDeck();
   if(!noScroll) window.scrollTo({top:0,behavior:'smooth'});
 }
 function renderGrid(){
@@ -398,11 +702,11 @@ function renderGrid(){
   DATA().forEach(function(L){
     var st=lessonQuizStats(level,L.n,L.q.length);
     var seen=!!(store.visited[level]&&store.visited[level][L.n]);
-    var status='';
-    if(st&&st.complete) status='<div class="pstatus">✅ কুইজ সম্পন্ন — '+st.right+' / '+st.total+' সঠিক</div>';
+    var status='', badge='';
+    if(st&&st.complete){ status='<div class="pstatus">✅ কুইজ সম্পন্ন — '+st.right+' / '+st.total+' সঠিক</div>'; badge='<span class="doneBadge">✅</span>'; }
     else if(st&&st.done>0) status='<div class="pstatus mid">📝 কুইজ চলছে — '+st.done+' / '+st.total+' উত্তর দেওয়া ('+st.right+' সঠিক)</div>';
     else if(seen) status='<div class="pstatus seen">👀 লেসন খোলা হয়েছে — কুইজ বাকি</div>';
-    h+='<button class="lcard" onclick="openLesson('+L.n+')"><span class="num">Lesson '+L.n+'</span><h3>'+esc(L.t)+'</h3><div class="jpT jp">'+esc(L.jp)+'</div><p>'+esc(L.tb)+'</p><div class="meta">📖 '+L.v.length+' শব্দ • 📝 '+L.g.length+' গ্রামার • ❓ '+L.q.length+' কুইজ ›</div>'+status+'</button>';
+    h+='<button class="lcard" onclick="openLesson('+L.n+')">'+badge+'<span class="num">Lesson '+L.n+'</span><h3>'+esc(L.t)+'</h3><div class="jpT jp">'+esc(L.jp)+'</div><p>'+esc(L.tb)+'</p><div class="meta">📖 '+L.v.length+' শব্দ • 📝 '+L.g.length+' গ্রামার • ❓ '+L.q.length+' কুইজ ›</div>'+status+'</button>';
   });
   document.getElementById('lessonGrid').innerHTML=h;
 }
@@ -410,7 +714,8 @@ function openLesson(n){
   stopSpeak();
   currentLesson = DATA()[n-1]; currentTab='vocab'; quizScore=savedQuizFor(level,n); quizPicks=savedPicksFor(level,n);
   store.visited[level][n]=true; store.last[level]=n; saveStore();
-  renderDetail(); renderGrid(); renderProgress();
+  touchStreak();
+  renderDetail(); renderGrid(); renderProgress(); renderDash();
   document.getElementById('lessonDetail').scrollIntoView({behavior:'smooth',block:'start'});
   if(autoRead) setTimeout(autoReadLesson, 600);
 }
@@ -426,30 +731,33 @@ function renderDetail(){
     +'<button data-t="read" onclick="autoReadLesson()">▶️ পুরো লেসন পড়ে শোনাও</button></div>';
   h+='<div id="detailBody"></div>';
   var prev = L.n>1, next = L.n<25;
-  h+='<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'
-    +(prev?'<button class="stopbtn" style="background:var(--teal)" onclick="openLesson('+(L.n-1)+')">‹ আগের Lesson '+(L.n-1)+'</button>':'')
-    +(next?'<button class="stopbtn" style="background:var(--teal)" onclick="openLesson('+(L.n+1)+')">পরের Lesson '+(L.n+1)+' ›</button>':'')
+  h+='<div class="prevNext">'
+    +(prev?'<button onclick="openLesson('+(L.n-1)+')">‹ আগের Lesson '+(L.n-1)+'</button>':'')
+    +(next?'<button onclick="openLesson('+(L.n+1)+')">পরের Lesson '+(L.n+1)+' ›</button>':'')
     +'</div></div>';
   document.getElementById('lessonDetail').innerHTML=h;
   renderDetailBody();
 }
-function vocabRow(w){
-  return '<button class="vrow" onclick="speak(\''+esc(w[0]).replace(/'/g,"\\'")+'\')"><span class="wjp jp">'+esc(w[0])+'</span><span class="wmid"><b>'+esc(w[1])+' — '+esc(w[2])+'</b><span>'+esc(w[3])+'</span></span><span class="speak">🔊</span></button>';
+function vocabRow(w, seqIdx){
+  var key=favKey(w), fav=isFav(w);
+  var seqAttr = (seqIdx!==undefined && seqIdx!==null) ? ' data-seq="'+seqIdx+'"' : '';
+  return '<div class="vrow"'+seqAttr+'><button class="vmain" onclick="speak(\''+escQ(w[0])+'\')"><span class="wjp jp">'+esc(w[0])+'</span><span class="wmid"><b>'+esc(w[1])+' — '+esc(w[2])+'</b><span>'+esc(w[3])+'</span></span><span class="speak">🔊</span></button>'
+    +'<button class="favbtn'+(fav?' on':'')+'" data-fav="'+key+'" onclick="toggleFav(\''+key+'\',event)" aria-label="Favorite">'+(fav?'★':'☆')+'</button></div>';
 }
 function renderDetailBody(){
   var L=currentLesson; if(!L) return; var el=document.getElementById('detailBody'); var h='';
   if(currentTab==='vocab'){
-    h+='<p style="color:var(--muted);margin-top:0">প্রতিটি শব্দে ক্লিক করো → জাপানি উচ্চারণ শুনতে পাবে। শুনে শুনে মুখে বলার অভ্যাস করো।</p><div class="vlist">';
-    L.v.forEach(function(w){ h+=vocabRow(w); }); h+='</div>';
+    h+='<p style="color:var(--muted);margin-top:0">প্রতিটি শব্দে ক্লিক করো → জাপানি উচ্চারণ শুনতে পাবে। শুনে শুনে মুখে বলার অভ্যাস করো। ⭐ = প্রিয় হিসেবে সেভ।</p><div class="vlist">';
+    L.v.forEach(function(w,i){ h+=vocabRow(w,i); }); h+='</div>';
     h+='<button class="bigplay" style="margin-top:12px" onclick="readVocab()">🔊 সব শব্দ একসাথে পড়ে শোনাও (Auto Reading)</button>';
   } else if(currentTab==='grammar'){
     L.g.forEach(function(g){
-      h+='<div class="gcard"><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><div style="font-weight:700">উদাহরণ (ক্লিক = শোনো 🔊):</div><button class="jp" onclick="speak(\''+esc(g[2]).replace(/'/g,"\\'")+'\')">▶ '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
+      h+='<div class="gcard"><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><div style="font-weight:700">উদাহরণ (ক্লিক = শোনো 🔊):</div><button class="jp" onclick="speak(\''+escQ(g[2])+'\')">▶ '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
     });
   } else if(currentTab==='book'){
     h+='<button class="bigplay teal" onclick="readBook()">▶️ Textbook Auto Reading — সব বাক্য পড়ে শোনাও</button>';
-    L.s.forEach(function(s){
-      h+='<div class="tline"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+esc(s[0]).replace(/'/g,"\\'")+'\')">🔊</button></div>';
+    L.s.forEach(function(s,i){
+      h+='<div class="tline" data-seq="'+i+'"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+escQ(s[0])+'\')">🔊</button></div>';
     });
     h+='<p style="color:var(--muted)">টিপস: অটো রিডিং চালিয়ে প্রতিটি বাক্যের সাথে সাথে নিজেও বলো — এটাই shadowing, উচ্চারণ ঠিক করার সেরা উপায়।</p>';
   } else if(currentTab==='quiz'){
@@ -477,7 +785,7 @@ function retryQuiz(){
 }
 function answer(btn, qi, oi){
   var L=currentLesson, q=L.q[qi]; if(quizScore.hasOwnProperty(qi)) return;
-  quizScore[qi] = (oi===q[2]); quizPicks[qi]=oi; persistQuiz(); renderGrid(); renderProgress();
+  quizScore[qi] = (oi===q[2]); quizPicks[qi]=oi; persistQuiz(); renderGrid(); renderProgress(); touchStreak();
   var box=btn.closest('.qbox'); box.querySelectorAll('button').forEach(function(b){ var o=+b.dataset.o; if(o===q[2]) b.classList.add('right'); else if(o===oi) b.classList.add('wrong'); b.disabled=true; });
   document.getElementById('ex-'+qi).classList.add('show');
   var jpWord = q[1][q[2]]; if(/[\u3040-\u30ff\u4e00-\u9faf]/.test(jpWord)) speak(jpWord);
@@ -490,17 +798,24 @@ function readBook(){ if(currentLesson) speakSeq(currentLesson.s.map(function(s){
 function autoReadLesson(){ if(!currentLesson) return; var L=currentLesson; var seq=[L.jp]; L.v.forEach(function(w){seq.push(w[0]);}); L.s.forEach(function(s){seq.push(s[0]);}); speakSeq(seq); }
 /* A-Z */
 function allWords(){ var map={}, out=[]; [N5,N4].forEach(function(arr,li){ arr.forEach(function(L){ L.v.forEach(function(w){ var key=w[1].toLowerCase(); if(!map[key]){ map[key]=1; out.push({w:w, lesson:(li===0?'N5':'N4')+' L'+L.n}); } }); }); }); out.sort(function(a,b){ return a.w[1].toLowerCase().localeCompare(b.w[1].toLowerCase()); }); return out; }
+function toggleFavFilter(){ favOnly=!favOnly; document.getElementById('favChip').classList.toggle('on', favOnly); renderAZ(document.getElementById('searchBox').value.trim()); }
 function renderAZ(filter){
-  var words=allWords(); if(filter){ var f=filter.toLowerCase(); words=words.filter(function(x){ return x.w.join(' ').toLowerCase().indexOf(f)>-1; }); }
+  var words=allWords();
+  if(favOnly) words=words.filter(function(x){ return !!store.fav[x.lesson.split(' ')[0]+':'+x.w[1].toLowerCase()]; });
+  if(filter){ var f=filter.toLowerCase(); words=words.filter(function(x){ return x.w.join(' ').toLowerCase().indexOf(f)>-1; }); }
   var letters={}, nav='';
   words.forEach(function(x){ var c=x.w[1].charAt(0).toUpperCase(); (letters[c]=letters[c]||[]).push(x); });
   Object.keys(letters).sort().forEach(function(c){ nav+='<a href="#az-'+c+'">'+c+'</a>'; });
-  document.getElementById('letterNav').innerHTML = filter?'':nav;
+  document.getElementById('letterNav').innerHTML = (filter||favOnly)?'':nav;
   var h='';
-  if(!words.length) h='<p>কোনো শব্দ পাওয়া যায়নি। অন্য কিছু লিখে খোঁজো।</p>';
+  if(!words.length) h='<p>'+(favOnly?'এখনো কোনো প্রিয় শব্দ নেই — শব্দের পাশের ☆ চাপ দিয়ে প্রিয় বানাও।':'কোনো শব্দ পাওয়া যায়নি। অন্য কিছু লিখে খোঁজো।')+'</p>';
   Object.keys(letters).sort().forEach(function(c){
     h+='<h3 class="letterHead" id="az-'+c+'">'+c+'</h3><div class="vlist">';
-    letters[c].forEach(function(x){ h+='<button class="vrow" onclick="speak(\''+esc(x.w[0]).replace(/'/g,"\\'")+'\')"><span class="wjp jp">'+esc(x.w[0])+'</span><span class="wmid"><b>'+esc(x.w[1])+' — '+esc(x.w[2])+'</b><span>'+esc(x.w[3])+' • '+x.lesson+'</span></span><span class="speak">🔊</span></button>'; });
+    letters[c].forEach(function(x){
+      var key=x.lesson.split(' ')[0]+':'+x.w[1].toLowerCase(), fav=!!store.fav[key];
+      h+='<div class="vrow"><button class="vmain" onclick="speak(\''+escQ(x.w[0])+'\')"><span class="wjp jp">'+esc(x.w[0])+'</span><span class="wmid"><b>'+esc(x.w[1])+' — '+esc(x.w[2])+'</b><span>'+esc(x.w[3])+' • '+x.lesson+'</span></span><span class="speak">🔊</span></button>'
+        +'<button class="favbtn'+(fav?' on':'')+'" data-fav="'+key+'" onclick="toggleFav(\''+key+'\',event)" aria-label="Favorite">'+(fav?'★':'☆')+'</button></div>';
+    });
     h+='</div>';
   });
   document.getElementById('azList').innerHTML=h;
@@ -511,7 +826,7 @@ function renderGrammar(filter){
   DATA().forEach(function(L){
     L.g.forEach(function(g){
       var txt=(g[0]+g[1]+g[2]).toLowerCase(); if(filter && txt.indexOf(filter.toLowerCase())===-1) return;
-      h+='<div class="gcard"><div style="font-size:12.5px;font-weight:800;color:var(--teal)">'+level+' • Lesson '+L.n+' — '+esc(L.t)+'</div><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><button class="jp" onclick="speak(\''+esc(g[2]).replace(/'/g,"\\'")+'\')">▶ 🔊 '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
+      h+='<div class="gcard"><div style="font-size:12.5px;font-weight:800;color:var(--teal)">'+level+' • Lesson '+L.n+' — '+esc(L.t)+'</div><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><button class="jp" onclick="speak(\''+escQ(g[2])+'\')">▶ 🔊 '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
     });
   });
   document.getElementById('grammarList').innerHTML = h || '<p>কিছু পাওয়া যায়নি।</p>';
@@ -521,22 +836,95 @@ function renderBook(){
   var seg=''; DATA().forEach(function(L){ seg+='<button class="'+(L.n===bookLesson?'on':'')+'" onclick="setBookLesson('+L.n+')">L'+L.n+'</button>'; });
   document.getElementById('bookSeg').innerHTML=seg;
   var L=DATA()[bookLesson-1];
-  var h='<div class="detail" style="margin-top:4px"><h2>Lesson '+L.n+': '+esc(L.t)+'</h2><p class="sub">'+esc(L.tb)+'</p>'
+  var h='<div class="detail" style="margin-top:4px"><h2>Lesson '+L.n+': '+esc(L.t)+'</h2><p class="sub">'+esc(L.tb)+' • চলমান বাক্য হাইলাইট হবে, নিচের প্লেয়ার দিয়ে ⏸ ⏭ ⏮ ও গতি (0.7x–1.15x) বদলাতে পারো।</p>'
     +'<button class="bigplay teal" onclick="readBookLesson()">▶️ পুরো লেসন Auto Reading চালু করো</button>';
-  L.s.forEach(function(s){ h+='<div class="tline"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+esc(s[0]).replace(/'/g,"\\'")+'\')">🔊</button></div>'; });
+  L.s.forEach(function(s,i){ h+='<div class="tline" data-seq="'+i+'"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+escQ(s[0])+'\')">🔊</button></div>'; });
   h+='<h3 style="margin:16px 0 8px">এই লেসনের শব্দ (ক্লিক = শব্দ শোনো)</h3><div class="vlist">';
-  L.v.forEach(function(w){ h+=vocabRow(w); }); h+='</div></div>';
+  L.v.forEach(function(w,i){ h+=vocabRow(w,i); }); h+='</div></div>';
   document.getElementById('bookBody').innerHTML=h;
 }
 function setBookLesson(n){ bookLesson=n; store.book[level]=n; saveStore(); renderBook(); if(autoRead) setTimeout(readBookLesson, 400); }
 function readBookLesson(){ var L=DATA()[bookLesson-1]; speakSeq(L.s.map(function(s){return s[0];})); }
+/* KANA */
+var KANA_H=[["あ","a"],["い","i"],["う","u"],["え","e"],["お","o"],["か","ka"],["き","ki"],["く","ku"],["け","ke"],["こ","ko"],["さ","sa"],["し","shi"],["す","su"],["せ","se"],["そ","so"],["た","ta"],["ち","chi"],["つ","tsu"],["て","te"],["と","to"],["な","na"],["に","ni"],["ぬ","nu"],["ね","ne"],["の","no"],["は","ha"],["ひ","hi"],["ふ","fu"],["へ","he"],["ほ","ho"],["ま","ma"],["み","mi"],["む","mu"],["め","me"],["も","mo"],["や","ya"],["ゆ","yu"],["よ","yo"],["ら","ra"],["り","ri"],["る","ru"],["れ","re"],["ろ","ro"],["わ","wa"],["を","wo"],["ん","n"],["が","ga"],["ぎ","gi"],["ぐ","gu"],["げ","ge"],["ご","go"],["ざ","za"],["じ","ji"],["ず","zu"],["ぜ","ze"],["ぞ","zo"],["だ","da"],["ぢ","ji"],["づ","zu"],["で","de"],["ど","do"],["ば","ba"],["び","bi"],["ぶ","bu"],["べ","be"],["ぼ","bo"],["ぱ","pa"],["ぴ","pi"],["ぷ","pu"],["ぺ","pe"],["ぽ","po"]];
+var KANA_K=[["ア","a"],["イ","i"],["ウ","u"],["エ","e"],["オ","o"],["カ","ka"],["キ","ki"],["ク","ku"],["ケ","ke"],["コ","ko"],["サ","sa"],["シ","shi"],["ス","su"],["セ","se"],["ソ","so"],["タ","ta"],["チ","chi"],["ツ","tsu"],["テ","te"],["ト","to"],["ナ","na"],["ニ","ni"],["ヌ","nu"],["ネ","ne"],["ノ","no"],["ハ","ha"],["ヒ","hi"],["フ","fu"],["ヘ","he"],["ホ","ho"],["マ","ma"],["ミ","mi"],["ム","mu"],["メ","me"],["モ","mo"],["ヤ","ya"],["ユ","yu"],["ヨ","yo"],["ラ","ra"],["リ","ri"],["ル","ru"],["レ","re"],["ロ","ro"],["ワ","wa"],["ヲ","wo"],["ン","n"],["ガ","ga"],["ギ","gi"],["グ","gu"],["ゲ","ge"],["ゴ","go"],["ザ","za"],["ジ","ji"],["ズ","zu"],["ゼ","ze"],["ゾ","zo"],["ダ","da"],["ヂ","ji"],["ヅ","zu"],["デ","de"],["ド","do"],["バ","ba"],["ビ","bi"],["ブ","bu"],["ベ","be"],["ボ","bo"],["パ","pa"],["ピ","pi"],["プ","pu"],["ペ","pe"],["ポ","po"]];
+var kanaMode='h';
+function setKana(m){
+  kanaMode=m;
+  document.getElementById('kanaH').classList.toggle('on', m==='h');
+  document.getElementById('kanaK').classList.toggle('on', m==='k');
+  renderKana();
+}
+function renderKana(){
+  var arr = kanaMode==='h' ? KANA_H : KANA_K;
+  var h='';
+  arr.forEach(function(k){ h+='<button class="kcell" onclick="speak(\''+k[0]+'\')"><span class="k">'+k[0]+'</span><span class="r">'+k[1]+'</span></button>'; });
+  document.getElementById('kanaGrid').innerHTML=h;
+}
+/* FLASHCARDS */
+var fc={deck:[], idx:0, flipped:false, known:0, again:0};
+function fcOptions(){
+  var sel=document.getElementById('fcLesson');
+  var h='<option value="0">সব শব্দ ('+level+')</option>';
+  DATA().forEach(function(L){ h+='<option value="'+L.n+'">Lesson '+L.n+' — '+esc(L.t)+'</option>'; });
+  sel.innerHTML=h;
+}
+function buildDeck(shuffle){
+  var sel=document.getElementById('fcLesson');
+  if(!sel.options.length) fcOptions();
+  var n=+sel.value || 0;
+  var deck=[];
+  if(n===0){ DATA().forEach(function(L){ L.v.forEach(function(w){ deck.push(w); }); }); }
+  else { DATA()[n-1].v.forEach(function(w){ deck.push(w); }); }
+  if(shuffle){ for(var i=deck.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=deck[i]; deck[i]=deck[j]; deck[j]=t; } }
+  fc={deck:deck, idx:0, flipped:false, known:0, again:0};
+  renderCard();
+}
+function renderCard(){
+  var wrap=document.getElementById('fcWrap');
+  if(!fc.deck.length){ wrap.innerHTML='<p>এই ডেকে কোনো শব্দ নেই।</p>'; return; }
+  var w=fc.deck[fc.idx];
+  var pct=Math.round(fc.idx/fc.deck.length*100);
+  var h='<div class="progbar"><div style="width:'+pct+'%"></div></div>'
+    +'<div style="font-size:13px;color:var(--muted);margin:6px 0">কার্ড '+(fc.idx+1)+' / '+fc.deck.length+' • ✅ পারি: '+fc.known+' • 🔁 আবার: '+fc.again+'</div>'
+    +'<div class="fcCard'+(fc.flipped?' flipped':'')+'" onclick="flipCard()">'
+    +'<div class="fcInner">'
+    +'<div class="fcFace fcFront"><span class="w jp">'+esc(w[0])+'</span><small>'+esc(w[1])+' • কার্ডে ক্লিক = উল্টাও 🔄</small></div>'
+    +'<div class="fcFace fcBack"><span class="rom">'+esc(w[1])+'</span><span class="en">'+esc(w[2])+'</span><span class="bn">🇧🇩 '+esc(w[3])+'</span><button class="speak" onclick="event.stopPropagation();speak(\''+escQ(w[0])+'\')">🔊</button></div>'
+    +'</div></div>'
+    +'<div class="fcBtns"><button class="again" onclick="fcMark(false)">🔁 আবার</button><button class="know" onclick="fcMark(true)">✅ পারি</button></div>'
+    +'<div class="fcNav"><button onclick="fcGo(-1)">‹ আগের</button><button onclick="fcGo(1)">পরের ›</button></div>';
+  wrap.innerHTML=h;
+}
+function flipCard(){ fc.flipped=!fc.flipped; renderCard(); if(fc.flipped) speak(fc.deck[fc.idx][0]); }
+function fcMark(known){
+  var w=fc.deck[fc.idx];
+  var key=level+':'+w[1].toLowerCase();
+  if(known){ store.known[key]=true; fc.known++; } else { fc.again++; }
+  saveStore(); renderDash();
+  fcGo(1);
+}
+function fcGo(d){
+  fc.idx = (fc.idx + d + fc.deck.length) % fc.deck.length;
+  fc.flipped=false;
+  renderCard();
+}
 /* SEARCH */
-function onSearch(){ var f=document.getElementById('searchBox').value.trim(); if(f){ if(currentView!=='vocab') showView('vocab', true); renderAZ(f); } else { renderAZ(); } }
-/* INIT — restore saved level / textbook lesson / progress */
+function onSearch(){
+  var f=document.getElementById('searchBox').value.trim();
+  if(f){ if(currentView!=='vocab') showView('vocab', true); renderAZ(f); renderGrammar(f); }
+  else { renderAZ(); renderGrammar(); }
+}
+/* INIT — restore saved level / textbook lesson / progress / speed / auto-read */
+readRate = store.speed || 1;
+autoRead = !!store.autoRead;
+document.getElementById('autoSwitch').classList.toggle('on', autoRead);
+document.getElementById('autoState').textContent = autoRead ? 'ON' : 'OFF';
 document.getElementById('btnN5').classList.toggle('on', level==='N5');
 document.getElementById('btnN4').classList.toggle('on', level==='N4');
 document.getElementById('gridTitle').textContent = level+' — Lesson 1 থেকে 25';
-renderGrid(); renderProgress(); renderAZ(); renderGrammar(); renderBook();
+renderGrid(); renderProgress(); renderDash(); renderAZ(); renderGrammar(); renderBook(); renderKana(); fcOptions(); buildDeck();
+
 </script>
 </body>
 </html>
