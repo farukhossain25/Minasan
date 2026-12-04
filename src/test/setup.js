@@ -4,8 +4,9 @@ import { vi } from 'vitest';
 window.scrollTo = vi.fn();
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
+window.__audioInstances = [];
 class AudioMock {
-  constructor() { this.paused = true; this.playbackRate = 1; this.preload = 'auto'; }
+  constructor() { this.paused = true; this.playbackRate = 1; this.preload = 'auto'; window.__audioInstances.push(this); }
   play() { this.paused = false; return Promise.resolve(); }
   pause() { this.paused = true; }
 }
