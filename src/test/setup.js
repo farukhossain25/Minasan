@@ -1,0 +1,25 @@
+import '@testing-library/jest-dom/vitest';
+import { vi } from 'vitest';
+
+window.scrollTo = vi.fn();
+window.HTMLElement.prototype.scrollIntoView = vi.fn();
+
+class AudioMock {
+  constructor() { this.paused = true; this.playbackRate = 1; this.preload = 'auto'; }
+  play() { this.paused = false; return Promise.resolve(); }
+  pause() { this.paused = true; }
+}
+global.Audio = AudioMock;
+
+const synth = {
+  paused: false,
+  speak: vi.fn((u) => { setTimeout(() => { u.onstart?.(); u.onend?.(); }, 1); }),
+  cancel: vi.fn(),
+  pause: vi.fn(),
+  resume: vi.fn(),
+  getVoices: vi.fn(() => [{ lang: 'ja-JP', name: 'Japanese' }, { lang: 'bn-BD', name: 'Bangla' }]),
+};
+Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
+global.SpeechSynthesisUtterance = class {
+  constructor(text) { this.text = text; }
+};

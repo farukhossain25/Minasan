@@ -1,0 +1,139 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --bg: #e3e8ef;
+  --surface: #e3e8ef;
+  --text: #2d3748;
+  --muted: #6f7b8f;
+  --accent: #ea5350;
+  --success: #2fb5a3;
+  --shadow-dark: #c3ccd8;
+  --shadow-light: #ffffff;
+  --line: rgba(111, 123, 143, 0.18);
+}
+
+.dark {
+  color-scheme: dark;
+  --bg: #202631;
+  --surface: #202631;
+  --text: #e8edf5;
+  --muted: #9aa7b8;
+  --accent: #ea5350;
+  --success: #2fb5a3;
+  --shadow-dark: #151a22;
+  --shadow-light: #2b3442;
+  --line: rgba(232, 237, 245, 0.1);
+}
+
+html {
+  background: var(--bg);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Bangladeshi', 'Ami Bangladeshi', 'Hind Siliguri', 'Noto Sans Bengali', 'Noto Sans JP', sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.jp {
+  font-family: 'Noto Sans JP', sans-serif;
+}
+
+button, a, input, select, textarea {
+  font: inherit;
+}
+
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: rgba(234, 83, 80, 0.25);
+}
+
+@layer components {
+  .neu {
+    background: var(--surface);
+    border-radius: 28px;
+    box-shadow: 9px 9px 18px var(--shadow-dark), -9px -9px 18px var(--shadow-light);
+  }
+  .neu-sm {
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+  }
+  .neu-inset {
+    background: var(--surface);
+    border-radius: 20px;
+    box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light);
+  }
+  .neu-btn {
+    background: var(--surface);
+    border-radius: 18px;
+    box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+    transition: transform 0.15s ease, box-shadow 0.15s ease, color 0.15s ease;
+  }
+  .neu-btn:hover {
+    transform: translateY(-1px);
+  }
+  .neu-btn:active,
+  .neu-btn.pressed {
+    box-shadow: inset 4px 4px 8px var(--shadow-dark), inset -4px -4px 8px var(--shadow-light);
+    transform: translateY(0);
+  }
+  .neu-btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .icon-btn {
+    @apply neu-btn flex h-11 w-11 items-center justify-center text-lg;  }
+  .chip {
+    @apply inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold;
+    background: var(--surface);
+    box-shadow: 3px 3px 7px var(--shadow-dark), -3px -3px 7px var(--shadow-light);
+    color: var(--muted);
+  }
+  .section-title {
+    @apply text-2xl font-extrabold tracking-tight md:text-3xl;
+  }
+  .subtext {
+    color: var(--muted);
+  }
+  .romaji {
+    color: var(--accent);
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+  }
+  .reading {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Keep long Bangla/Romaji strings inside the phone viewport. */
+.wrap-anywhere {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}

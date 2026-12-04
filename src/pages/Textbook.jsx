@@ -1,0 +1,176 @@
+import { useEffect, useMemo } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { ChevronLeft, ChevronRight, Headphones, Volume2 } from 'lucide-react';
+import { N5, N4 } from '../data/lessons';
+import { useProgress } from '../context/ProgressContext';
+import { useSpeech } from '../context/SpeechContext';
+import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { cn, lessonFor, speakablePairs } from '../lib/utils';
+
+const data = { N5, N4 };
+
+export default function Textbook() {
+  const params = useParams();
+  const navigate = useNavigate();
+  const { progress, setLevel, setBookLesson } = useProgress();
+  const { speak, speakSeq } = useSpeech();
+  const level = params.level || progress.level;
+  const lessonNo = Number(params.n || progress.book?.[level] || 1);
+  const lesson = lessonFor(data, level, lessonNo);
+  const showRomaji = progress.script === 'romaji';
+
+  useEffect(() => {
+    if (params.level && params.level !== progress.level) setLevel(params.level);
+    if (lesson) setBookLesson(level, lesson.n);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [level, lessonNo]);
+
+  const items = useMemo(() => {
+    if (!lesson) return [];
+    const list = [];
+    lesson.v.forEach((w, i) => list.push(...speakablePairs(w[0], w[3], `v${i}`)));
+    lesson.g.forEach((g, i) => list.push(...speakablePairs(g[0], g[3], `p${i}`)));
+    lesson.s.forEach((s, i) => list.push(...speakablePairs(s[0], s[2], `e${i}`)));
+    lesson.d.forEach((d, i) => list.push(...speakablePairs(d[0], d[2], `d${i}`)));
+    lesson.g.forEach((g, i) => list.push({ t: g[1], lang: 'bn', el: `g${i}` }));
+    return list;
+  }, [lesson]);
+
+  if (!lesson) {
+    return <NeuCard className="text-center">ページがありません ・ পাতাটি নেই। <NeuButton className="ml-3" onClick={() => navigate('/textbook')}>教科書</NeuButton></NeuCard>;
+  }
+
+  const bookName = level === 'N5' ? 'みんなの日本語 初級 Ⅰ' : 'みんなの日本語 初級 Ⅱ';
+
+  return (
+    <div className="space-y-5">
+      <SectionTitle
+        jp="教科書"
+        bn="টেক্সটবুক ・ 教科書"
+        sub="Minna no Nihongo-র মতো পাতা ・ বইয়ের ক্রমে অটো-রিডিং"
+        action={(
+          <div className="neu-inset flex rounded-2xl p-1">
+            {['N5', 'N4'].map((lv) => (
+              <button key={lv} onClick={() => navigate(`/textbook/${lv}/${lv === level ? lesson.n : 1}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+            ))}
+          </div>
+        )}
+      />
+
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+        {data[level].map((l) => (
+          <button key={l.n} onClick={() => navigate(`/textbook/${level}/${l.n}`)} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold jp', l.n === lesson.n && 'pressed text-accent')}>第{l.n}課</button>
+        ))}
+      </div>
+
+      <NeuCard className="!p-5 md:!p-8">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-4">
+          <span className="jp text-sm font-bold">{bookName}</span>
+          <span className="jp text-lg font-extrabold text-accent">第{lesson.n}課</span>
+        </div>
+        <div className="py-6 text-center">
+          <div className="subtext text-xs jp">だい {lesson.n} か</div>
+          <h1 className="jp mt-1 text-2xl font-extrabold md:text-3xl">{lesson.jp}</h1>
+          <div className="romaji mt-1">{lesson.jr}</div>
+          <p className="subtext mt-2 text-sm">{lesson.tb}</p>
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-2">
+          <section>
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">1</span><span className="jp">単語</span><span className="subtext text-xs font-normal">・ {lesson.v.length} শব্দ</span></h2>
+            <div className="neu-inset rounded-[22px] p-2">
+              {lesson.v.map((w, i) => (
+                <button key={i} data-seq={`v${i}`} onClick={() => speak(w[0])} className="flex w-full items-baseline gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-accent/5">
+                  <span className="w-6 shrink-0 text-[11px] font-bold text-accent">{i + 1}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className={cn('block font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? w[1] : w[0]}</span>
+                    <span className="subtext block text-xs wrap-anywhere">{showRomaji ? <span className="jp">{w[0]}</span> : w[1]}</span>
+                  </span>
+                  <span className="min-w-0 flex-1 text-sm font-semibold text-success wrap-anywhere">{w[3]}</span>
+                </button>
+              ))}
+            </div>
+            <NeuButton className="mt-3 w-full" onClick={() => speakSeq(lesson.v.flatMap((w, i) => speakablePairs(w[0], w[3], `v${i}`)))}><Volume2 size={16} /> 単語 + বাংলা অর্থ শোনো</NeuButton>
+          </section>
+
+          <div className="space-y-6">
+            <section>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">2</span><span className="jp">文型</span><span className="subtext text-xs font-normal">・ বাক্যের ধরন</span></h2>
+              <div className="space-y-3">
+                {lesson.g.map((g, i) => (
+                  <div key={i} data-seq={`p${i}`} className="neu-sm p-4">
+                    <div className="jp font-bold">{i + 1}. {g[0]}</div>
+                    <div className="romaji mt-1">{g[4]}</div>
+                    <p className="subtext mt-1 text-sm">{g[3]}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">3</span><span className="jp">例文</span><span className="subtext text-xs font-normal">・ উদাহরণ</span></h2>
+              <div className="space-y-3">
+                {lesson.s.map((s, i) => (
+                  <div key={i} data-seq={`e${i}`} className="neu-sm p-4">
+                    <button className="jp text-left font-bold wrap-anywhere" onClick={() => speak(s[0])}>▶ {s[0]}</button>
+                    <div className="romaji mt-1">{s[3]}</div>
+                    <p className="mt-1 text-sm">{s[2]}</p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">4</span><span className="jp">会話</span><span className="subtext text-xs font-normal">・ কথোপকথন</span></h2>
+              <div className="space-y-3">
+                {lesson.d.map((d, i) => (
+                  <div key={i} data-seq={`d${i}`} className="neu-sm flex items-start gap-3 p-4">
+                    <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white', i % 2 === 0 ? 'bg-accent' : 'bg-success')}>{i % 2 === 0 ? 'A' : 'B'}</span>
+                    <div className="min-w-0 flex-1">
+                      <div className="jp font-bold wrap-anywhere">{d[0]}</div>
+                      <div className="romaji mt-1">{d[1]}</div>
+                      <p className="mt-1 text-sm">{d[2]}</p>
+                    </div>
+                    <button className="neu-btn flex h-9 w-9 shrink-0 items-center justify-center text-accent" onClick={() => speak(d[0])} aria-label="শোনো"><Volume2 size={15} /></button>
+                  </div>
+                ))}
+              </div>
+              <NeuButton className="mt-3 w-full" onClick={() => speakSeq(lesson.d.flatMap((d, i) => speakablePairs(d[0], d[2], `d${i}`)))}><Headphones size={16} /> 会話 শোনো (বাংলা অর্থসহ)</NeuButton>
+            </section>
+
+            <section>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">5</span><span className="jp">文法</span><span className="subtext text-xs font-normal">・ ব্যাকরণ</span></h2>
+              <div className="space-y-3">
+                {lesson.g.map((g, i) => (
+                  <div key={i} data-seq={`g${i}`} className="neu-sm p-4 text-sm leading-7"><b>{g[0]}</b> — {g[1]}</div>
+                ))}
+              </div>
+            </section>
+
+            <section>
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">6</span><span className="jp">練習</span><span className="subtext text-xs font-normal">・ অনুশীলন</span></h2>
+              <NeuCard className="!p-4">
+                <p className="subtext text-sm">এই লেসনের 練習 (Quiz) দিয়ে নিজেকে যাচাই করো। ৮০%+ পেলে পরের লেসনে যাও।</p>
+                <NeuButton className="mt-3" onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>練習へ ・ কুইজ দাও</NeuButton>
+              </NeuCard>
+            </section>
+          </div>
+        </div>
+
+        <div className="mt-6 flex flex-wrap justify-center gap-3 border-t border-[var(--line)] pt-5">
+          <NeuButton className="!bg-accent !text-white" onClick={() => speakSeq(items)}><Headphones size={17} /> পুরো পাতা অটো-রিডিং</NeuButton>
+          <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>練習 (Quiz) ›</NeuButton>
+        </div>
+        <div className="subtext mt-4 flex items-center justify-between text-[11px]">
+          <span>Minna no Nihongo ・ {level === 'N5' ? '初級Ⅰ' : '初級Ⅱ'} ・ 第{lesson.n}課</span>
+          <span>— {level === 'N5' ? lesson.n : lesson.n + 25} —</span>
+        </div>
+      </NeuCard>
+
+      <div className="flex justify-between gap-3">
+        {lesson.n > 1 ? <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n - 1}`)}><ChevronLeft size={17} /> 第{lesson.n - 1}課</NeuButton> : <span />}
+        {lesson.n < 25 && <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n + 1}`)}>第{lesson.n + 1}課 <ChevronRight size={17} /></NeuButton>}
+      </div>
+    </div>
+  );
+}
