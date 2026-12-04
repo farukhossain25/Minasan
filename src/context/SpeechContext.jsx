@@ -3,6 +3,8 @@ import { useProgress } from './ProgressContext';
 
 const SpeechContext = createContext(null);
 
+const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
+
 function clearHighlights() {
   document.querySelectorAll('.reading').forEach((el) => el.classList.remove('reading'));
 }
@@ -32,6 +34,9 @@ export function SpeechProvider({ children }) {
   const preferStreamJa = useRef(false);
   const preferStreamBn = useRef(false);
   const rateRef = useRef(progress.speed || 1);
+  const generationRef = useRef(0);
+  const streamCancelRef = useRef(null);
+  const unlockedRef = useRef(false);
 
   useEffect(() => { rateRef.current = progress.speed || 1; }, [progress.speed]);
 
@@ -47,64 +52,188 @@ export function SpeechProvider({ children }) {
     };
     refresh();
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = refresh;
-    return () => stop();
+
+    // Mobile browsers only allow audio after a real user gesture. Unlock the
+    // two reusable media elements once, then later auto-read can use them.
+    const unlock = () => {
+      if (unlockedRef.current) return;
+      unlockedRef.current = true;
+      try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
+      [audioJaRef.current, audioBnRef.current].forEach((audio) => {
+        if (!audio) return;
+        try {
+          audio.muted = true;
+          audio.src = SILENT_WAV;
+          const play = audio.play();
+          if (play?.then) {
+            play.then(() => {
+              try { audio.pause(); audio.muted = false; audio.removeAttribute?.('src'); audio.load?.(); } catch { /* ignore */ }
+            }).catch(() => { try { audio.muted = false; } catch { /* ignore */ } });
+          } else {
+            audio.pause();
+            audio.muted = false;
+          }
+        } catch { try { audio.muted = false; } catch { /* ignore */ } }
+      });
+    };
+    document.addEventListener('pointerdown', unlock, { passive: true });
+    document.addEventListener('keydown', unlock, { passive: true });
+
+    return () => {
+      document.removeEventListener('pointerdown', unlock);
+      document.removeEventListener('keydown', unlock);
+      stop();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const voiceFor = useCallback((prefix) => voicesRef.current.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(prefix)), []);
 
+  // Streams are a fallback for browsers without a usable Japanese/Bangla
+  // voice. Try more than one Google TTS host because either can be blocked.
   const streamTTS = useCallback((audio, text, lang, done) => {
-    if (!audio) { done?.(); return; }
-    try {
-      audio.onended = () => done?.();
-      audio.onerror = () => done?.();
-      audio.playbackRate = rateRef.current;
-      audio.src = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encodeURIComponent(text)}`;
-      const p = audio.play();
-      if (p?.catch) p.catch(() => done?.());
-    } catch {
-      done?.();
-    }
+    if (!audio) { done?.(); return () => {}; }
+    const encoded = encodeURIComponent(text);
+    const sources = [
+      `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${encoded}`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encoded}`,
+      `https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${encoded}`,
+    ];
+    let settled = false;
+    let timer = null;
+
+    const finish = (success) => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      done?.(success);
+    };
+
+    const run = (index) => {
+      if (settled) return;
+      if (index >= sources.length) { finish(false); return; }
+      let advanced = false;
+      const next = () => {
+        if (advanced || settled) return;
+        advanced = true;
+        if (timer) clearTimeout(timer);
+        run(index + 1);
+      };
+      try {
+        audio.onended = () => finish(true);
+        audio.onerror = next;
+        audio.onplaying = () => { if (timer) clearTimeout(timer); };
+        audio.preload = 'auto';
+        audio.playbackRate = rateRef.current;
+        audio.src = sources[index];
+        try { audio.load?.(); } catch { /* ignore */ }
+        const play = audio.play();
+        if (play?.catch) play.catch(next);
+        if (timer) clearTimeout(timer);
+        timer = setTimeout(() => { if (audio.paused) next(); }, 3500);
+      } catch {
+        next();
+      }
+    };
+
+    run(0);
+    return () => {
+      if (settled) return;
+      settled = true;
+      if (timer) clearTimeout(timer);
+      try { audio.onended = null; audio.onerror = null; audio.onplaying = null; } catch { /* ignore */ }
+    };
   }, []);
 
   const speakWith = useCallback((audio, text, lang, done) => {
+    if (!text) { done?.(); return; }
+    const generation = generationRef.current;
+    const isCurrent = () => generation === generationRef.current;
     let finished = false;
-    const finish = () => { if (!finished) { finished = true; done?.(); } };
+    let started = false;
+    let streamStarted = false;
+    let synthStarted = false;
+    let fallbackTimer = null;
     const prefix = lang === 'ja' ? 'ja' : 'bn';
     const preferStream = lang === 'ja' ? preferStreamJa : preferStreamBn;
-    if (!('speechSynthesis' in window) || preferStream.current || (voicesRef.current.length > 0 && !voiceFor(prefix))) {
-      preferStream.current = true;
-      streamTTS(audio, text, lang, finish);
-      return;
-    }
-    let started = false;
-    try {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
-      utterance.rate = rateRef.current;
-      const voice = voiceFor(prefix);
-      if (voice) utterance.voice = voice;
-      utterance.onstart = () => { started = true; };
-      utterance.onend = finish;
-      utterance.onerror = () => {
-        if (!started && !finished) {
+    const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
+    const supported = typeof window !== 'undefined'
+      && 'speechSynthesis' in window
+      && typeof window.SpeechSynthesisUtterance !== 'undefined';
+    const voices = (() => {
+      try { return synth?.getVoices?.() || voicesRef.current || []; } catch { return voicesRef.current || []; }
+    })();
+    if (voices.length) voicesRef.current = voices;
+    const voice = voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(prefix));
+
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      if (isCurrent()) done?.();
+    };
+
+    const startSynth = () => {
+      if (finished || synthStarted || !isCurrent() || !supported) { finish(); return; }
+      synthStarted = true;
+      try {
+        const utterance = new window.SpeechSynthesisUtterance(text);
+        utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
+        utterance.rate = rateRef.current;
+        if (voice) utterance.voice = voice;
+        utterance.onstart = () => {
+          if (!isCurrent()) return;
+          started = true;
+          if (fallbackTimer) clearTimeout(fallbackTimer);
+        };
+        utterance.onend = () => { if (isCurrent()) finish(); };
+        utterance.onerror = () => {
+          if (!isCurrent()) return;
+          if (!started) startStream();
+          else finish();
+        };
+        // Keep the first call inside the click/tap task: iOS and several mobile
+        // browsers block speech started later from a setTimeout.
+        synth.speak(utterance);
+        try { if (synth.paused) synth.resume(); } catch { /* ignore */ }
+        fallbackTimer = setTimeout(() => {
+          if (!started) startStream();
+        }, 1800);
+      } catch {
+        startStream();
+      }
+    };
+
+    const startStream = () => {
+      if (finished || streamStarted || !isCurrent()) return;
+      streamStarted = true;
+      if (fallbackTimer) clearTimeout(fallbackTimer);
+      try { synth?.cancel(); } catch { /* ignore */ }
+      streamCancelRef.current?.();
+      streamCancelRef.current = streamTTS(audio, text, lang, (success) => {
+        if (!isCurrent() || finished) return;
+        if (success) {
           preferStream.current = true;
-          streamTTS(audio, text, lang, finish);
-        } else finish();
-      };
-      window.speechSynthesis.speak(utterance);
-      try { if (window.speechSynthesis.paused) window.speechSynthesis.resume(); } catch { /* ignore */ }
-      setTimeout(() => {
-        if (!started && !finished) {
-          try { window.speechSynthesis.cancel(); } catch { /* ignore */ }
-          preferStream.current = true;
-          streamTTS(audio, text, lang, finish);
+          finish();
+        } else if (!synthStarted && supported) {
+          // The network voices are unavailable too: make one last attempt with
+          // the browser's own voice rather than leaving the user in silence.
+          startSynth();
+        } else {
+          finish();
         }
-      }, 1600);
-    } catch {
-      streamTTS(audio, text, lang, finish);
+      });
+    };
+
+    // A matching installed voice is the most reliable. If there is no voice
+    // for this language (common for Bangla), try the network voice first and
+    // then fall back to the browser's default voice.
+    if (!supported || preferStream.current || (voices.length > 0 && !voice)) {
+      startStream();
+    } else {
+      startSynth();
     }
-  }, [streamTTS, voiceFor]);
+  }, [streamTTS]);
 
   const speakJa = useCallback((text, done) => speakWith(audioJaRef.current, text, 'ja', done), [speakWith]);
   const speakBn = useCallback((text, done) => speakWith(audioBnRef.current, text, 'bn', done), [speakWith]);
@@ -123,14 +252,19 @@ export function SpeechProvider({ children }) {
 
   const stop = useCallback(() => {
     const s = sessionRef.current;
+    generationRef.current += 1;
     s.token += 1;
     if (s.timer) clearTimeout(s.timer);
     s.timer = null;
     s.playing = false;
     s.paused = false;
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((a) => {
-      if (a) { try { a.onended = null; a.onerror = null; a.pause(); } catch { /* ignore */ } }
+    streamCancelRef.current?.();
+    streamCancelRef.current = null;
+    [audioJaRef.current, audioBnRef.current].forEach((audio) => {
+      if (audio) {
+        try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.pause(); } catch { /* ignore */ }
+      }
     });
     clearHighlights();
     setPlayer((p) => ({ ...p, visible: false, playing: false, paused: false }));
@@ -167,24 +301,32 @@ export function SpeechProvider({ children }) {
     s.token += 1;
     const token = s.token;
     updatePlayer();
-    setTimeout(() => seqStep(token), 100);
+    // Start the first line synchronously while the user's tap is still active.
+    seqStep(token);
   }, [seqStep, stop, updatePlayer]);
 
   const speak = useCallback((text) => {
     stop();
-    setTimeout(() => speakJa(text), 90);
+    // Do not defer this call: mobile Safari/Chrome can reject speech or audio
+    // started from a timer because it is no longer a user gesture.
+    speakJa(text);
   }, [speakJa, stop]);
 
   const restartCurrent = useCallback(() => {
     const s = sessionRef.current;
+    generationRef.current += 1;
     s.token += 1;
     const token = s.token;
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((a) => {
-      if (a) { try { a.onended = null; a.onerror = null; a.pause(); } catch { /* ignore */ } }
+    streamCancelRef.current?.();
+    streamCancelRef.current = null;
+    [audioJaRef.current, audioBnRef.current].forEach((audio) => {
+      if (audio) {
+        try { audio.onended = null; audio.onerror = null; audio.onplaying = null; audio.pause(); } catch { /* ignore */ }
+      }
     });
     s.paused = false;
-    setTimeout(() => seqStep(token), 120);
+    seqStep(token);
   }, [seqStep]);
 
   const pause = useCallback(() => {
@@ -192,7 +334,7 @@ export function SpeechProvider({ children }) {
     if (!s.playing || s.paused) return;
     s.paused = true;
     try { window.speechSynthesis?.pause(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((a) => { if (a) { try { a.pause(); } catch { /* ignore */ } } });
+    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.pause(); } catch { /* ignore */ } } });
     updatePlayer();
   }, [updatePlayer]);
 
@@ -201,7 +343,7 @@ export function SpeechProvider({ children }) {
     if (!s.playing || !s.paused) return;
     s.paused = false;
     try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((a) => { if (a) { try { a.play(); } catch { /* ignore */ } } });
+    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.play(); } catch { /* ignore */ } } });
     updatePlayer();
   }, [updatePlayer]);
 
@@ -225,7 +367,7 @@ export function SpeechProvider({ children }) {
     const nextRate = rates[(i + 1) % rates.length];
     rateRef.current = nextRate;
     setSpeed(nextRate);
-    [audioJaRef.current, audioBnRef.current].forEach((a) => { if (a) { try { a.playbackRate = nextRate; } catch { /* ignore */ } } });
+    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.playbackRate = nextRate; } catch { /* ignore */ } } });
   }, [setSpeed]);
 
   const value = useMemo(() => ({
