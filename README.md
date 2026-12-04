@@ -1,18 +1,22 @@
-# Minasan — Japanese Learning | মিনাসান — জাপানি শেখো সহজে
+# Minasan みなさん — Japanese Learning | জাপানি শেখো সহজে
 
-Bangla-first Japanese learning app for JLPT **N5 and N4** — Minna no Nihongo Lessons **1–25** for each level.
+Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの日本語) 初級 Ⅰ & Ⅱ** — JLPT **N5 and N4**, Lessons **1–50**.
 
-জাপানি শেখার অ্যাপ — N5 ও N4, প্রতিটিতে লেসন ১–২৫।
+জাপানি শেখার প্রফেশনাল অ্যাপ — Minna no Nihongo বইয়ের প্রতিটি লেসনের **সম্পূর্ণ শব্দভাণ্ডার** (২,৬৯২টি শব্দ) বাংলা ও English অর্থে, একদম বইয়ের মতো Textbook পাতা, Auto-Reading player, Kana chart, Flashcards ও কুইজসহ।
 
 ## What is inside / ভেতরে যা আছে
 
-- **50 lessons** — N5 Lesson 1–25 and N4 Lesson 1–25, each separate
-- **Vocabulary A–Z** — 300+ words sorted by romaji (A–Z), with Bangla + English meanings
-- **Tap a word to hear it** — Japanese pronunciation via the browser's speech synthesis (no audio files)
-- **Easy grammar** — explained simply in Bangla, with tappable examples
-- **Auto Reading** — turn it on and lessons / textbook sentences are read aloud automatically
-- **Quiz after every lesson** — with instant score and Bangla explanations
-- **Progress saving** — quiz answers/scores, visited lessons, last lesson, level and textbook lesson are saved in the browser with localStorage (`minasan_progress_v1`) and survive a reload
+- **Minna no Nihongo full vocabulary** — Lessons 1–50 (N5: 1–25, N4: 26–50), every word of every lesson (2,692 words) with kanji/kana, romaji, English and Bangla meaning
+- **Dedicated lesson pages** — tapping a lesson opens its own professional page: 単語 Vocabulary, 文型・例文 Patterns & Examples, 文法 Grammar, 練習 Quiz
+- **Textbook like the real book** — Minna no Nihongo style pages with 単語 / 文型 / 例文 / 文法 sections, book header and page numbers
+- **Auto-Reading player** — floating player with play/pause, previous/next sentence, speed control (0.7x–1.15x), live sentence highlighting and auto-scroll
+- **Kana chart** — Hiragana + Katakana (71 each) with tap-to-listen
+- **Flashcards** — flip cards, shuffle, known/again tracking (saved)
+- **Favorites** — star any word and filter to favorites
+- **Daily streak** — keep learning every day
+- **Tap any word to hear it** — Japanese pronunciation via device speech synthesis with streamed Japanese TTS fallback (no audio files needed)
+- **Quiz after every lesson** — instant score and Bangla explanations
+- **Progress saving** — quiz answers/scores, visited lessons, last lesson, level, textbook lesson, favorites, flashcards, streak and settings are saved in localStorage (`minasan_progress_v1`) and survive reloads
 
 ## How to run / চালানোর নিয়ম
 
