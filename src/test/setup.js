@@ -23,3 +23,12 @@ Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: t
 global.SpeechSynthesisUtterance = class {
   constructor(text) { this.text = text; }
 };
+
+// jsdom has no canvas implementation; drawing UI only needs a no-op 2D context.
+window.HTMLCanvasElement.prototype.getContext = vi.fn(() => ({
+  clearRect: vi.fn(),
+  beginPath: vi.fn(),
+  moveTo: vi.fn(),
+  lineTo: vi.fn(),
+  stroke: vi.fn(),
+}));

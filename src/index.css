@@ -137,3 +137,11 @@ button {
   overflow-wrap: anywhere;
   word-break: break-word;
 }
+
+@keyframes minasan-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.stroke-current {
+  animation: minasan-draw 0.85s ease forwards;
+}

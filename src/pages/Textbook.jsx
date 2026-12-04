@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Headphones, Volume2 } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import { FlowNav, FlowStepper } from '../components/LearningFlow';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { cn, lessonFor, speakablePairs } from '../lib/utils';
 
@@ -56,6 +57,8 @@ export default function Textbook() {
           </div>
         )}
       />
+
+      <FlowStepper level={level} current="textbook" />
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
         {data[level].map((l) => (
@@ -135,7 +138,10 @@ export default function Textbook() {
                   </div>
                 ))}
               </div>
-              <NeuButton className="mt-3 w-full" onClick={() => speakSeq(lesson.d.flatMap((d, i) => speakablePairs(d[0], d[2], `d${i}`)))}><Headphones size={16} /> 会話 শোনো (বাংলা অর্থসহ)</NeuButton>
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <NeuButton className="w-full" onClick={() => speakSeq(lesson.d.flatMap((d, i) => speakablePairs(d[0], d[2], `d${i}`)))}><Headphones size={16} /> 会話 শোনো (বাংলা অর্থসহ)</NeuButton>
+                <NeuButton className="w-full" onClick={() => navigate(`/conversation/${level}`)}>会話の練習帳 ・ কথোপকথনের বই</NeuButton>
+              </div>
             </section>
 
             <section>
@@ -171,6 +177,8 @@ export default function Textbook() {
         {lesson.n > 1 ? <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n - 1}`)}><ChevronLeft size={17} /> 第{lesson.n - 1}課</NeuButton> : <span />}
         {lesson.n < 25 && <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n + 1}`)}>第{lesson.n + 1}課 <ChevronRight size={17} /></NeuButton>}
       </div>
+
+      <FlowNav level={level} current="textbook" />
     </div>
   );
 }

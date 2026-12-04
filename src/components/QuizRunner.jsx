@@ -1,0 +1,169 @@
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowRight, CheckCircle2, Eye, RotateCcw, Trophy, XCircle } from 'lucide-react';
+import { NeuButton, NeuCard, ProgressBar } from './ui';
+import { cn } from '../lib/utils';
+
+export default function QuizRunner({
+  questions,
+  title,
+  subtitle,
+  onRestart,
+  passMark = 60,
+}) {
+  const [current, setCurrent] = useState(0);
+  const [answers, setAnswers] = useState([]);
+  const [finished, setFinished] = useState(false);
+  const [showReview, setShowReview] = useState(false);
+
+  useEffect(() => {
+    setCurrent(0);
+    setAnswers([]);
+    setFinished(false);
+    setShowReview(false);
+  }, [questions]);
+
+  const score = useMemo(
+    () => questions.reduce((sum, q, i) => sum + (answers[i] === q.answer ? 1 : 0), 0),
+    [answers, questions],
+  );
+  const answeredCount = answers.filter((answer) => answer !== undefined).length;
+  const percent = questions.length ? Math.round((score / questions.length) * 100) : 0;
+  const question = questions[current];
+  const picked = answers[current];
+  const answered = picked !== undefined;
+
+  if (!questions.length) {
+    return <NeuCard className="text-center subtext">এই মুহূর্তে প্রশ্ন তৈরি করা যায়নি। আবার চেষ্টা করো。</NeuCard>;
+  }
+
+  const choose = (optionIndex) => {
+    if (answered) return;
+    setAnswers((prev) => {
+      const next = [...prev];
+      next[current] = optionIndex;
+      return next;
+    });
+  };
+
+  const goNext = () => {
+    if (!answered) return;
+    if (current >= questions.length - 1) {
+      setFinished(true);
+      return;
+    }
+    setCurrent((value) => value + 1);
+  };
+
+  const restart = () => {
+    setCurrent(0);
+    setAnswers([]);
+    setFinished(false);
+    setShowReview(false);
+    onRestart?.();
+  };
+
+  if (finished) {
+    const passed = percent >= passMark;
+    return (
+      <div className="space-y-5">
+        <NeuCard className="text-center">
+          <div className={cn('mx-auto flex h-20 w-20 items-center justify-center rounded-full', passed ? 'bg-success/15 text-success' : 'bg-accent/15 text-accent')}>
+            {passed ? <Trophy size={38} /> : <RotateCcw size={38} />}
+          </div>
+          <h3 className="mt-4 text-2xl font-extrabold">{passed ? 'দারুণ করেছো! ・ おめでとう' : 'আরেকবার চেষ্টা করো ・ もう一度'}</h3>
+          <p className="subtext mt-1 text-sm">{title} ・ ফলাফল</p>
+          <div className="my-5 text-5xl font-extrabold text-accent">{score}<span className="text-2xl subtext"> / {questions.length}</span></div>
+          <ProgressBar value={percent} className="mx-auto max-w-md" />
+          <p className="mt-3 text-sm font-bold">{percent}% সঠিক ・ 正解率 {percent}%</p>
+          <p className="subtext mt-1 text-xs">পাস মার্ক {passMark}% ・ {passed ? 'পাস করেছো' : 'আরেকটু অনুশীলন দরকার'}</p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <NeuButton className="!bg-accent !text-white" onClick={restart}><RotateCcw size={16} /> নতুন প্রশ্নে আবার</NeuButton>
+            <NeuButton onClick={() => setShowReview((value) => !value)}><Eye size={16} /> {showReview ? 'উত্তর লুকাও' : 'উত্তর দেখো'}</NeuButton>
+          </div>
+        </NeuCard>
+
+        {showReview && (
+          <div className="space-y-3">
+            {questions.map((q, i) => {
+              const chosen = answers[i];
+              const right = chosen === q.answer;
+              return (
+                <NeuCard key={q.id} className="!p-4">
+                  <div className="flex items-start gap-3">
+                    {right ? <CheckCircle2 className="mt-0.5 shrink-0 text-success" size={20} /> : <XCircle className="mt-0.5 shrink-0 text-accent" size={20} />}
+                    <div className="min-w-0 flex-1">
+                      <div className="subtext text-[11px]">{q.category} ・ {q.source} ・ প্রশ্ন {i + 1}</div>
+                      <h4 className="mt-1 font-bold wrap-anywhere">{q.prompt}</h4>
+                      <p className="mt-2 text-sm">তোমার উত্তর: <b className={right ? 'text-success' : 'text-accent'}>{chosen === undefined ? 'দেওয়া হয়নি' : q.options[chosen]}</b></p>
+                      {!right && <p className="text-sm">সঠিক উত্তর: <b className="text-success">{q.options[q.answer]}</b></p>}
+                      <p className="subtext mt-1 text-xs leading-6">{q.explanation}</p>
+                    </div>
+                  </div>
+                </NeuCard>
+              );
+            })}
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <NeuCard>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="text-lg font-extrabold">{title}</h3>
+          {subtitle && <p className="subtext mt-0.5 text-xs">{subtitle}</p>}
+        </div>
+        <span className="chip text-accent">{question.category} ・ {current + 1}/{questions.length}</span>
+      </div>
+
+      <div className="mt-4">
+        <ProgressBar value={(answeredCount / questions.length) * 100} />
+        <div className="subtext mt-2 flex justify-between text-[11px]"><span>উত্তর: {answeredCount}/{questions.length}</span><span>স্কোর: {score}</span></div>
+      </div>
+
+      <div className="neu-inset mt-5 rounded-[24px] p-5 md:p-7">
+        <div className="subtext text-[11px]">{question.source}</div>
+        <h4 className="mt-2 text-xl font-extrabold leading-8 wrap-anywhere">{question.prompt}</h4>
+      </div>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {question.options.map((option, optionIndex) => {
+          const correct = optionIndex === question.answer;
+          const isPicked = optionIndex === picked;
+          return (
+            <button
+              key={`${question.id}-${optionIndex}`}
+              disabled={answered}
+              onClick={() => choose(optionIndex)}
+              className={cn(
+                'rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition wrap-anywhere',
+                !answered && 'neu-btn hover:-translate-y-0.5',
+                answered && correct && 'bg-success/20 text-success ring-2 ring-success',
+                answered && isPicked && !correct && 'bg-accent/15 text-accent ring-2 ring-accent',
+                answered && !correct && !isPicked && 'neu-inset subtext',
+              )}
+            >
+              <span className="mr-2 font-extrabold">{String.fromCharCode(65 + optionIndex)}.</span>{option}
+            </button>
+          );
+        })}
+      </div>
+
+      {answered && (
+        <div className={cn('mt-4 rounded-[22px] p-4 text-sm leading-7', picked === question.answer ? 'bg-success/15' : 'bg-accent/10')}>
+          <b>{picked === question.answer ? '✅ সঠিক! ・ 正解' : '❌ সঠিক উত্তর: ' + question.options[question.answer]}</b>
+          <p className="mt-1">{question.explanation}</p>
+        </div>
+      )}
+
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+        <span className="subtext text-xs">প্রশ্নে চাপ দাও, তারপর পরের ধাপে যাও</span>
+        <NeuButton className="!bg-accent !text-white" onClick={goNext} disabled={!answered}>
+          {current === questions.length - 1 ? 'ফলাফল দেখো' : 'পরের প্রশ্ন'} <ArrowRight size={16} />
+        </NeuButton>
+      </div>
+    </NeuCard>
+  );
+}

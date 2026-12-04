@@ -1,11 +1,16 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, BookOpen, CheckCircle2, Flame, Layers, Sparkles, Target } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ClipboardCheck, CreditCard, Flame, Headphones, Layers, Library, Shuffle, Sparkles, Target } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
+import { FlowStepper } from '../components/LearningFlow';
 import { NeuButton, NeuCard, ProgressBar, SectionTitle, StatCard } from '../components/ui';
 import { cn, lessonList, overallStats, quizStats, totalWords } from '../lib/utils';
 
 const data = { N5, N4 };
+const LEVEL_INFO = {
+  N5: { title: 'N5 ・ 初級 Ⅰ', lessons: 'পাঠ ১–২৫', words: 1204, text: 'একদম শুরু থেকে — শব্দ, বই, কানা ও কাঞ্জি।' },
+  N4: { title: 'N4 ・ 初級 Ⅱ', lessons: 'পাঠ ২৬–৫০', words: 1488, text: 'N5-এর পরে grammar ও নতুন শব্দ আরও শক্ত করো।' },
+};
 
 export default function Home() {
   const navigate = useNavigate();
@@ -17,9 +22,13 @@ export default function Home() {
   const accuracy = stats.answered ? Math.round((stats.correct / stats.answered) * 100) : 0;
   const lastN = progress.last[level];
   const lastLesson = lastN ? lessons[lastN - 1] : null;
-  const nextN = lastN ? Math.min(lastN + 1, 25) : 1;
   const hour = new Date().getHours();
   const greeting = hour < 12 ? 'সুপ্রভাত' : hour < 17 ? 'শুভ দুপুর' : hour < 20 ? 'শুভ বিকেল' : 'শুভ রাত্রি';
+
+  const startLevel = (nextLevel) => {
+    setLevel(nextLevel);
+    navigate(`/vocabulary/${nextLevel}`);
+  };
 
   return (
     <div className="space-y-7">
@@ -34,13 +43,65 @@ export default function Home() {
             みんなの日本語 ・ Minna no Nihongo-র ৫০টি লেসনের <b>{totalWords(data).toLocaleString()}টি শব্দ</b>, 文型・例文・会話, অটো-রিডিং ও কুইজ — বাংলা ও জাপানি ভাষায়।
           </p>
           <div className="mt-5 flex flex-wrap gap-3">
-            <NeuButton className="!bg-accent !text-white" onClick={() => navigate(lastLesson ? `/lesson/${level}/${lastN}` : `/lesson/${level}/1`)}>
-              <BookOpen size={17} /> {lastLesson ? `চালিয়ে যাও ・ 第${lastN}課` : 'শুরু করো ・ はじめよう'}
+            <NeuButton
+              className="!bg-accent !text-white"
+              onClick={() => (lastLesson ? navigate(`/lesson/${level}/${lastN}`) : startLevel(level))}
+            >
+              <BookOpen size={17} /> {lastLesson ? `চালিয়ে যাও ・ 第${lastN}課` : 'লেভেল দিয়ে শুরু ・ はじめよう'}
             </NeuButton>
-            <NeuButton onClick={() => navigate('/textbook')}>教科書 ・ টেক্সটবুক</NeuButton>
+            <NeuButton onClick={() => navigate(`/textbook/${level}/${progress.book?.[level] || 1}`)}>教科書 ・ টেক্সটবুক</NeuButton>
+            <NeuButton onClick={() => navigate(`/conversation/${level}`)}><Headphones size={17} /> 会話 ・ কথোপকথনের বই</NeuButton>
           </div>
         </div>
       </NeuCard>
+
+      <section>
+        <SectionTitle
+          jp="レベル"
+          bn="আগে তোমার লেভেল বাছো"
+          sub="N5 বা N4 চাপলেই সেই লেভেলের শব্দের অর্থ খুলে যাবে — তারপর এক ধাপ করে এগোবে।"
+        />
+        <div className="grid gap-5 md:grid-cols-2">
+          {['N5', 'N4'].map((lv) => {
+            const info = LEVEL_INFO[lv];
+            const selected = level === lv;
+            return (
+              <button
+                key={lv}
+                onClick={() => startLevel(lv)}
+                className={cn('group relative overflow-hidden p-6 text-left transition hover:-translate-y-1 md:p-7', selected ? 'neu ring-2 ring-accent/40' : 'neu')}
+              >
+                <div className="absolute -right-8 -top-8 h-28 w-28 rounded-full bg-accent/10 transition group-hover:scale-125" />
+                <div className="relative">
+                  <div className="flex items-start justify-between gap-3">
+                    <span className="chip text-accent">{info.title}</span>
+                    {selected && <span className="chip text-success"><CheckCircle2 size={13} /> নির্বাচিত</span>}
+                  </div>
+                  <h3 className="mt-4 text-2xl font-extrabold">{lv} শব্দ দিয়ে শুরু করো</h3>
+                  <p className="subtext mt-2 text-sm leading-6">{info.text}</p>
+                  <div className="mt-4 flex flex-wrap gap-2 text-[11px] font-semibold">
+                    <span className="chip">পাঠ {info.lessons}</span>
+                    <span className="chip">{info.words.toLocaleString()}টি শব্দ</span>
+                    <span className="chip jp">単語・教科書・かな・漢字</span>
+                  </div>
+                  <div className="mt-5 inline-flex items-center gap-2 text-sm font-extrabold text-accent">
+                    {lv}-এর শব্দের অর্থ দেখো <ArrowRight size={17} className="transition group-hover:translate-x-1" />
+                  </div>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </section>
+
+      <section>
+        <SectionTitle
+          jp="学習の順番"
+          bn="তোমার শেখার পথ ・ ステップ"
+          sub="শব্দ → টেক্সটবুক → কানা → কাঞ্জি → লেসন কুইজ → র‍্যান্ডম কুইজ → মক টেস্ট"
+        />
+        <FlowStepper level={level} />
+      </section>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={Flame} value={`${progress.streak?.count || 0} দিন`} label="টানা শেখা ・ 連続" />
@@ -59,6 +120,27 @@ export default function Home() {
           <NeuButton onClick={() => navigate(`/lesson/${level}/${lastN}`)}><ArrowRight size={16} /> পড়া শুরু</NeuButton>
         </NeuCard>
       )}
+
+      <section>
+        <SectionTitle jp="もっと"
+          bn="আরও অনুশীলন"
+          sub="会話の練習帳-এ শুনে শুনে কথা বলা শেখো — তারপর ব্যাকরণ, ফ্ল্যাশকার্ড ও কুইজ।"
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {[
+            { icon: Headphones, title: 'কথোপকথনের বই', sub: '会話 ・ অটো-রিডিং', to: `/conversation/${level}` },
+            { icon: Library, title: 'ব্যাকরণ', sub: '文法 ・ সহজ বাংলা নোট', to: '/grammar' },
+            { icon: CreditCard, title: 'ফ্ল্যাশকার্ড', sub: 'カード ・ শব্দ মনে করো', to: '/cards' },
+            { icon: Shuffle, title: 'র‍্যান্ডম কুইজ', sub: 'ランダム ・ নতুন প্রশ্ন', to: `/quiz/${level}/random` },
+            { icon: ClipboardCheck, title: 'মক টেস্ট', sub: '模擬試験 ・ নিজেকে যাচাই', to: `/mock-test/${level}` },
+          ].map(({ icon: Icon, title, sub, to }) => (
+            <button key={title} onClick={() => navigate(to)} className="neu flex items-center gap-4 p-5 text-left transition hover:-translate-y-0.5">
+              <span className="neu-inset flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl text-accent"><Icon size={21} /></span>
+              <span className="min-w-0"><span className="block font-extrabold">{title}</span><span className="subtext block text-xs">{sub}</span></span>
+            </button>
+          ))}
+        </div>
+      </section>
 
       <section>
         <SectionTitle

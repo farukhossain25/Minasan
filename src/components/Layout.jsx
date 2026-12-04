@@ -1,25 +1,29 @@
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, CreditCard, Home, Languages, Library, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, User, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { cn } from '../lib/utils';
 
 const NAV = [
-  { to: '/', jp: 'ホーム', bn: 'হোম', icon: Home },
-  { to: '/vocabulary', jp: '単語', bn: 'শব্দ', icon: Languages },
-  { to: '/grammar', jp: '文法', bn: 'ব্যাকরণ', icon: Library },
-  { to: '/textbook', jp: '教科書', bn: 'বই', icon: BookOpen },
-  { to: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles },
-  { to: '/cards', jp: 'カード', bn: 'কার্ড', icon: CreditCard },
+  { to: () => '/', match: '/', jp: 'ホーム', bn: 'হোম', icon: Home },
+  { to: (level) => `/vocabulary/${level}`, match: '/vocabulary', jp: '単語', bn: 'শব্দ', icon: Languages },
+  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: '教科書', bn: 'বই', icon: BookOpen },
+  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: '会話', bn: 'কথা', icon: Headphones },
+  { to: () => '/kana', match: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles },
+  { to: (level) => `/kanji/${level}`, match: '/kanji', jp: '漢字', bn: 'কাঞ্জি', icon: Languages },
+  { to: (level) => `/quiz/${level}`, match: '/quiz', jp: '練習', bn: 'কুইজ', icon: ClipboardCheck },
+  { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: '模擬', bn: 'মক', icon: Trophy },
 ];
 
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[3], NAV[5], NAV[2]];
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[6], NAV[7]];
 
 export default function Layout() {
   const { progress, toggleTheme, setAutoRead } = useProgress();
   const { player, pause, resume, next, prev, cycleSpeed, stop } = useSpeech();
   const location = useLocation();
-  const isLesson = location.pathname.startsWith('/lesson/');
+  const level = progress.level || 'N5';
+  const book = progress.book?.[level] || 1;
+  const isActive = (item) => (item.match === '/' ? location.pathname === '/' : location.pathname.startsWith(item.match));
 
   return (
     <div className="min-h-screen">
@@ -35,13 +39,12 @@ export default function Layout() {
           <nav className="ml-auto hidden items-center gap-1 lg:flex">
             {NAV.map((item) => (
               <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.to === '/'}
-                className={({ isActive }) => cn('rounded-2xl px-3 py-2 text-center transition', isActive ? 'neu-inset text-accent' : 'hover:text-accent')}
+                key={item.jp}
+                to={item.to(level, book)}
+                className={cn('rounded-2xl px-2.5 py-2 text-center transition', isActive(item) ? 'neu-inset text-accent' : 'hover:text-accent')}
               >
-                <span className="jp block text-[11px] font-bold">{item.jp}</span>
-                <span className="block text-xs font-semibold">{item.bn}</span>
+                <span className="jp block text-[10px] font-bold">{item.jp}</span>
+                <span className="block text-[11px] font-semibold">{item.bn}</span>
               </NavLink>
             ))}
           </nav>
@@ -90,9 +93,9 @@ export default function Layout() {
         <div className="neu mx-auto flex max-w-lg items-stretch justify-around !rounded-[26px] px-2 py-2">
           {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
-            const active = item.to === '/' ? location.pathname === '/' : location.pathname.startsWith(item.to);
+            const active = isActive(item);
             return (
-              <NavLink key={item.to} to={item.to} className={cn('flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5', active ? 'text-accent' : 'subtext')}>
+              <NavLink key={item.jp} to={item.to(level, book)} className={cn('flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5', active ? 'text-accent' : 'subtext')}>
                 <Icon size={19} />
                 <span className="truncate text-[10px] font-bold">{item.bn}</span>
               </NavLink>

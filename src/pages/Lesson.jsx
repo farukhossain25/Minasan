@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Headphones, Star, Volume2 } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
@@ -29,6 +29,7 @@ function focusItem(item) {
 export default function Lesson() {
   const { level = 'N5', n = '1' } = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const lesson = lessonFor(data, level, n);
   const { progress, setLevel, markVisited, touchStreak, toggleFav, saveQuiz } = useProgress();
   const { speak, speakSeq, stop } = useSpeech();
@@ -43,11 +44,12 @@ export default function Lesson() {
     touchStreak();
     setScore(progress.quiz?.[level]?.[lesson.n] || {});
     setPicks(progress.picks?.[level]?.[lesson.n] || {});
-    setTab('vocab');
+    const requestedTab = searchParams.get('tab');
+    setTab(TABS.some((item) => item.id === requestedTab) ? requestedTab : 'vocab');
     stop();
     window.scrollTo({ top: 0, behavior: 'smooth' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, n]);
+  }, [level, n, searchParams]);
 
   const itemsFor = useMemo(() => ({
     vocab: () => lesson.v.flatMap((w, i) => speakablePairs(w[0], w[3], `v${i}`)),
@@ -132,6 +134,7 @@ export default function Lesson() {
         <div className="mt-5 flex flex-wrap gap-3">
           <NeuButton className="!bg-accent !text-white" onClick={autoReadLesson}><Headphones size={17} /> পুরো লেসন অটো-রিডিং</NeuButton>
           <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n}`)}><BookOpen size={17} /> 教科書 পাতা</NeuButton>
+          <NeuButton onClick={() => navigate(`/conversation/${level}`)}><Headphones size={17} /> কথোপকথনের বই</NeuButton>
         </div>
       </NeuCard>
 
@@ -228,7 +231,10 @@ export default function Lesson() {
               </div>
             ))}
           </div>
-          <NeuButton className="mt-5 w-full" onClick={() => speakSeq(itemsFor.dialogue())}><Headphones size={17} /> 会話 অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
+          <div className="mt-5 grid gap-2 sm:grid-cols-2">
+            <NeuButton className="w-full" onClick={() => speakSeq(itemsFor.dialogue())}><Headphones size={17} /> 会話 অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
+            <NeuButton className="w-full" onClick={() => navigate(`/conversation/${level}`)}>কথোপকথনের বইয়ে শোনো</NeuButton>
+          </div>
         </NeuCard>
       )}
 

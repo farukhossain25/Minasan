@@ -1,0 +1,239 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { BookOpen, ChevronLeft, ChevronRight, Headphones, MessagesSquare, Play, Square, Volume2, VolumeX } from 'lucide-react';
+import { N5, N4 } from '../data/lessons';
+import { useProgress } from '../context/ProgressContext';
+import { useSpeech } from '../context/SpeechContext';
+import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { conversationItems } from '../lib/conversation';
+import { cn } from '../lib/utils';
+
+const data = { N5, N4 };
+
+function focusLine(el) {
+  document.querySelectorAll('.reading').forEach((node) => node.classList.remove('reading'));
+  if (!el) return;
+  const node = document.querySelector(`[data-seq="${el}"]`);
+  if (node) {
+    node.classList.add('reading');
+    try { node.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch { /* ignore */ }
+  }
+}
+
+export default function ConversationBook() {
+  const { level: levelParam } = useParams();
+  const navigate = useNavigate();
+  const { progress, setLevel, setAutoRead, toggleScript } = useProgress();
+  const { speak, speakSeq, stop, player } = useSpeech();
+  const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
+  const [lessonNo, setLessonNo] = useState(1);
+  const [audioBangla, setAudioBangla] = useState(true);
+  const [showBangla, setShowBangla] = useState(true);
+  const [bookMode, setBookMode] = useState(false);
+  const bookModeRef = useRef(false);
+  const lesson = data[level][lessonNo - 1] || data[level][0];
+  const showRomaji = progress.script === 'romaji';
+
+  useEffect(() => {
+    if (progress.level !== level) setLevel(level);
+  }, [level, progress.level, setLevel]);
+
+  useEffect(() => {
+    setLessonNo(1);
+    bookModeRef.current = false;
+    setBookMode(false);
+  }, [level]);
+
+  const start = useCallback((all = false) => {
+    bookModeRef.current = all;
+    setBookMode(all);
+    const items = conversationItems({ data, level, lessonNo, all, withBangla: audioBangla });
+    speakSeq(items, (item) => {
+      if (all && item.lesson) setLessonNo(item.lesson);
+      setTimeout(() => focusLine(item.el), all ? 160 : 80);
+    });
+  }, [audioBangla, level, lessonNo, speakSeq]);
+
+  useEffect(() => {
+    if (!progress.autoRead || bookModeRef.current) return undefined;
+    const timer = setTimeout(() => start(false), 450);
+    return () => clearTimeout(timer);
+  }, [progress.autoRead, level, lessonNo, audioBangla, start]);
+
+  useEffect(() => {
+    if (!bookMode || player.visible) return undefined;
+    const timer = setTimeout(() => {
+      bookModeRef.current = false;
+      setBookMode(false);
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [bookMode, player.visible]);
+
+  const chooseLesson = (n) => {
+    stop();
+    bookModeRef.current = false;
+    setBookMode(false);
+    setLessonNo(n);
+  };
+
+  const toggleAutoRead = () => {
+    const next = !progress.autoRead;
+    setAutoRead(next);
+    if (!next) {
+      stop();
+      bookModeRef.current = false;
+      setBookMode(false);
+    }
+  };
+
+  const stopListening = () => {
+    stop();
+    bookModeRef.current = false;
+    setBookMode(false);
+  };
+
+  const changeLevel = (nextLevel) => {
+    stopListening();
+    setLevel(nextLevel);
+    navigate(`/conversation/${nextLevel}`);
+  };
+
+  const lessonItems = useMemo(() => data[level], [level]);
+
+  return (
+    <div className="space-y-5">
+      <SectionTitle
+        jp="会話の練習帳"
+        bn="কথোপকথনের বই ・ 会話"
+        sub={`Minna no Nihongo-র ${level === 'N5' ? '初級Ⅰ' : '初級Ⅱ'} ・ ২৫টি 会話 ・ Japanese + Romaji + বাংলা`}
+        action={(
+          <div className="flex flex-wrap gap-2">
+            <NeuButton onClick={() => navigate(`/textbook/${level}/${lessonNo}`)}><BookOpen size={16} /> 教科書</NeuButton>
+            <div className="neu-inset flex rounded-2xl p-1">
+              {['N5', 'N4'].map((lv) => (
+                <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+              ))}
+            </div>
+          </div>
+        )}
+      />
+
+      <NeuCard className="!p-4">
+        <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
+          <button onClick={toggleAutoRead} className="neu-sm flex items-center gap-4 p-4 text-left">
+            <span className={cn('neu-inset flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl', progress.autoRead ? 'text-success' : 'text-accent')}>
+              {progress.autoRead ? <Volume2 size={23} /> : <VolumeX size={23} />}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block font-extrabold">Auto-read {progress.autoRead ? 'চালু আছে' : 'বন্ধ আছে'}</span>
+              <span className="subtext mt-0.5 block text-xs leading-5">
+                {progress.autoRead ? 'লেসন বদলালেই 会話 নিজে থেকে পড়া শুরু হবে।' : 'চালু করলে এই বইয়ের 会話 অটোমেটিক শোনা যাবে।'}
+              </span>
+            </span>
+            <span className={cn('relative h-8 w-14 shrink-0 rounded-full transition', progress.autoRead ? 'bg-success' : 'neu-inset')}>
+              <span className={cn('absolute top-1 h-6 w-6 rounded-full bg-white shadow transition-all', progress.autoRead ? 'left-7' : 'left-1')} />
+            </span>
+          </button>
+
+          <div className="neu-sm flex flex-wrap items-center gap-2 p-4">
+            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Play size={16} /> এই 会話 শোনো</NeuButton>
+            <NeuButton onClick={() => start(true)}><Headphones size={16} /> পুরো {level} বই</NeuButton>
+            <NeuButton onClick={stopListening}><Square size={15} /> থামাও</NeuButton>
+          </div>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          <button onClick={() => setAudioBangla((value) => !value)} className={cn('neu-btn px-3.5 py-2 text-xs font-extrabold', audioBangla && 'pressed text-accent')}>
+            {audioBangla ? '✅' : '⬜'} অডিওতে বাংলা অর্থ
+          </button>
+          <button onClick={() => setShowBangla((value) => !value)} className={cn('neu-btn px-3.5 py-2 text-xs font-extrabold', showBangla && 'pressed text-accent')}>
+            {showBangla ? '✅' : '⬜'} বাংলা অর্থ দেখাও
+          </button>
+          <NeuButton onClick={toggleScript}>{showRomaji ? 'あ 日本語' : 'Aa Romaji'}</NeuButton>
+          {bookMode && <span className="chip text-success">পুরো বই চলছে ・ 連続再生中</span>}
+        </div>
+
+        <p className="subtext mt-3 text-xs leading-6">
+          ধাপ ১: Auto-read চালু করো → ধাপ ২: লেসন বাছো → ধাপ ৩: A/B লাইন শুনে শুনে জোরে বলো। «পুরো বই» চাপলে ২৫টি 会話 একের পর এক শোনা যাবে।
+        </p>
+      </NeuCard>
+
+      {player.visible && (
+        <NeuCard className="flex flex-wrap items-center gap-3 !p-4">
+          <span className="neu-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-success"><Volume2 size={18} /></span>
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-extrabold text-accent">এখন শোনা যাচ্ছে ・ 再生中 {player.index + 1}/{player.total}</div>
+            <div className="truncate text-sm font-bold">{player.text}</div>
+          </div>
+        </NeuCard>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+        <NeuCard className="!p-4">
+          <h3 className="mb-3 font-extrabold">লেসন বাছো ・ 課を選ぼう</h3>
+          <div className="no-scrollbar grid grid-cols-5 gap-2 lg:max-h-[680px] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
+            {lessonItems.map((item) => (
+              <button
+                key={item.n}
+                onClick={() => chooseLesson(item.n)}
+                className={cn(
+                  'rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold transition lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
+                  item.n === lessonNo ? 'neu-inset text-accent' : 'neu-btn',
+                )}
+              >
+                <span className="jp shrink-0">第{item.n}課</span>
+                <span className="hidden truncate lg:block">{item.jp}</span>
+              </button>
+            ))}
+          </div>
+        </NeuCard>
+
+        <NeuCard className="!p-5 md:!p-7">
+          <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
+            <div>
+              <div className="jp text-sm font-bold text-accent">第{lesson.n}課 ・ {level}</div>
+              <h2 className="jp mt-1 text-2xl font-extrabold">{lesson.jp}</h2>
+              <div className="romaji mt-1">{lesson.jr}</div>
+              <p className="subtext mt-2 text-sm">{lesson.tb}</p>
+            </div>
+            <button className="neu-btn flex h-12 w-12 shrink-0 items-center justify-center text-accent" onClick={() => start(false)} aria-label="হেডফোনে এই 会話 শোনো">
+              <Headphones size={21} />
+            </button>
+          </div>
+
+          <div className="mt-5 space-y-3">
+            {lesson.d.map((line, index) => (
+              <div key={index} data-seq={`d${index}`} className="neu-sm flex items-start gap-3 p-4 transition">
+                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', index % 2 === 0 ? 'bg-accent' : 'bg-success')}>
+                  {index % 2 === 0 ? 'A' : 'B'}
+                </span>
+                <button className="min-w-0 flex-1 text-left" onClick={() => speak(line[0])}>
+                  <span className="jp block text-lg font-extrabold leading-8 wrap-anywhere">{line[0]}</span>
+                  {showRomaji && <span className="romaji mt-1 block">{line[1]}</span>}
+                  {showBangla && <span className="mt-1.5 block text-sm font-semibold text-success wrap-anywhere">{line[2]}</span>}
+                </button>
+                <button className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" onClick={() => speak(line[0])} aria-label="শোনো">
+                  <Volume2 size={17} />
+                </button>
+              </div>
+            ))}
+          </div>
+
+          <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[var(--line)] pt-5">
+            <NeuButton onClick={() => chooseLesson(lessonNo - 1)} disabled={lessonNo <= 1}><ChevronLeft size={17} /> আগের 会話</NeuButton>
+            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Headphones size={16} /> আবার শোনো</NeuButton>
+            <NeuButton onClick={() => chooseLesson(lessonNo + 1)} disabled={lessonNo >= 25}>পরের 会話 <ChevronRight size={17} /></NeuButton>
+          </div>
+        </NeuCard>
+      </div>
+
+      <NeuCard className="flex flex-wrap items-center gap-4 !p-4">
+        <MessagesSquare className="shrink-0 text-accent" size={24} />
+        <div className="min-w-0 flex-1">
+          <div className="font-extrabold">Shadowing অনুশীলন</div>
+          <p className="subtext text-xs leading-6">প্রথমে «অডিওতে বাংলা অর্থ» রেখে শোনো, তারপর বন্ধ করে শুধু জাপানি শোনো ও A/B-র ভূমিকায় জোরে বলো।</p>
+        </div>
+      </NeuCard>
+    </div>
+  );
+}
