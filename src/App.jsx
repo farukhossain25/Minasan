@@ -6,7 +6,11 @@ import Lesson from './pages/Lesson';
 import Vocabulary from './pages/Vocabulary';
 import Grammar from './pages/Grammar';
 import Textbook from './pages/Textbook';
+import ConversationBook from './pages/ConversationBook';
 import Kana from './pages/Kana';
+import Kanji from './pages/Kanji';
+import Quiz from './pages/Quiz';
+import MockTest from './pages/MockTest';
 import Flashcards from './pages/Flashcards';
 import Auth from './pages/Auth';
 
@@ -25,10 +29,20 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/lesson/:level/:n" element={<Lesson />} />
           <Route path="/vocabulary" element={<Vocabulary />} />
+          <Route path="/vocabulary/:level" element={<Vocabulary />} />
           <Route path="/grammar" element={<Grammar />} />
           <Route path="/textbook" element={<Textbook />} />
           <Route path="/textbook/:level/:n" element={<Textbook />} />
+          <Route path="/conversation" element={<ConversationBook />} />
+          <Route path="/conversation/:level" element={<ConversationBook />} />
           <Route path="/kana" element={<Kana />} />
+          <Route path="/kanji" element={<Kanji />} />
+          <Route path="/kanji/:level" element={<Kanji />} />
+          <Route path="/quiz" element={<Quiz />} />
+          <Route path="/quiz/:level" element={<Quiz />} />
+          <Route path="/quiz/:level/:mode" element={<Quiz />} />
+          <Route path="/mock-test" element={<MockTest />} />
+          <Route path="/mock-test/:level" element={<MockTest />} />
           <Route path="/cards" element={<Flashcards />} />
           <Route path="/auth" element={<Auth />} />
           <Route path="*" element={<Navigate to="/" replace />} />

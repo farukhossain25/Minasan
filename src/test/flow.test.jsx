@@ -1,0 +1,155 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { ProgressProvider } from '../context/ProgressContext';
+import { SpeechProvider } from '../context/SpeechContext';
+import { N5, N4 } from '../data/lessons';
+import { buildMockTest, buildRandomQuiz } from '../lib/quiz';
+
+function renderApp(route = '/') {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <ProgressProvider>
+        <SpeechProvider>
+          <App />
+        </SpeechProvider>
+      </ProgressProvider>
+    </MemoryRouter>,
+  );
+}
+
+function seededRandom(seed) {
+  let value = seed;
+  return () => {
+    value |= 0;
+    value = (value + 0x6D2B79F5) | 0;
+    let t = Math.imul(value ^ (value >>> 15), 1 | value);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+describe('step-by-step learning flow', () => {
+  it('opens level vocabulary from the N5/N4 choices on Home', async () => {
+    renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: /N5 শব্দ দিয়ে শুরু/ }));
+    expect(await screen.findByText('N5 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
+    expect(screen.getByText(/N5-এর 1,204টি শব্দ/)).toBeInTheDocument();
+  });
+
+  it('opens N4 vocabulary and remembers the selected level', async () => {
+    renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: /N4 শব্দ দিয়ে শুরু/ }));
+    expect(await screen.findByText('N4 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
+    await waitFor(() => {
+      const saved = JSON.parse(localStorage.getItem('minasan_progress_v1'));
+      expect(saved.level).toBe('N4');
+    });
+  });
+
+  it('filters N4 vocabulary lesson by lesson', () => {
+    renderApp('/vocabulary/N4');
+    expect(screen.getByText('N4 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /第1課/ })[0]);
+    expect(screen.getByText('mimasu')).toBeInTheDocument();
+  });
+
+  it('moves from vocabulary to the textbook with the next-step button', async () => {
+    renderApp('/vocabulary/N5');
+    fireEvent.click(screen.getByRole('button', { name: /পরের ধাপ: বই/ }));
+    expect(await screen.findByText('みんなの日本語 初級 Ⅰ')).toBeInTheDocument();
+  });
+
+  it('teaches kana stroke order and offers hand-writing practice', () => {
+    renderApp('/kana');
+    expect(screen.getByText('Stroke order দেখো')).toBeInTheDocument();
+    expect(screen.getByText('নিজে লেখো ・ 書いてみよう')).toBeInTheDocument();
+    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'পরের ধাপ' }));
+    expect(screen.getByText(/ধাপ 2/)).toBeInTheDocument();
+  });
+
+  it('shows level kanji with readings, stroke order and writing practice', () => {
+    renderApp('/kanji/N5');
+    expect(screen.getByText(/N5-এর 79টি কাঞ্জি/)).toBeInTheDocument();
+    expect(screen.getAllByText(/訓読み/).length).toBeGreaterThan(0);
+    expect(screen.getByText('নিজে লেখো ・ 書いてみよう')).toBeInTheDocument();
+    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+  });
+
+  it('opens the lesson quiz directly from the lesson-wise quiz page', () => {
+    renderApp('/quiz/N5');
+    fireEvent.click(screen.getAllByRole('button', { name: /কুইজ শুরু/ })[0]);
+    expect(screen.getByText(/わたしは がくせいです/)).toBeInTheDocument();
+    expect(screen.getByText(/🏆 স্কোর/)).toBeInTheDocument();
+  });
+
+  it('starts a newly generated random quiz', () => {
+    renderApp('/quiz/N5/random');
+    fireEvent.click(screen.getByRole('button', { name: /শুরু করো/ }));
+    expect(screen.getByText(/N5 র‍্যান্ডম কুইজ/)).toBeInTheDocument();
+    expect(screen.getByText(/1\/12/)).toBeInTheDocument();
+    const firstQuestion = screen.getByRole('heading', { level: 4 }).textContent;
+    fireEvent.click(screen.getAllByRole('button', { name: /^[A-D]\./ })[0]);
+    fireEvent.click(screen.getByRole('button', { name: /পরের প্রশ্ন/ }));
+    expect(screen.getByText(/2\/12/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4 }).textContent).not.toBe(firstQuestion);
+  });
+
+  it('starts the N4 mock test with mixed sections', () => {
+    renderApp('/mock-test/N4');
+    expect(screen.getByText('মোট ২৫টি প্রশ্ন ・ সময়সীমা নেই ・ negative marking নেই')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /মক টেস্ট শুরু/ }));
+    expect(screen.getAllByText(/N4 মক টেস্ট/).length).toBeGreaterThan(0);
+    expect(screen.getByText(/1\/25/)).toBeInTheDocument();
+
+    for (let i = 0; i < 25; i += 1) {
+      fireEvent.click(screen.getAllByRole('button', { name: /^[A-D]\./ })[0]);
+      fireEvent.click(screen.getByRole('button', { name: i === 24 ? /ফলাফল দেখো/ : /পরের প্রশ্ন/ }));
+    }
+    expect(screen.getByText(/ফলাফল/)).toBeInTheDocument();
+    expect(screen.getByText(/পাস মার্ক 60%/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /নতুন প্রশ্নে আবার/ })).toBeInTheDocument();
+  });
+});
+
+describe('quiz generation', () => {
+  it('creates valid random quizzes with fresh questions for each seed', () => {
+    const first = buildRandomQuiz({ level: 'N5', data: { N5, N4 }, rng: seededRandom(11) });
+    const second = buildRandomQuiz({ level: 'N5', data: { N5, N4 }, rng: seededRandom(98765) });
+    expect(first).toHaveLength(12);
+    expect(second).toHaveLength(12);
+    expect(first.map((q) => q.prompt)).not.toEqual(second.map((q) => q.prompt));
+    [...first, ...second].forEach((question) => {
+      expect(question.options.length).toBeGreaterThanOrEqual(2);
+      expect(question.answer).toBeGreaterThanOrEqual(0);
+      expect(question.answer).toBeLessThan(question.options.length);
+    });
+  });
+
+  it('builds a 25-question mock test with kana, kanji, vocabulary and grammar', () => {
+    const test = buildMockTest({ level: 'N4', data: { N5, N4 }, rng: seededRandom(42) });
+    expect(test).toHaveLength(25);
+    expect(new Set(test.map((q) => q.category))).toEqual(new Set(['かな', '漢字', '単語', '文法']));
+    test.forEach((question) => expect(question.options[question.answer]).toBeTruthy());
+  });
+});
+
+describe('production safety', () => {
+  it('keeps the app in local mode when the Supabase URL is malformed', async () => {
+    vi.resetModules();
+    vi.stubEnv('VITE_SUPABASE_URL', 'not-a-valid-url');
+    vi.stubEnv('VITE_SUPABASE_ANON_KEY', 'test-key');
+    const mod = await import('../lib/supabase');
+    expect(mod.supabaseEnabled).toBe(false);
+    expect(mod.supabase).toBe(null);
+    expect(mod.supabaseConfigError).toBeTruthy();
+    vi.unstubAllEnvs();
+  });
+});

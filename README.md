@@ -15,7 +15,13 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 
 ## Features / ফিচার
 
+- **Step-by-step level path** — Home → N5/N4 → level vocabulary → textbook → Hiragana/Katakana → Kanji → lesson quiz → random quiz → mock test
 - **Minna no Nihongo full vocabulary** — Lessons 1–50 (N5: 1–25, N4: 26–50), 2,692 words with kanji/kana, Romaji and Bangla meaning
+- **Level vocabulary** — N5/N4 word meanings, lesson filters, search, favorites and tap-to-hear
+- **Guided kana writing** — stroke-by-stroke order player for Hiragana/Katakana plus an in-app finger/mouse writing canvas with guide toggle, undo and clear
+- **Kanji practice** — N5/N4 kanji meanings, on/kun readings, stroke order, example words and hand-writing practice
+- **Lesson-wise + random quizzes** — each lesson's saved quiz and freshly generated random question sets on every attempt
+- **Mock test** — 25 mixed kana, kanji, vocabulary and grammar questions with score and answer review
 - **Dedicated lesson pages** — 単語 Vocabulary, 文型・例文 Patterns & Examples, 会話 Dialogue, 文法 Grammar, 練習 Quiz
 - **Minna-style textbook** — 単語 / 文型 / 例文 / 会話 / 文法 / 練習 sections, book header and page numbers
 - **Mane-meaning auto-reading** — Japanese word → `mane` → Bangla meaning, e.g. **“watashi mane ami”**, for every word
@@ -78,6 +84,12 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
 
 - `src/` — React app, pages, contexts, components
 - `src/data/lessons.js` — all N5/N4 lesson data
+- `src/data/kana.js` — Hiragana/Katakana charts
+- `src/data/kanaStrokes.js` / `kanjiStrokes.js` — KanjiVG stroke data (CC BY-SA 3.0)
+- `src/data/kanji.js` — N5/N4 kanji readings and meanings
+- `src/lib/quiz.js` — random quiz and mock-test generator
+- `src/lib/conversation.js` — conversation-practice auto-read queue
+- `src/pages/ConversationBook.jsx` — Minna no Nihongo conversation-practice listening book
 - `src/lib/supabase.js` — Supabase client
 - `supabase/schema.sql` — database schema + RLS
 - `vercel.json` — Vercel build and SPA rewrite config
