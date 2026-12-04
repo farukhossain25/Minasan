@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light dark"/>
+<link rel="icon" href="data:,"/>
+<title>Minasan — Japanese Learning | জাপানি শেখো সহজে</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf6ec; --bg2:#fffdf8; --card:#ffffff; --ink:#1c2420; --muted:#5c665f;
+  --red:#c73e2e; --red-d:#a52f22; --teal:#14635d; --teal-l:#e3f2ef; --gold:#e9a426;
+  --line:#eadfc9; --chip:#f6ecd9; --good:#177245; --bad:#c0392b;
+  --shadow:0 4px 18px rgba(60,40,10,.08);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#121613; --bg2:#171c19; --card:#1e2421; --ink:#f0ead9; --muted:#b6beb8;
+  --line:#333b36; --chip:#262d29; --teal-l:#1d2f2c; --shadow:0 4px 18px rgba(0,0,0,.35); }
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hind Siliguri","Noto Sans JP",system-ui,sans-serif;line-height:1.55}
+button{font-family:inherit;cursor:pointer;min-height:44px}
+.jp{font-family:"Noto Sans JP",sans-serif}
+.wrap{max-width:1060px;margin:0 auto;padding:0 16px 60px}
+/* HERO */
+.hero{background:var(--teal);color:#fff;padding:26px 16px 22px;text-align:center}
+.hero .kana{font-size:15px;letter-spacing:.35em;opacity:.85}
+.hero h1{margin:4px 0 2px;font-size:42px;line-height:1.1;font-weight:900}
+.hero h1 span{color:#ffd97a}
+.hero p{margin:6px auto 0;max-width:640px;font-size:16px;opacity:.95}
+.hero .stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.hero .stats b{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600}
+/* CONTROLS */
+.controls{position:sticky;top:0;z-index:50;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 0}
+.controls .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:var(--chip);border-radius:999px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;padding:8px 18px;border-radius:999px;font-weight:700;font-size:15px;color:var(--ink)}
+.seg button.on{background:var(--red);color:#fff}
+.navtabs{display:flex;gap:6px;flex-wrap:wrap}
+.navtabs button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-weight:600;font-size:14.5px}
+.navtabs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.toggle{display:flex;align-items:center;gap:8px;background:var(--card);border:1.5px solid var(--line);border-radius:999px;padding:6px 8px 6px 14px;font-weight:600;font-size:14.5px}
+.switch{width:52px;height:30px;border-radius:999px;background:#c9c2b2;border:0;position:relative;flex:none;min-height:30px}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.switch.on{background:var(--good)}
+.switch.on::after{left:25px}
+.stopbtn{border:0;background:var(--red);color:#fff;border-radius:999px;padding:8px 14px;font-weight:700}
+.search{flex:1;min-width:180px}
+.search input{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:999px;padding:10px 16px;font-size:15px;background:var(--card);color:var(--ink);font-family:inherit}
+.nowplaying{display:none;margin-top:8px;background:var(--teal-l);border-radius:10px;padding:8px 12px;font-size:14px}
+.nowplaying.show{display:block}
+/* LESSON GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px;margin-top:16px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:left;box-shadow:var(--shadow);width:100%}
+.lcard .num{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:12.5px;padding:3px 10px;border-radius:999px}
+.lcard h3{margin:8px 0 2px;font-size:17px;line-height:1.3}
+.lcard .jpT{font-size:19px;font-weight:700}
+.lcard p{margin:4px 0 0;color:var(--muted);font-size:14px}
+.lcard .meta{margin-top:10px;font-size:13px;color:var(--teal);font-weight:600}
+.sectionTitle{margin:26px 0 4px;font-size:24px}
+.sectionSub{color:var(--muted);margin:0 0 6px}
+/* DETAIL */
+.detail{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;margin-top:16px;box-shadow:var(--shadow)}
+.detail h2{margin:0;font-size:26px;line-height:1.25}
+.detail .sub{color:var(--muted);margin:4px 0 0}
+.dtabs{display:flex;gap:6px;flex-wrap:wrap;margin:16px 0}
+.dtabs button{border:1.5px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:9px 14px;font-weight:700;font-size:14.5px}
+.dtabs button.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+.vlist{display:flex;flex-direction:column;gap:8px}
+.vrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:10px 12px;color:var(--ink)}
+.vrow:active{border-color:var(--teal)}
+.vrow .wjp{font-size:21px;font-weight:700;min-width:110px}
+.vrow .wmid{flex:1}
+.vrow .wmid b{display:block;font-size:15px}
+.vrow .wmid span{color:var(--muted);font-size:14px}
+.speak{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--teal);color:#fff;font-size:19px;display:grid;place-items:center}
+.gcard{border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;background:var(--bg2)}
+.gcard .pat{font-size:19px;font-weight:800;color:var(--red)}
+.gcard p{margin:6px 0}
+.easy{background:var(--teal-l);border-radius:10px;padding:10px 12px;font-size:15px}
+.ex{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.ex button{background:none;border:0;color:var(--teal);font-weight:700;padding:6px 4px;min-height:36px;text-align:left;font-size:16px}
+.tline{display:flex;gap:10px;align-items:flex-start;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:8px}
+.tline .txt{flex:1}
+.tline .txt .jp{font-size:18px;font-weight:600}
+.tline .txt small{display:block;color:var(--muted);font-size:14px}
+.bigplay{width:100%;background:var(--red);color:#fff;border:0;border-radius:12px;padding:13px;font-size:17px;font-weight:800;margin-bottom:12px}
+.bigplay.teal{background:var(--teal)}
+/* QUIZ */
+.qbox{border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px;background:var(--bg2)}
+.qbox h4{margin:0 0 10px;font-size:16.5px}
+.opts{display:grid;gap:8px}
+.opts button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:11px 14px;text-align:left;font-size:15.5px;font-weight:600}
+.opts button.right{border-color:var(--good);background:#e6f6ec;color:#0d5c33}
+.opts button.wrong{border-color:var(--bad);background:#fdecea;color:#8f2418}
+@media (prefers-color-scheme: dark){ .opts button.right{background:#173526;color:#9be3b8} .opts button.wrong{background:#3a1d19;color:#f3b3a8} }
+.explain{display:none;margin-top:10px;font-size:14.5px;background:var(--chip);padding:10px 12px;border-radius:10px}
+.explain.show{display:block}
+.scorebar{font-weight:800;font-size:17px;margin:8px 0 14px}
+/* A-Z */
+.letters{display:flex;gap:5px;flex-wrap:wrap;margin:12px 0;position:sticky;top:118px;background:var(--bg);padding:6px 0;z-index:5}
+.letters a{min-width:36px;min-height:36px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);border-radius:9px;color:var(--ink);text-decoration:none;font-weight:800}
+.letterHead{font-size:22px;margin:22px 0 8px;color:var(--red)}
+.tip{background:var(--chip);border-radius:12px;padding:12px 14px;font-size:15px;margin-top:14px}
+footer{color:var(--muted);font-size:13.5px;text-align:center;padding:24px 16px 40px}
+.hidden{display:none!important}
+@media(max-width:560px){ .hero h1{font-size:34px} .vrow .wjp{min-width:86px;font-size:18px} .letters{top:150px} }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="kana jp">みなさん ・ こんにちは</div>
+  <h1>MINASAN <span>みなさん</span></h1>
+  <p><b>সহজে জাপানি শেখো!</b> বাংলা + English অর্থসহ শব্দ, সহজ গ্রামার, অডিও রিডিং আর প্রতি লেসনে কুইজ — JLPT N5 ও N4-এর জন্য।<br><span style="font-size:14px;opacity:.9">Learn Japanese easily — Bangla + English meanings, tap-to-listen words, simple grammar &amp; a quiz in every lesson.</span></p>
+  <div class="stats"><b>📚 N5: Lesson 1–25</b><b>📗 N4: Lesson 1–25</b><b>🔤 300+ Words A–Z</b><b>🔊 Tap word = Sound</b><b>❓ Quiz in every lesson</b></div>
+</header>
+
+<div class="wrap">
+  <div class="controls">
+    <div class="row">
+      <div class="seg" role="group" aria-label="Level">
+        <button id="btnN5" class="on" onclick="setLevel('N5')">🇯🇵 N5 — Beginner</button>
+        <button id="btnN4" onclick="setLevel('N4')">🎌 N4 — Next Level</button>
+      </div>
+      <div class="toggle">🔊 Auto Reading
+        <button class="switch" id="autoSwitch" aria-label="Toggle auto reading" onclick="toggleAuto()"></button>
+        <span id="autoState">OFF</span>
+      </div>
+      <button class="stopbtn" onclick="stopSpeak()">⏹ Stop</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <div class="navtabs">
+        <button id="tabLessons" class="on" onclick="showView('lessons')">📚 Lessons</button>
+        <button id="tabVocab" onclick="showView('vocab')">🔤 Vocabulary A–Z</button>
+        <button id="tabGrammar" onclick="showView('grammar')">📝 Grammar</button>
+        <button id="tabBook" onclick="showView('book')">📖 Textbook Reading</button>
+      </div>
+      <div class="search"><input id="searchBox" type="search" placeholder="🔍 শব্দ খোঁজো — Search word (e.g. water, পানি, みず)…" oninput="onSearch()"></div>
+    </div>
+    <div class="nowplaying" id="nowPlaying">🔊 এখন পড়া হচ্ছে… <span class="jp" id="npText"></span></div>
+  </div>
+
+  <!-- LESSONS VIEW -->
+  <section id="view-lessons">
+    <h2 class="sectionTitle" id="gridTitle">N5 — Lesson 1 থেকে 25</h2>
+    <p class="sectionSub">প্রতিটি লেসনে আলাদা করে আছে: শব্দভাণ্ডার (শব্দে ক্লিক = উচ্চারণ 🔊) • সহজ গ্রামার • Textbook বাক্য • Quiz। যেকোনো লেসনে ক্লিক করো।<br><span style="font-size:14px">Each lesson has vocabulary, easy grammar, textbook sentences &amp; quiz. Tap any lesson to open it.</span></p>
+    <div class="grid" id="lessonGrid"></div>
+    <div id="lessonDetail"></div>
+  </section>
+
+  <!-- VOCAB A-Z VIEW -->
+  <section id="view-vocab" class="hidden">
+    <h2 class="sectionTitle">🔤 Vocabulary — A to Z</h2>
+    <p class="sectionSub">সব শব্দ Romaji-এর A–Z ক্রমে সাজানো। যেকোনো শব্দে ক্লিক করলেই জাপানি উচ্চারণ শুনতে পাবে। উপরের সার্চে বাংলা, English বা Japanese — যেকোনোটা লিখে খুঁজতে পারো।</p>
+    <div class="letters" id="letterNav"></div>
+    <div id="azList"></div>
+  </section>
+
+  <!-- GRAMMAR VIEW -->
+  <section id="view-grammar" class="hidden">
+    <h2 class="sectionTitle">📝 Grammar — সহজ বাংলায়</h2>
+    <p class="sectionSub">সব গ্রামার এক জায়গায়, সহজ ভাষায়: “কখন ব্যবহার করবে” + উদাহরণ। উদাহরণে ক্লিক করলে উচ্চারণ শোনা যাবে।</p>
+    <div id="grammarList"></div>
+  </section>
+
+  <!-- TEXTBOOK VIEW -->
+  <section id="view-book" class="hidden">
+    <h2 class="sectionTitle">📖 Textbook — Auto Reading</h2>
+    <p class="sectionSub">লেসন বেছে “▶ পুরো লেসন পড়ে শোনাও” চাপ দাও — সব বাক্য একটার পর একটা অটো পড়ে শোনাবে। Auto Reading ON থাকলে লেসন খুললেই পড়া শুরু হয়ে যাবে।</p>
+    <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">
+      <div class="seg" id="bookSeg"></div>
+    </div>
+    <div id="bookBody"></div>
+  </section>
+
+  <div class="tip">💡 <b>কীভাবে শিখবে / How to study:</b> ১) প্রতিদিন ১টা লেসন খোলো → ২) প্রতিটি শব্দে ক্লিক করে শুনে শুনে ৩ বার বলো → ৩) গ্রামারের “সহজ করে বুঝো” পড়ো → ৪) Textbook অটো রিডিং চালিয়ে ছায়ার মতো সাথে সাথে বলো (shadowing) → ৫) শেষে Quiz দিয়ে নিজেকে যাচাই করো। ৮০%+ পেলে পরের লেসনে যাও!</div>
+</div>
+<footer>Minasan みなさん — Bangla + English Japanese Learning • N5 &amp; N4 • শব্দে ক্লিক করলেই উচ্চারণ 🔊 • がんばって！ (Ganbatte — চেষ্টা চালিয়ে যাও!)</footer>
+
+<script>
+/* ============ SPEECH (device Japanese voice + streamed Japanese TTS fallback) ============ */
+var autoRead = false, speaking = false, speakIdx = 0;
+var voicesCache = [], preferStreamTTS = false, ttsAudio = null;
+try{ ttsAudio = new Audio(); ttsAudio.preload = 'auto'; }catch(e){}
+function refreshVoices(){ try{ voicesCache = ('speechSynthesis' in window) ? (speechSynthesis.getVoices() || []) : []; }catch(e){ voicesCache = []; } }
+if('speechSynthesis' in window){ refreshVoices(); try{ speechSynthesis.onvoiceschanged = refreshVoices; }catch(e){} }
+function jpVoice(){ for(var i=0;i<voicesCache.length;i++){ var v=voicesCache[i]; if(v.lang && v.lang.replace('_','-').toLowerCase().indexOf('ja')===0) return v; } return null; }
+function showNP(text){ var np=document.getElementById('nowPlaying'); if(np){ document.getElementById('npText').textContent=text; np.classList.add('show'); } }
+function hideNP(){ var np=document.getElementById('nowPlaying'); if(np) np.classList.remove('show'); }
+function playStreamTTS(text, fin){
+  if(!ttsAudio){ fin(); return; }
+  try{
+    ttsAudio.onended = fin;
+    ttsAudio.onerror = function(){ fin(); };
+    ttsAudio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=ja&q=' + encodeURIComponent(text);
+    var p = ttsAudio.play();
+    if(p && p.catch) p.catch(function(){ fin(); });
+  }catch(e){ fin(); }
+}
+function speakOne(text, done){
+  showNP(text);
+  var finished = false;
+  function fin(){ if(finished) return; finished = true; if(done) done(); }
+  /* Many phones have speech voices but NO Japanese voice — the built-in voice
+     then stays silent or misreads. In that case stream Japanese TTS audio. */
+  if(!('speechSynthesis' in window) || preferStreamTTS || (voicesCache.length>0 && !jpVoice())){ playStreamTTS(text, fin); return; }
+  var started = false;
+  try{
+    var u = new SpeechSynthesisUtterance(text); u.lang='ja-JP'; u.rate=0.85;
+    var v = jpVoice(); if(v) u.voice = v;
+    u.onstart = function(){ started = true; };
+    u.onend = fin;
+    u.onerror = function(){ if(!started && !finished){ preferStreamTTS = true; playStreamTTS(text, fin); } else fin(); };
+    speechSynthesis.speak(u);
+    try{ if(speechSynthesis.paused) speechSynthesis.resume(); }catch(e){}
+    /* Watchdog: some devices accept the utterance but never start speaking.
+       If nothing starts within 1.6s, fall back to streamed TTS for good. */
+    setTimeout(function(){ if(!started && !finished){ try{ speechSynthesis.cancel(); }catch(e){} preferStreamTTS = true; playStreamTTS(text, fin); } }, 1600);
+  }catch(e){ playStreamTTS(text, fin); }
+}
+/* Small delay after cancel(): Chrome drops utterances spoken in the same tick as a cancel. */
+function speak(text){ stopSpeak(); setTimeout(function(){ speakOne(text, hideNP); }, 90); }
+function speakSeq(list){
+  stopSpeak(); if(!list || !list.length) return; speaking = true; speakIdx = 0;
+  function next(){ if(!speaking || speakIdx>=list.length){ speaking = false; hideNP(); return; }
+    speakOne(list[speakIdx], function(){ speakIdx++; setTimeout(next, 350); }); }
+  setTimeout(next, 90);
+}
+function stopSpeak(){ speaking = false; if('speechSynthesis' in window){ try{ speechSynthesis.cancel(); }catch(e){} } if(ttsAudio){ try{ ttsAudio.onended = null; ttsAudio.onerror = null; ttsAudio.pause(); }catch(e){} } hideNP(); }
+function toggleAuto(){ autoRead=!autoRead; document.getElementById('autoSwitch').classList.toggle('on', autoRead); document.getElementById('autoState').textContent = autoRead?'ON':'OFF'; if(autoRead && currentLesson){ autoReadLesson(); } if(!autoRead) stopSpeak(); }
+function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'); }
+</script>
+<script>
+/* ================= DATA: N5 (Minna no Nihongo style, Lesson 1-25) =================
+v = [Japanese, Romaji, English, Bangla] | g = [Pattern, সহজ ব্যাখ্যা (Bangla), Example JP, Example Bangla]
+s = [Sentence JP, Romaji, Bangla] | q = [Question, [options], correctIndex, ব্যাখ্যা] */
+var N5 = [
+{n:1,t:"Introduction & Identity",tb:"পরিচয় ও নিজের কথা",jp:"はじめまして",v:[["わたし","watashi","I / me","আমি"],["あなた","anata","you","আপনি / তুমি"],["せんせい","sensei","teacher","শিক্ষক"],["がくせい","gakusei","student","ছাত্র / ছাত্রী"],["にほん","Nihon","Japan","জাপান"],["バングラデシュ","Banguradeshu","Bangladesh","বাংলাদেশ"],["なまえ","namae","name","নাম"],["〜さん","~san","Mr./Ms. (polite)","জনাব / মিস (সম্মানসূচক)"]],g:[["N1 は N2 です","কারো পরিচয় বলতে: ‘N1 হলো N2’। বাংলায় যেমন ‘আমি রহিম’, জাপানিতে শেষে です (desu) বললেই ভদ্র বাক্য হয়।","わたしは ラヒムです。","আমি রহিম।"],["N じゃありません","না-বোধক: ‘N নয়’। です-এর উল্টো। ভদ্রভাবে অস্বীকার করতে ব্যবহার হয়।","わたしは せんせいじゃありません。がくせいです。","আমি শিক্ষক নই। আমি ছাত্র।"],["〜も (mo) — also","‘ও / -ও’ বোঝাতে は-এর বদলে も বসে। যেমন: আমিও।","タニヤさんも がくせいです。","তানিয়াও ছাত্রী।"]],s:[["はじめまして。わたしは ラヒムです。","Hajimemashite. Watashi wa Rahimu desu.","প্রথম সাক্ষাতে শুভেচ্ছা। আমি রহিম।"],["バングラデシュから きました。","Banguradeshu kara kimashita.","আমি বাংলাদেশ থেকে এসেছি।"],["どうぞ よろしく おねがいします。","Douzo yoroshiku onegaishimasu.","আপনার সাথে পরিচিত হয়ে খুশি হলাম (সৌজন্য বাক্য)।"]],q:[["「わたしは がくせいです」মানে কী?",["আমি শিক্ষক","আমি ছাত্র","আমি জাপানি"],1,"がくせい = ছাত্র। তাই অর্থ: আমি ছাত্র।"],["শূন্যস্থান: わたし ___ ラヒムです।",["は","を","に"],0,"পরিচয়/বিষয় বোঝাতে は (wa) particle ব্যবহার হয়।"],["‘শিক্ষক’ জাপানিতে কী?",["がくせい","せんせい","いしゃ"],1,"せんせい (sensei) = শিক্ষক।"]]}, 
+{n:2,t:"This, That — Kore / Sore / Are",tb:"এটা, সেটা, ওটা — জিনিস দেখানো",jp:"これ・それ・あれ",v:[["これ","kore","this (near me)","এটা (আমার কাছে)"],["それ","sore","that (near you)","সেটা (তোমার কাছে)"],["あれ","are","that over there","ওটা (দূরে)"],["ほん","hon","book","বই"],["かばん","kaban","bag","ব্যাগ"],["とけい","tokei","watch / clock","ঘড়ি"],["かさ","kasa","umbrella","ছাতা"],["くるま","kuruma","car","গাড়ি"]],g:[["これ / それ / あれ は N です","কাছের জিনিস = これ, শ্রোতার কাছের = それ, দুজনের থেকে দূরের = あれ। শুধু দূরত্ব মনে রাখলেই হবে!","これは わたしの ほんです。","এটা আমার বই।"],["N1 の N2","মালিকানা: ‘N1-এর N2’। যেমন watashi no hon = আমার বই।","それは タニヤさんの かばんです。","সেটা তানিয়ার ব্যাগ।"]],s:[["これは なんですか。","Kore wa nan desu ka.","এটা কী?"],["それは にほんごの ほんです。","Sore wa Nihongo no hon desu.","সেটা জাপানি ভাষার বই।"],["あれは だれの かさですか。","Are wa dare no kasa desu ka.","ওটা কার ছাতা?"]],q:[["হাতের কাছের জিনিস দেখাতে কোনটি?",["あれ","それ","これ"],2,"নিজের কাছে = これ (kore)।"],["「ほん」মানে কী?",["ব্যাগ","বই","ঘড়ি"],1,"ほん (hon) = বই।"],["দূরের জিনিস (দুজনের থেকেই দূরে)?",["これ","それ","あれ"],2,"দূরে = あれ (are)।"]]},
+{n:3,t:"Places — Koko / Soko / Asoko",tb:"জায়গা — এখানে, সেখানে, ওখানে",jp:"ここ・そこ・あそこ",v:[["ここ","koko","here","এখানে"],["そこ","soko","there (near you)","সেখানে"],["あそこ","asoko","over there","ওখানে"],["きょうしつ","kyoushitsu","classroom","শ্রেণিকক্ষ"],["トイレ","toire","toilet","টয়লেট"],["うけつけ","uketsuke","reception","অভ্যর্থনা / রিসেপশন"],["くに","kuni","country","দেশ"],["かいしゃ","kaisha","company","কোম্পানি / অফিস"]],g:[["ここ / そこ / あそこ は N です","জায়গা বলতে これ-এর বদলে ここ সিরিজ। ここ = আমার জায়গা, あそこ = দূরের জায়গা।","ここは きょうしつです。","এটা (এখানে) শ্রেণিকক্ষ।"],["N は どこですか","‘কোথায়?’ জিজ্ঞেস করতে どこ (doko) ব্যবহার হয়।","トイレは どこですか。","টয়লেট কোথায়?"]],s:[["すみません、トイレは どこですか。","Sumimasen, toire wa doko desu ka.","মাফ করবেন, টয়লেট কোথায়?"],["あそこです。","Asoko desu.","ওখানে।"],["ここは ダッカの がっこうです。","Koko wa Dakka no gakkou desu.","এটা ঢাকার একটি স্কুল।"]],q:[["「ここ」মানে?",["ওখানে","এখানে","কোথায়"],1,"ここ (koko) = এখানে।"],["‘কোথায়’ জাপানিতে?",["どこ","なに","だれ"],0,"どこ (doko) = কোথায়।"],["あそこ মানে?",["এখানে","সেখানে","ওখানে (দূরে)"],2,"あそこ = দূরের জায়গা, ওখানে।"]]},
+{n:4,t:"Time — What Time Is It?",tb:"সময় — এখন কয়টা বাজে?",jp:"いま なんじですか",v:[["いま","ima","now","এখন"],["じかん","jikan","time / hour","সময়"],["ごぜん","gozen","a.m.","সকাল (দুপুরের আগে)"],["ごご","gogo","p.m.","বিকেল / দুপুরের পরে"],["あさ","asa","morning","সকাল"],["よる","yoru","night","রাত"],["きょう","kyou","today","আজ"],["あした","ashita","tomorrow","আগামীকাল"]],g:[["〜じ (ji) / 〜ふん (fun)","ঘণ্টা বলতে সংখ্যা + じ, মিনিট বলতে সংখ্যা + ふん/ぷん। যেমন 9時 = くじ (৯টা)।","いま くじ じゅっぷんです。","এখন ৯টা ১০ মিনিট।"],["N は 〜じから 〜じまで です","কাজের সময়: ‘〜টা থেকে 〜টা পর্যন্ত’। から = থেকে, まで = পর্যন্ত।","べんきょうは ９じから ５じまでです。","পড়াশোনা ৯টা থেকে ৫টা পর্যন্ত।"]],s:[["いま なんじですか。","Ima nanji desu ka.","এখন কয়টা বাজে?"],["くじ はんです。","Kuji han desu.","সাড়ে ৯টা।"],["まいにち あさ ６じに おきます。","Mainichi asa rokuji ni okimasu.","প্রতিদিন সকাল ৬টায় উঠি।"]],q:[["「あした」মানে?",["আজ","গতকাল","আগামীকাল"],2,"あした (ashita) = আগামীকাল।"],["‘এখন’ জাপানিতে?",["あさ","いま","よる"],1,"いま (ima) = এখন।"],["৯টা = ?",["きゅうじ","くじ","じゅうじ"],1,"৯টা-র বিশেষ পড়া: くじ (kuji)।"]]},
+{n:5,t:"Going & Coming — Ikimasu / Kimasu",tb:"যাওয়া-আসা — গন্তব্য ও দিন",jp:"いきます・きます・かえります",v:[["いきます","ikimasu","to go","যাওয়া"],["きます","kimasu","to come","আসা"],["かえります","kaerimasu","to return home","বাড়ি ফেরা"],["がっこう","gakkou","school","স্কুল"],["えき","eki","station","স্টেশন"],["ひこうき","hikouki","airplane","বিমান"],["でんしゃ","densha","train","ট্রেন"],["ともだち","tomodachi","friend","বন্ধু"]],g:[["Place へ いきます／きます／かえります","যেদিকে যাচ্ছো সেদিকে へ (e) particle। ‘ঢাকা যাব’ = ダッカへ いきます।","あした とうきょうへ いきます。","আগামীকাল টোকিও যাব।"],["Vehicle で いきます","যানবাহনে যেতে で ব্যবহার হয়। হেঁটে গেলে あるいて।","でんしゃで がっこうへ いきます。","ট্রেনে স্কুলে যাই।"],["Person と いきます","কার সাথে = 人と (to)। একা গেলে ひとりで।","ともだちと にほんへ いきます。","বন্ধুর সাথে জাপান যাব।"]],s:[["あした どこへ いきますか。","Ashita doko e ikimasu ka.","আগামীকাল কোথায় যাবে?"],["ひこうきで にほんへ いきます。","Hikouki de Nihon e ikimasu.","বিমানে জাপান যাব।"],["いつ かえりますか。","Itsu kaerimasu ka.","কখন ফিরবে?"]],q:[["「いきます」মানে?",["আসা","যাওয়া","ফেরা"],1,"いきます = যাওয়া।"],["যানবাহন বোঝাতে particle?",["へ","で","と"],1,"যান + で: でんしゃで = ট্রেনে।"],["‘বন্ধু’ জাপানিতে?",["ともだち","せんせい","かぞく"],0,"ともだち (tomodachi) = বন্ধু।"]]},
+{n:6,t:"Daily Actions — Tabemasu / Nomimasu",tb:"প্রতিদিনের কাজ — খাওয়া, পান করা, দেখা",jp:"たべます・のみます",v:[["たべます","tabemasu","to eat","খাওয়া"],["のみます","nomimasu","to drink","পান করা"],["みます","mimasu","to see / watch","দেখা"],["ききます","kikimasu","to listen","শোনা"],["かいます","kaimasu","to buy","কেনা"],["ごはん","gohan","rice / meal","ভাত / খাবার"],["みず","mizu","water","পানি"],["テレビ","terebi","TV","টিভি"]],g:[["N を Verb-ます","কাজের বস্তু (কী খাবে/দেখবে) বোঝাতে を (o) particle। ‘ভাত খাই’ = ごはんを たべます।","まいにち ごはんを たべます。","প্রতিদিন ভাত খাই।"],["Place で Verb","কাজটা যেখানে হয় সেখানে で। ‘বাড়িতে খাই’ = いえで たべます।","レストランで ごはんを たべます。","রেস্টুরেন্টে খাবার খাই।"],["Verb-ませんか / Verb-ましょう","আমন্ত্রণ: 〜ませんか = ‘করবে না?’ (ভদ্র প্রস্তাব), 〜ましょう = ‘চলো করি!’","いっしょに えいがを みませんか。","একসাথে সিনেমা দেখবে?"]],s:[["あさごはんを たべますか。","Asagohan wo tabemasu ka.","সকালের নাশতা খাবে?"],["はい、パンを たべます。みずを のみます。","Hai, pan wo tabemasu. Mizu wo nomimasu.","হ্যাঁ, রুটি খাব। পানি পান করব।"],["こんばん テレビを みましょう。","Konban terebi wo mimashou.","আজ রাতে চলো টিভি দেখি।"]],q:[["「みず」মানে?",["ভাত","পানি","চা"],1,"みず (mizu) = পানি।"],["বস্তুর particle কোনটি? ごはん ___ たべます।",["を","へ","で"],0,"কর্ম (object) বোঝাতে を ব্যবহার হয়।"],["‘খাওয়া’ জাপানিতে?",["のみます","たべます","みます"],1,"たべます (tabemasu) = খাওয়া।"]]},
+{n:7,t:"Giving & Receiving — Kudasai",tb:"দেওয়া-নেওয়া ও অনুরোধ",jp:"ください・あげます・もらいます",v:[["ください","kudasai","please give me","অনুগ্রহ করে দিন"],["あげます","agemasu","to give","দেওয়া"],["もらいます","moraimasu","to receive","পাওয়া / নেওয়া"],["かします","kashimasu","to lend","ধার দেওয়া"],["おしえます","oshiemasu","to teach / tell","শেখানো / বলা"],["はな","hana","flower","ফুল"],["てがみ","tegami","letter","চিঠি"],["プレゼント","purezento","present","উপহার"]],g:[["N を ください","কিছু চাইতে: জিনিস + を + ください = ‘অনুগ্রহ করে দিন’। দোকানে খুব কাজের বাক্য!","みずを ください。","পানি দিন, অনুগ্রহ করে।"],["Person に N を あげます","‘কাউকে কিছু দেওয়া’: পাওয়া মানুষের পরে に।","ともだちに はなを あげます。","বন্ধুকে ফুল দেব।"],["Person に N を もらいます","‘কারো কাছ থেকে পাওয়া’: দেওয়া মানুষের পরে に।","せんせいに ほんを もらいました。","শিক্ষকের কাছ থেকে বই পেয়েছি।"]],s:[["すみません、その ほんを ください。","Sumimasen, sono hon wo kudasai.","মাফ করবেন, ওই বইটা দিন।"],["たんじょうびに プレゼントを もらいました。","Tanjoubi ni purezento wo moraimashita.","জন্মদিনে উপহার পেয়েছি।"],["にほんごを おしえて ください。","Nihongo wo oshiete kudasai.","জাপানি শিখিয়ে দিন, অনুগ্রহ করে।"]],q:[["দোকানে কিছু চাইতে?",["N を ください","N は です","N へ いきます"],0,"N を ください = অনুগ্রহ করে দিন।"],["「もらいます」মানে?",["দেওয়া","পাওয়া","কেনা"],1,"もらいます = পাওয়া/গ্রহণ করা।"],["‘ফুল’ জাপানিতে?",["はな","ほん","はし"],0,"はな (hana) = ফুল।"]]},
+{n:8,t:"Adjectives — Kirei, Ookii",tb:"বিশেষণ — সুন্দর, বড়, মজার",jp:"な-けいようし・い-けいようし",v:[["きれい","kirei","beautiful / clean","সুন্দর / পরিষ্কার"],["おおきい","ookii","big","বড়"],["ちいさい","chiisai","small","ছোট"],["あたらしい","atarashii","new","নতুন"],["たかい","takai","expensive / tall","দামি / উঁচু"],["やすい","yasui","cheap","সস্তা"],["おいしい","oishii","delicious","সুস্বাদু / মজার"],["しずか","shizuka","quiet","শান্ত / নিরিবিলি"]],g:[["な-adjective + な + Noun","な-বিশেষণ noun-এর আগে বসলে な লাগে: しずかな へや = শান্ত ঘর। একা থাকলে な লাগে না।","ここは しずかな ところです。","এটা শান্ত জায়গা।"],["い-adjective + Noun","い-বিশেষণ সরাসরি noun-এর আগে বসে: おおきい いえ = বড় বাড়ি।","おおきい くるまですね。","বড় গাড়ি, তাই না!"],["い-adj negative: 〜くないです","い সরিয়ে くない: たかくない = দামি নয়। মুখস্থ প্যাটার্ন!","この ほんは たかくないです。","এই বইটা দামি নয়।"]],s:[["ダッカは にぎやかな まちです。","Dakka wa nigiyaka na machi desu.","ঢাকা জমজমাট শহর।"],["この カレーは おいしいです。","Kono karee wa oishii desu.","এই তরকারিটা সুস্বাদু।"],["きょうは あついですね。","Kyou wa atsui desu ne.","আজ গরম, তাই না!"]],q:[["「おいしい」মানে?",["সস্তা","সুস্বাদু","বড়"],1,"おいしい (oishii) = সুস্বাদু।"],["しずか + へや (ঘর) = ?",["しずか へや","しずかな へや","しずかい へや"],1,"な-বিশেষণে な লাগে: しずかな へや।"],["たかい-এর না-বোধক?",["たかじゃありません","たかくないです","たかくない"],1,"い-adj: い → くないです।"]]},
+{n:9,t:"Likes & Skills — Suki, Jouzu, Wakarimasu",tb:"পছন্দ ও দক্ষতা — পারি, বুঝি, পছন্দ করি",jp:"すき・じょうず・わかります",v:[["すき","suki","like","পছন্দ"],["きらい","kirai","dislike","অপছন্দ"],["じょうず","jouzu","skillful","দক্ষ / ভালো পারে"],["へた","heta","unskillful","কাঁচা / পারে না"],["わかります","wakarimasu","to understand","বোঝা"],["りょうり","ryouri","cooking / dish","রান্না / খাবার"],["うた","uta","song","গান"],["スポーツ","supootsu","sports","খেলাধুলা"]],g:[["N が すきです／じょうずです／わかります","পছন্দ/দক্ষতা/বোঝার বস্তুর পরে を নয়, が বসে! এটা N5-এর সবচেয়ে জরুরি নিয়ম।","わたしは うたが すきです。","আমি গান পছন্দ করি।"],["とても / あまり / ぜんぜん","খুব = とても, তেমন না (না-বোধকের সাথে) = あまり, একদমই না = ぜんぜん।","にほんごが あまり わかりません。","জাপানি তেমন বুঝি না।"],["〜から (kara) — because","কারণ বলতে বাক্যের শেষে から: ‘দেরি হয়েছে, কারণ বৃষ্টি’।","あついですから、まどを あけます。","গরম, তাই জানালা খুলব।"]],s:[["りょうりが じょうずですね。","Ryouri ga jouzu desu ne.","তুমি রান্নায় ভালো!"],["サッカーが すきですか。","Sakkaa ga suki desu ka.","ফুটবল পছন্দ করো?"],["はい、とても すきです。","Hai, totemo suki desu.","হ্যাঁ, খুব পছন্দ করি।"]],q:[["পছন্দের বস্তুর particle?",["を","が","へ"],1,"すき/じょうず/わかります-এর আগে が বসে।"],["「じょうず」মানে?",["অপছন্দ","দক্ষ","কঠিন"],1,"じょうず = দক্ষ/ভালো পারে।"],["‘একদমই না’?",["とても","あまり","ぜんぜん"],2,"ぜんぜん + না-বোধক = একদমই না।"]]},
+{n:10,t:"Existence — Imasu / Arimasu",tb:"আছে — মানুষ/প্রাণী বনাম জিনিস",jp:"います・あります",v:[["います","imasu","exists (living)","আছে (জীবন্ত)"],["あります","arimasu","exists (things)","আছে (জড় জিনিস)"],["へや","heya","room","ঘর / রুম"],["つくえ","tsukue","desk","ডেস্ক / টেবিল"],["いす","isu","chair","চেয়ার"],["ねこ","neko","cat","বিড়াল"],["こども","kodomo","child","শিশু / বাচ্চা"],["にわ","niwa","garden","বাগান"]],g:[["Place に N が います／あります","জীবন্ত (মানুষ/প্রাণী) = います, জিনিস = あります। জায়গার পরে に, জিনিসের পরে が।","にわに ねこが います。","বাগানে বিড়াল আছে।"],["N は Place に います／あります","বিষয় আগে জানা থাকলে は দিয়ে শুরু: ‘বিড়ালটা বাগানে আছে’।","ねこは にわに います。","বিড়ালটা বাগানে আছে।"],["上・下・前・後ろ・右・左・中","অবস্থান শব্দ: うえ=উপরে, した=নিচে, まえ=সামনে, なか=ভিতরে। N の うえ = N-এর উপরে।","ほんは つくえの うえに あります。","বইটা টেবিলের উপরে আছে।"]],s:[["へやに だれが いますか。","Heya ni dare ga imasu ka.","ঘরে কে আছে?"],["こどもが います。","Kodomo ga imasu.","বাচ্চা আছে।"],["かばんの なかに ほんが あります。","Kaban no naka ni hon ga arimasu.","ব্যাগের ভিতরে বই আছে।"]],q:[["বিড়াল আছে = ?",["ねこが あります","ねこが います","ねこが です"],1,"জীবন্ত প্রাণী → います।"],["বই (জিনিস) আছে = ?",["ほんが います","ほんが あります"],1,"জড় জিনিস → あります।"],["「つくえ」মানে?",["চেয়ার","ডেস্ক","ঘর"],1,"つくえ (tsukue) = ডেস্ক।"]]},
+{n:11,t:"Counting Things — Hitotsu, Futatsu",tb:"গণনা — কয়টা, কত দাম",jp:"いくつ・いくら",v:[["ひとつ","hitotsu","one (thing)","একটা"],["ふたつ","futatsu","two (things)","দুইটা"],["みっつ","mittsu","three (things)","তিনটা"],["いくつ","ikutsu","how many","কয়টা"],["いくら","ikura","how much (price)","কত দাম"],["りんご","ringo","apple","আপেল"],["きっぷ","kippu","ticket","টিকিট"],["〜まい","~mai","counter for flat things","পাতলা জিনিসের গণক (টি)"]],g:[["ひとつ、ふたつ… (general counter)","জিনিস গুনতে সার্বজনীন গণনা: ひとつ(১) ふたつ(২) みっつ(৩) よっつ(৪) いつつ(৫)… সংখ্যার পরে সরাসরি বসে।","りんごを みっつ ください。","আপেল তিনটা দিন।"],["N を Number ください","কেনাকাটায়: জিনিস + を + সংখ্যা + ください।","きっぷを にまい ください。","টিকিট দুইটা দিন।"],["いくらですか","দাম জিজ্ঞেস: ‘কত দাম?’ — দোকানে প্রতিদিনের বাক্য।","この かさは いくらですか。","এই ছাতাটার দাম কত?"]],s:[["りんごは いくつですか。","Ringo wa ikutsu desu ka.","আপেল কয়টা?"],["ぜんぶで ５００えんです。","Zenbu de gohyaku en desu.","সব মিলিয়ে ৫০০ ইয়েন।"],["たまごを ６つ ください。","Tamago wo muttsu kudasai.","ডিম ছয়টা দিন।"]],q:[["「いくら」মানে?",["কয়টা","কত দাম","কখন"],1,"দাম জিজ্ঞেস করতে いくら।"],["তিনটা = ?",["ひとつ","ふたつ","みっつ"],2,"みっつ (mittsu) = তিনটা।"],["আপেল তিনটা দিন = ?",["りんご みっつ です","りんごを みっつ ください","りんごは みっつ"],1,"N を সংখ্যা ください প্যাটার্ন।"]]},
+{n:12,t:"Past Tense & Comparison",tb:"অতীত কাল ও তুলনা — কোনটা বেশি",jp:"でした・より・いちばん",v:[["きのう","kinou","yesterday","গতকাল"],["せんしゅう","senshuu","last week","গত সপ্তাহ"],["たのしい","tanoshii","fun / enjoyable","মজার / আনন্দের"],["いそがしい","isogashii","busy","ব্যস্ত"],["ひろい","hiroi","wide / spacious","প্রশস্ত"],["てんき","tenki","weather","আবহাওয়া"],["やま","yama","mountain","পাহাড়"],["かわ","kawa","river","নদী"]],g:[["Past: でした / 〜かったです","অতীত: noun/な-adj + でした, い-adj-এর い → かったです। ‘গতকাল ব্যস্ত ছিলাম’।","きのうは いそがしかったです。","গতকাল ব্যস্ত ছিলাম।"],["N1 より N2 のほうが 〜","তুলনা: ‘N1-এর চেয়ে N2 বেশি ~’। より = -এর চেয়ে।","でんしゃより ひこうきのほうが はやいです。","ট্রেনের চেয়ে বিমান দ্রুত।"],["〜で いちばん 〜","সবচেয়ে: গ্রুপ + で + いちばん + বিশেষণ।","にほんで いちばん たかい やまは ふじさんです。","জাপানের সবচেয়ে উঁচু পাহাড় ফুজি।"]],s:[["きのうは いい てんきでした。","Kinou wa ii tenki deshita.","গতকাল আবহাওয়া ভালো ছিল।"],["ダッカより とうきょうのほうが さむいです。","Dakka yori Toukyou no hou ga samui desu.","ঢাকার চেয়ে টোকিও ঠান্ডা।"],["パーティーは たのしかったです。","Paatii wa tanoshikatta desu.","পার্টিটা মজার ছিল।"]],q:[["অতীত ‘ব্যস্ত ছিলাম’?",["いそがしいです","いそがしかったです","いそがしくないです"],1,"い → かったです = অতীত।"],["তুলনায় ‘-এর চেয়ে’?",["から","まで","より"],2,"より (yori) = -এর চেয়ে।"],["「きのう」মানে?",["আজ","গতকাল","আগামীকাল"],1,"きのう = গতকাল।"]]},
+{n:13,t:"Wants — Hoshii / ~Tai",tb:"চাওয়া — জিনিস চাই, করতে চাই",jp:"ほしい・〜たいです",v:[["ほしい","hoshii","want (a thing)","চাই (জিনিস)"],["あたらしい くつ","atarashii kutsu","new shoes","নতুন জুতা"],["じかん","jikan","time","সময়"],["おかね","okane","money","টাকা"],["やすみ","yasumi","holiday / rest","ছুটি / বিশ্রাম"],["ともだち","tomodachi","friend","বন্ধু"],["しゃしん","shashin","photo","ছবি"],["てんき","tenki","weather","আবহাওয়া"]],g:[["N が ほしいです","জিনিস চাইলে ほしい (ই-adj-এর মতো আচরণ করে)। বস্তুর পরে が।","あたらしい くつが ほしいです。","নতুন জুতা চাই।"],["Verb-たいです (want to do)","কাজ করতে চাওয়া: verb-এর ます ফেলে たい। ‘যেতে চাই’ = いきたい।","にほんへ いきたいです。","জাপান যেতে চাই।"],["〜たくないです","না-বোধক: たい → たくない। ‘খেতে চাই না’।","きょうは なにも たべたくないです。","আজ কিছু খেতে চাই না।"]],s:[["なにが ほしいですか。","Nani ga hoshii desu ka.","কী চাও?"],["じかんが ほしいです。","Jikan ga hoshii desu.","সময় চাই।"],["ふじさんを みたいです。","Fujisan wo mitai desu.","ফুজি পাহাড় দেখতে চাই।"]],q:[["কাজ করতে চাওয়া = ?",["ほしい","〜たい","すき"],1,"Verb + たい = করতে চাই।"],["জিনিস চাইলে বস্তুর particle?",["を","が","に"],1,"ほしい-এর আগে が বসে।"],["‘যেতে চাই’?",["いきます ほしい","いきたいです","いく すき"],1,"いきます → いきたいです।"]]},
+{n:14,t:"Te-Form — Kudasai, Requests",tb:"て-রূপ — অনুরোধ করা",jp:"〜てください",v:[["まって","matte","wait (te-form)","অপেক্ষা করো"],["みせて","misete","show (te-form)","দেখাও"],["かいて","kaite","write (te-form)","লেখো"],["よんで","yonde","read/call (te-form)","পড়ো / ডাকো"],["まど","mado","window","জানালা"],["ドア","doa","door","দরজা"],["でんき","denki","light / electricity","বাতি / বিদ্যুৎ"],["しゅくだい","shukudai","homework","বাড়ির কাজ"]],g:[["Verb-て ください","ভদ্র অনুরোধের মূল চাবিকাঠি! সব verb-কে て-রূপে বদলে ください যোগ করো। গ্রুপ অনুযায়ী নিয়ম: う/つ/る→って, む/ぶ/ぬ→んで, く→いて, ぐ→いで, す→して।","ちょっと まって ください。","একটু অপেক্ষা করুন।"],["Verb-て form (connecting)","て-রূপ দুটি কাজ জোড়া দেয়: ‘উঠে মুখ ধুই’।","あさ おきて、かおを あらいます。","সকালে উঠে মুখ ধুই।"]],s:[["すみません、もういちど いって ください。","Sumimasen, mou ichido itte kudasai.","মাফ করবেন, আরেকবার বলুন।"],["この かんじを よんで ください。","Kono kanji wo yonde kudasai.","এই কানজিটা পড়ুন।"],["まどを あけて ください。","Mado wo akete kudasai.","জানালাটা খুলুন।"]],q:[["অনুরোধের প্যাটার্ন?",["Verb-ます ください","Verb-て ください","Verb-ない ください"],1,"て-রূপ + ください।"],["かきます-এর て-রূপ?",["かって","かいて","かんで"],1,"く → いて: かいて।"],["のみます-এর て-রূপ?",["のんで","のって","のみて"],0,"む → んで: のんで।"]]},
+{n:15,t:"Permission & Prohibition",tb:"অনুমতি ও নিষেধ — করা যাবে কি?",jp:"〜てもいいです・〜てはいけません",v:[["しゃしん","shashin","photo","ছবি"],["タバコ","tabako","cigarette","সিগারেট"],["ここ","koko","here","এখানে"],["はいって","haitte","enter (te)","ঢোকো"],["すわって","suwatte","sit/smoke (te)","বসো"],["つかって","tsukatte","use (te)","ব্যবহার করো"],["もって","motte","hold (te)","ধরো"],["かえって","kaette","return (te)","ফিরো"]],g:[["Verb-て も いいですか","অনুমতি চাওয়া: ‘করলেও হবে?’ = 〜ても いいですか। উত্তর: いいですよ (অবশ্যই)।","しゃしんを とっても いいですか。","ছবি তুললেও হবে?"],["Verb-て は いけません","নিষেধ: ‘করা যাবে না’ — কঠোর নিয়ম বোঝাতে।","ここで タバコを すっては いけません。","এখানে সিগারেট খাওয়া যাবে না।"],["Noun でも いいです","জিনিসের বিকল্প: ‘চা-ও চলবে’ ধরনের নমনীয়তা।","コーヒーでも いいです。","কফি হলেও চলবে।"]],s:[["ここに すわっても いいですか。","Koko ni suwatte mo ii desu ka.","এখানে বসলেও হবে?"],["いいですよ。どうぞ。","Ii desu yo. Douzo.","অবশ্যই, বসুন।"],["びょういんで おおきい こえで はなしては いけません。","Byouin de ookii koe de hanashite wa ikemasen.","হাসপাতালে জোরে কথা বলা যাবে না।"]],q:[["অনুমতি চাইতে?",["〜ては いけません","〜ても いいですか","〜て ください"],1,"〜ても いいですか = করলেও হবে?"],["নিষেধ বোঝাতে?",["〜ても いい","〜ては いけません","〜たい"],1,"〜ては いけません = করা যাবে না।"],["「しゃしん」মানে?",["ছবি","চিঠি","টিকিট"],0,"しゃしん = ছবি/ফটো।"]]},
+{n:16,t:"Te-Form Sequence & After",tb:"পরপর কাজ ও ‘করার পর’",jp:"〜て、〜てから",v:[["あさごはん","asagohan","breakfast","সকালের নাশতা"],["シャワー","shawaa","shower","গোসল / শাওয়ার"],["はを みがく","ha wo migaku","brush teeth","দাঁত মাজা"],["さんぽ","sanpo","walk / stroll","হাঁটা / বেড়ানো"],["そうじ","souji","cleaning","পরিষ্কার করা"],["せんたく","sentaku","laundry","কাপড় ধোয়া"],["かいもの","kaimono","shopping","কেনাকাটা"],["べんきょう","benkyou","study","পড়াশোনা"]],g:[["Verb-て、Verb-て、Verb-ます","সারাদিনের কাজ সাজাতে て দিয়ে জুড়ে দাও, শেষ verb-এ কাল (tense) বসে।","あさ おきて、シャワーを あびて、がっこうへ いきます。","সকালে উঠে, গোসল করে, স্কুলে যাই।"],["Verb-てから","‘করার পর’ জোর দিতে てから: আগে এটা, তারপর ওটা।","てを あらってから、ごはんを たべます。","হাত ধোয়ার পর খাবার খাই।"],["Noun の あとで / Verb-た あとで","‘পরে’ বোঝাতে あとで-ও ব্যবহার হয়।","しごとの あとで、えいがを みます。","কাজের পর সিনেমা দেখব।"]],s:[["まいにち ６じに おきて、さんぽします。","Mainichi rokuji ni okite, sanpo shimasu.","প্রতিদিন ৬টায় উঠে হাঁটতে যাই।"],["ごはんを たべてから、はを みがきます。","Gohan wo tabete kara, ha wo migakimasu.","খাওয়ার পর দাঁত মাজি।"],["かえって、すぐ ねます。","Kaette, sugu nemasu.","ফিরেই ঘুমিয়ে পড়ি।"]],q:[["‘করার পর’ কোনটি?",["〜てから","〜ても","〜たい"],0,"〜てから = করার পর।"],["কাজ জোড়া দিতে কোন রূপ?",["ない-রূপ","て-রূপ","た-রূপ"],1,"কাজের ধারাবাহিকতায় て-রূপ।"],["「さんぽ」মানে?",["গোসল","হাঁটা/বেড়ানো","রান্না"],1,"さんぽ = হাঁটা/বেড়ানো।"]]},
+{n:17,t:"Nai-Form — Must Do / Don't",tb:"ない-রূপ — করতে হবে, কোরো না",jp:"〜なければなりません・〜ないでください",v:[["くすり","kusuri","medicine","ওষুধ"],["ルール","ruuru","rule","নিয়ম"],["やくそく","yakusoku","promise","প্রতিশ্রুতি / ওয়াদা"],["しけん","shiken","exam","পরীক্ষা"],["パスポート","pasupooto","passport","পাসপোর্ট"],["ビザ","biza","visa","ভিসা"],["にもつ","nimotsu","luggage","মালপত্র"],["かぎ","kagi","key","চাবি"]],g:[["Verb-ないで ください","নরম নিষেধ/অনুরোধ: ‘কোরো না, প্লিজ’। ない-রূপ + で ください।","ここで あそばないで ください。","এখানে খেলো না, প্লিজ।"],["Verb-なければ なりません","বাধ্যবাধকতা: ‘করতেই হবে’। ない-এর い ফেলে ければ なりません।","くすりを のまなければ なりません。","ওষুধ খেতেই হবে।"],["Verb-なくても いいです","‘না করলেও চলবে’: বাধ্যবাধকতার উল্টো।","あした こなくても いいです。","কাল না এলেও চলবে।"]],s:[["しんぱい しないで ください。","Shinpai shinaide kudasai.","চিন্তা কোরো না।"],["パスポートを もって いかなければ なりません。","Pasupooto wo motte ikanakereba narimasen.","পাসপোর্ট নিয়ে যেতেই হবে।"],["やくそくを わすれては いけません。","Yakusoku wo wasurete wa ikemasen.","ওয়াদা ভুলে গেলে চলবে না।"]],q:[["‘করতেই হবে’?",["〜なくても いい","〜なければ なりません","〜ないで ください"],1,"〜なければ なりません = করতেই হবে।"],["いきます-এর ない-রূপ?",["いかない","いきない","いかなく"],0,"いきます → いかない।"],["「くすり」মানে?",["চাবি","ওষুধ","টিকিট"],1,"くすり = ওষুধ।"]]},
+{n:18,t:"Dictionary Form — Can Do / Hobby",tb:"অভিধান রূপ — পারা ও শখ",jp:"こと・〜ことができる",v:[["およぐ","oyogu","to swim (dict.)","সাঁতার কাটা"],["はしる","hashiru","to run (dict.)","দৌড়ানো"],["ひく","hiku","to play (instrument)","বাজানো (যন্ত্র)"],["うたう","utau","to sing (dict.)","গান গাওয়া"],["おどる","odoru","to dance (dict.)","নাচা"],["しゅみ","shumi","hobby","শখ"],["ピアノ","piano","piano","পিয়ানো"],["え","e","picture / drawing","ছবি (আঁকা)"]],g:[["Verb (dict.) ことが できます","‘করতে পারা’: অভিধান রূপ + こと + が できます। যেমন ‘সাঁতার কাটতে পারি’।","わたしは およぐ ことが できます。","আমি সাঁতার কাটতে পারি।"],["しゅみは Verb ことです","শখ বলতে: ‘আমার শখ ছবি আঁকা’ — verb + こと + です।","しゅみは えを かく ことです。","আমার শখ ছবি আঁকা।"],["Verb (dict.) まえに","‘করার আগে’: verb-এর অভিধান রূপ + まえに।","ねる まえに、はを みがきます。","ঘুমানোর আগে দাঁত মাজি।"]],s:[["にほんごを はなす ことが できますか。","Nihongo wo hanasu koto ga dekimasu ka.","জাপানি বলতে পারো?"],["ピアノを ひく ことが できます。","Piano wo hiku koto ga dekimasu.","পিয়ানো বাজাতে পারি।"],["しゅみは うたを うたう ことです。","Shumi wa uta wo utau koto desu.","আমার শখ গান গাওয়া।"]],q:[["‘করতে পারি’ প্যাটার্ন?",["Verb-て できます","Verb(dict) ことが できます","Verb-ない できます"],1,"অভিধান রূপ + ことが できます।"],["「しゅみ」মানে?",["কাজ","শখ","পরীক্ষা"],1,"しゅみ = শখ।"],["およぐ মানে?",["দৌড়ানো","সাঁতার কাটা","নাচা"],1,"およぐ = সাঁতার কাটা।"]]},
+{n:19,t:"Ta-Form — Experience & Listing",tb:"た-রূপ — অভিজ্ঞতা ও উদাহরণ দেওয়া",jp:"〜たことがある・〜たり",v:[["のぼる","noboru","to climb","ওঠা / আরোহণ"],["つくる","tsukuru","to make","তৈরি করা"],["あう","au","to meet","দেখা করা"],["さくら","sakura","cherry blossom","চেরি ফুল"],["すし","sushi","sushi","সুশি"],["ゆき","yuki","snow","তুষার / বরফ"],["うみ","umi","sea","সমুদ্র"],["りょこう","ryokou","travel / trip","ভ্রমণ"]],g:[["Verb-た ことが あります","অভিজ্ঞতা: ‘করেছি (কখনো)’। た-রূপ = て-রূপের て→た, で→だ।","ふじさんに のぼった ことが あります。","ফুজি পাহাড়ে উঠেছি (অভিজ্ঞতা আছে)।"],["Verb-たり、Verb-たり します","উদাহরণ তালিকা: ‘কখনো এটা, কখনো ওটা করি’ — সব কাজ না বলে নমুনা দেওয়া।","やすみの ひは ほんを よんだり、えいがを みたり します。","ছুটির দিনে বই পড়ি, সিনেমা দেখি (ইত্যাদি)।"],["〜た あとで","‘করার পর’ (Lesson 16-এর বন্ধু): た-রূপ + あとで।","ばんごはんを たべた あとで、さんぽします。","রাতের খাবারের পর হাঁটি।"]],s:[["すしを たべた ことが ありますか。","Sushi wo tabeta koto ga arimasu ka.","সুশি খেয়েছ কখনো?"],["ゆきを みた ことが ありません。","Yuki wo mita koto ga arimasen.","তুষার কখনো দেখিনি।"],["にちようびは そうじしたり、せんたくしたり します。","Nichiyoubi wa souji shitari, sentaku shitari shimasu.","রবিবারে পরিষ্কার করি, কাপড় ধুই ইত্যাদি।"]],q:[["অভিজ্ঞতা বোঝাতে?",["Verb-た ことが あります","Verb-て ことが あります","Verb-ない ことが あります"],0,"た-রূপ + ことが あります।"],["たべます-এর た-রূপ?",["たべった","たべた","たべだ"],1,"たべます → たべた।"],["「りょこう」মানে?",["ভ্রমণ","রান্না","পড়াশোনা"],0,"りょこう = ভ্রমণ।"]]},
+{n:20,t:"Plain Form — Casual Speech",tb:"সাধারণ/বন্ধুসুলভ রূপ — Plain Form",jp:"ふつうけい",v:[["いく","iku","go (plain)","যাওয়া (সাধারণ)"],["くる","kuru","come (plain)","আসা (সাধারণ)"],["する","suru","do (plain)","করা (সাধারণ)"],["あした","ashita","tomorrow","আগামীকাল"],["うん","un","yeah (casual)","হুম / হ্যাঁ (বন্ধুসুলভ)"],["ううん","uun","nope (casual)","না (বন্ধুসুলভ)"],["じゃあ","jaa","well then","তাহলে"],["ほんとう","hontou","really / true","সত্যিই"]],g:[["Plain form basics","বন্ধু/পরিবারের সাথে ます/です বাদ! いきます→いく, たべます→たべる, です→だ, じゃありません→じゃない।","あした いく？","কাল যাবি?"],["〜と おもいます (preview)","মতামতের ভিত্তি plain form — পরের লেসনে বিস্তারিত। এখন শুধু চিনে রাখো।","たのしいと おもいます。","মজা হবে বলে মনে করি।"],["Question without か","বন্ধুদের সাথে শেষে か লাগে না, শুধু সুর উঠিয়ে দিলেই প্রশ্ন: いく？ たべる？","コーヒー のむ？","কফি খাবি?"]],s:[["あした えいが みる？","Ashita eiga miru?","কাল সিনেমা দেখবি?"],["うん、みる。たのしみ！","Un, miru. Tanoshimi!","হুম, দেখব। মজা হবে!"],["きょうは あついね。","Kyou wa atsui ne.","আজ গরম, তাই না।"]],q:[["বন্ধুর সাথে ‘যাব’?",["いきます","いく","いきたい"],1,"Plain form: いく।"],["です-এর plain রূপ?",["だ","です","でした"],0,"です → だ (plain)।"],["বন্ধুসুলভ ‘হ্যাঁ’?",["はい","うん","かしこまりました"],1,"বন্ধুদের মাঝে うん।"]]},
+{n:21,t:"Opinions & Quotes — To Omoimasu",tb:"মতামত ও উদ্ধৃতি — মনে করি, বলেছে",jp:"〜と おもいます・〜と いいました",v:[["おもう","omou","to think","মনে করা / ভাবা"],["いう","iu","to say","বলা"],["あめ","ame","rain","বৃষ্টি"],["あした","ashita","tomorrow","আগামীকাল"],["しけん","shiken","exam","পরীক্ষা"],["むずかしい","muzukashii","difficult","কঠিন"],["たぶん","tabun","probably","সম্ভবত"],["きっと","kitto","surely","নিশ্চয়ই"]],g:[["Plain form + と おもいます","মতামত: plain বাক্য + と + おもいます। ‘মনে হয় বৃষ্টি হবে’।","あした あめが ふると おもいます。","মনে হয় কাল বৃষ্টি হবে।"],["Plain form + と いいました","উদ্ধৃতি: কে কী বলেছে জানাতে と いいました।","タニヤさんは あした くると いいました。","তানিয়া বলেছে কাল আসবে।"],["〜でしょう (probably)","অনুমান: plain + でしょう = ‘হয়তো/সম্ভবত হবে’। আবহাওয়ার খবরে খুব ব্যবহার হয়।","あしたは はれるでしょう。","কাল সম্ভবত রোদ উঠবে।"]],s:[["しけんは むずかしいと おもいます。","Shiken wa muzukashii to omoimasu.","মনে করি পরীক্ষা কঠিন হবে।"],["せんせいは あした やすみだと いいました。","Sensei wa ashita yasumi da to iimashita.","শিক্ষক বলেছেন কাল ছুটি।"],["たぶん まにあうでしょう。","Tabun maniau deshou.","সম্ভবত সময়মতো পৌঁছাবে।"]],q:[["মতামতের প্যাটার্ন?",["Plain + と おもいます","ます + と おもいます","です + と いいます"],0,"Plain form + と おもいます।"],["「たぶん」মানে?",["নিশ্চয়ই","সম্ভবত","কখনো না"],1,"たぶん = সম্ভবত।"],["‘বলেছে’ জানাতে?",["と いいました","と おもいます","と できます"],0,"উদ্ধৃতি: と いいました।"]]},
+{n:22,t:"Noun Modification — Clauses",tb:"Noun-এর বর্ণনা — যে লোকটা..., যে বইটা...",jp:"めいし しゅうしょく",v:[["めがね","megane","glasses","চশমা"],["ぼうし","boushi","hat / cap","টুপি"],["かっている","katte iru","keeping (pet)","পালন করছে"],["きのう","kinou","yesterday","গতকাল"],["わすれた","wasureta","forgot (past plain)","ভুলে গেছে"],["つくった","tsukutta","made (past plain)","তৈরি করেছে"],["ケーキ","keeki","cake","কেক"],["ともだち","tomodachi","friend","বন্ধু"]],g:[["Plain clause + Noun","বাংলায় ‘যে লোকটা কাল এসেছিল’ — জাপানিতে বর্ণনাটা noun-এর আগেই বসে: きのう きた ひと = কাল আসা লোকটা। verb অবশ্যই plain হবে!","めがねを かけている ひとが タニヤさんです。","চশমা পরা লোকটাই তানিয়া।"],["〜ている for states","পরিধান/অবস্থা: かけている (পরে আছে), もっている (কাছে আছে)।","ぼうしを かぶっている こどもは わたしの むすこです。","টুপি পরা বাচ্চাটা আমার ছেলে।"]],s:[["これは わたしが つくった ケーキです。","Kore wa watashi ga tsukutta keeki desu.","এটা আমার তৈরি কেক।"],["あそこに いる ねこは わたしの ねこです。","Asoko ni iru neko wa watashi no neko desu.","ওখানে থাকা বিড়ালটা আমার।"],["きのう かった ほんを よんでいます。","Kinou katta hon wo yonde imasu.","কাল কেনা বইটা পড়ছি।"]],q:[["‘কাল কেনা বই’ = ?",["きのう かった ほん","ほんを きのう かった","かった ほん きのう"],0,"বর্ণনা noun-এর আগে: きのう かった ほん।"],["clause-এ verb কোন রূপে?",["ます-রূপ","plain রূপ","て-রূপ"],1,"Noun বর্ণনায় plain form বসে।"],["「めがね」মানে?",["টুপি","চশমা","ঘড়ি"],1,"めがね = চশমা।"]]},
+{n:23,t:"When... — Toki / Ikeba",tb:"যখন... — সময় ও শর্তের বাক্য",jp:"〜とき・〜と",v:[["とき","toki","when / time","যখন / সময়"],["ひま","hima","free time","অবসর"],["わかい","wakai","young","তরুণ / যুবক"],["さびしい","sabishii","lonely","একাকী / মন খারাপ"],["ボタン","botan","button","বোতাম"],["おす","osu","to push","চাপ দেওয়া"],["じどう","jidou","automatic","স্বয়ংক্রিয়"],["まがる","magaru","to turn (corner)","মোড় নেওয়া"]],g:[["Verb/Noun の とき","‘যখন’: plain verb + とき, noun + の とき, adj + とき। ‘বাড়ি ফেরার সময়’ = かえる とき।","いえに かえる とき、でんしゃに のります。","বাড়ি ফেরার সময় ট্রেনে উঠি।"],["Verb(dict) と、〜 (natural result)","‘চাপ দিলেই খুলে যায়’ ধরনের স্বাভাবিক ফল: dict form + と।","ボタンを おすと、ドアが あきます。","বোতাম চাপলেই দরজা খোলে।"],["〜たら (preview)","শর্তের তারা-রূপ পরের লেসনে আসছে — とき-এর সাথে গুলিয়ে ফেলো না!","あめが ふった とき、タクシーに のります。","বৃষ্টি হলে (সেই সময়ে) ট্যাক্সি নিই।"]],s:[["ひまな とき、なにを しますか。","Hima na toki, nani wo shimasu ka.","অবসর সময়ে কী করো?"],["わかい とき、よく りょこうしました。","Wakai toki, yoku ryokou shimashita.","তরুণ বয়সে অনেক ভ্রমণ করেছি।"],["この ボタンを おすと、でんきが つきます。","Kono botan wo osu to, denki ga tsukimasu.","এই বোতাম চাপলেই বাতি জ্বলে।"]],q:[["‘যখন/সময়ে’ কোনটি?",["とき","から","まで"],0,"〜とき = যখন/সময়ে।"],["noun-এর সাথে とき?",["Noun とき","Noun の とき","Noun な とき"],1,"Noun + の + とき।"],["‘বোতাম’ জাপানিতে?",["ボタン","ドア","まど"],0,"ボタン = বোতাম।"]]},
+{n:24,t:"Giving & Receiving — Favor Verbs",tb:"উপকারের দেওয়া-নেওয়া — করে দেওয়া/পাওয়া",jp:"〜てあげます・〜てもらいます・〜てくれます",v:[["てつだう","tetsudau","to help","সাহায্য করা"],["むかえる","mukaeru","to pick up / welcome","আনতে যাওয়া / স্বাগত"],["つれて いく","tsurete iku","to take (person)","সাথে নিয়ে যাওয়া"],["もって くる","motte kuru","to bring (thing)","নিয়ে আসা"],["なおす","naosu","to fix","মেরামত করা"],["しらべる","shiraberu","to check / look up","খুঁজে দেখা"],["予約する","yoyaku suru","to reserve","বুকিং করা"],["写真を とる","shashin wo toru","to take a photo","ছবি তোলা"]],g:[["Verb-て あげます","অন্যের উপকারে করে দেওয়া: ‘তোমাকে সাহায্য করে দেব’।","にもつを もって あげます。","মালপত্র ধরে দিচ্ছি (বয়ে দিচ্ছি)।"],["Verb-て もらいます","কারো কাছ থেকে উপকার পাওয়া: ‘শিক্ষককে দিয়ে শেখানো পেয়েছি’ ধরন।","せんせいに にほんごを おしえて もらいました。","শিক্ষকের কাছ থেকে জাপানি শিখিয়ে নিলাম (উপকার পেলাম)।"],["Verb-て くれます","কেউ আমার/আমাদের উপকারে করে দিলে くれます — কৃতজ্ঞতার রঙ থাকে।","ともだちが しゃしんを とって くれました。","বন্ধু ছবি তুলে দিল।"]],s:[["すみません、てつだって ください。","Sumimasen, tetsudatte kudasai.","মাফ করবেন, সাহায্য করুন।"],["かぞくが えきまで むかえに きて くれました。","Kazoku ga eki made mukae ni kite kuremashita.","পরিবার স্টেশন পর্যন্ত আনতে এসেছিল।"],["タニヤさんに ケーキを つくって あげました。","Taniya-san ni keeki wo tsukutte agemashita.","তানিয়াকে কেক বানিয়ে দিলাম।"]],q:[["অন্যের উপকারে করে দেওয়া?",["〜て もらいます","〜て あげます","〜て います"],1,"〜て あげます = করে দেওয়া।"],["আমি উপকার পেলাম?",["〜て もらいます","〜て あげます"],0,"〜て もらいます = করিয়ে পাওয়া।"],["「てつだう」মানে?",["মেরামত করা","সাহায্য করা","বুকিং করা"],1,"てつだう = সাহায্য করা।"]]},
+{n:25,t:"Conditionals — Tara / Ba / Demo",tb:"শর্ত — যদি... তাহলে, এমনকি হলেও",jp:"〜たら・〜ば・〜ても",v:[["やすかったら","yasukattara","if cheap","সস্তা হলে"],["あつかったら","atsukattara","if hot","গরম হলে"],["まっすぐ","massugu","straight","সোজা"],["ひだり","hidari","left","বাম"],["みぎ","migi","right","ডান"],["ポスト","posuto","post box","ডাকবাক্স"],["こうばん","kouban","police box","পুলিশ বক্স"],["しんごう","shingou","traffic light","ট্রাফিক লাইট"]],g:[["〜たら (if / when)","সবচেয়ে সহজ শর্ত: た-রূপ + ら। verb/adj/noun সব কিছুতেই লাগে! ‘টাকা থাকলে যাব’।","おかねが あったら、にほんへ いきます。","টাকা হলে জাপান যাব।"],["Verb-ば (if)","ば-রূপ: verb-এর শেষের u → e + ば। ‘তাড়াতাড়ি গেলে ধরতে পারবে’।","はやく いけば、でんしゃに まにあいます。","তাড়াতাড়ি গেলে ট্রেন ধরতে পারবে।"],["〜ても (even if)","‘হলেও’: て-রূপ + も। বৃষ্টি হলেও যাব = আপত্তি নেই বোঝায়।","あめが ふっても、いきます。","বৃষ্টি হলেও যাব।"]],s:[["やすかったら、かいます。","Yasukattara, kaimasu.","সস্তা হলে কিনব।"],["まっすぐ いくと、みぎに ポストが あります。","Massugu iku to, migi ni posuto ga arimasu.","সোজা গেলে ডানে ডাকবাক্স আছে।"],["１０じに なったら、ねます。","Juuji ni nattara, nemasu.","১০টা বাজলে ঘুমাব।"]],q:[["সবচেয়ে সহজ ‘যদি’ রূপ?",["〜たら","〜ても","〜たり"],0,"た-রূপ + ら = 〜たら।"],["‘বৃষ্টি হলেও যাব’?",["あめが ふれば いく","あめが ふっても いきます","あめが ふったら いかない"],1,"〜ても = হলেও।"],["「ひだり」মানে?",["ডান","বাম","সোজা"],1,"ひだり = বাম।"]]}
+];
+</script>
+<script>
+/* ================= DATA: N4 (Lessons 1-25, advanced) ================= */
+var N4 = [
+{n:1,t:"Potential Form — Dekiru",tb:"সম্ভাব্য রূপ — করতে পারা (সংক্ষিপ্ত)",jp:"かのうけい",v:[["よめる","yomeru","can read","পড়তে পারা"],["はなせる","hanaseru","can speak","বলতে পারা"],["つくれる","tsukureru","can make","বানাতে পারা"],["あえる","aeru","can meet","দেখা করতে পারা"],["かんじ","kanji","kanji","কানজি (চীনা অক্ষর)"]],g:[["Potential form rules","Group 1: u→eru (よむ→よめる), Group 2: る→られる, Group 3: する→できる, くる→こられる। を-এর বদলে が আসতে পারে।","かんじが よめます。","কানজি পড়তে পারি।"],["Potential + ことが できます","দুটোই ঠিক! ছোট রূপ (よめる) কথায় বেশি চলে, ことができる লেখায় ভদ্র।","にほんごが はなせます。","জাপানি বলতে পারি।"]],s:[["タニヤさんは ピアノが ひけます。","Taniya-san wa piano ga hikemasu.","তানিয়া পিয়ানো বাজাতে পারে।"],["この レストランは よやくが できます。","Kono resutoran wa yoyaku ga dekimasu.","এই রেস্টুরেন্টে বুকিং করা যায়।"]],q:[["よみます-এর potential?",["よめます","よみれます","よまます"],0,"Group 1: u → eru: よめる।"],["します-এর potential?",["しれます","できます","されます"],1,"する → できる (বিশেষ)।"],["‘বলতে পারা’?",["はなせる","はなす","はなした"],0,"はなせる = বলতে পারা।"]]},
+{n:2,t:"Volitional Form — Let's / I'll",tb:"ইচ্ছা রূপ — চলো করি / করব ভাবছি",jp:"いこうけい",v:[["いこう","ikou","let's go","চলো যাই"],["たべよう","tabeyou","let's eat","চলো খাই"],["やすもう","yasumou","let's rest","চলো বিশ্রাম নিই"],["かんがえる","kangaeru","to think / consider","ভাবা / বিবেচনা করা"],["きめる","kimeru","to decide","সিদ্ধান্ত নেওয়া"]],g:[["Volitional: u→ou / る→よう","বন্ধুকে প্রস্তাব: ‘চলো যাই!’ いこう! লেখায়/ভাবনায়: 〜ようと おもっています = ‘করব বলে ভাবছি’।","あした はやく おきよう。","কাল সকালে তাড়াতাড়ি উঠব (চলো উঠি)।"],["Volitional + と おもっています","নিজের পরিকল্পনা জানাতে সবচেয়ে স্বাভাবিক বাক্য।","にほんへ りゅうがくしようと おもっています。","জাপানে পড়তে যাব বলে ভাবছি।"]],s:[["いっしょに かえろう。","Issho ni kaerou.","চলো একসাথে ফিরি।"],["らいねん くるまを かおうと おもっています。","Rainen kuruma wo kaou to omotte imasu.","আগামী বছর গাড়ি কিনব ভাবছি।"]],q:[["‘চলো যাই’ (casual)?",["いきます","いこう","いきたい"],1,"Volitional: いこう।"],["পরিকল্পনা বলতে?",["〜ようと おもっています","〜たと おもいます","〜ないと いけます"],0,"Volitional + と おもっています।"],["かんがえる মানে?",["সিদ্ধান্ত নেওয়া","ভাবা","ভুলে যাওয়া"],1,"かんがえる = ভাবা।"]]},
+{n:3,t:"Transitive & Intransitive Verbs",tb:"সকর্মক ও অকর্মক — দরজা খোলা বনাম খুলে যাওয়া",jp:"じどうし・たどうし",v:[["あける / あく","akeru / aku","open (someone opens / it opens)","খোলা / খুলে যাওয়া"],["しめる / しまる","shimeru / shimaru","close / be closed","বন্ধ করা / বন্ধ হওয়া"],["つける / つく","tsukeru / tsuku","turn on / light turns on","জ্বালানো / জ্বলে ওঠা"],["とめる / とまる","tomeru / tomaru","stop (something) / stop","থামানো / থামা"],["こわす / こわれる","kowasu / kowareru","break / break (itself)","ভাঙা / ভেঙে যাওয়া"]],g:[["Transitive (〜を) vs Intransitive (〜が)","মানুষ কাজ করলে を + সকর্মক (あける), নিজে নিজে হলে が + অকর্মক (あく)। জোড়া ধরে মুখস্থ করো!","わたしが ドアを あけます。ドアが あきます。","আমি দরজা খুলি। দরজা খোলে।"],["〜て います for resulting state","‘খোলা আছে’ (অবস্থা) = অকর্মক + て います।","まどが あいて います。","জানালা খোলা আছে।"]],s:[["でんきが ついて います。","Denki ga tsuite imasu.","বাতি জ্বলে আছে।"],["くるまが とまって います。","Kuruma ga tomatte imasu.","গাড়ি থেমে আছে।"]],q:[["‘দরজা খোলা আছে’?",["ドアを あけています","ドアが あいて います","ドアが あけます"],1,"অবস্থা: অকর্মক + て います।"],["আমি বাতি জ্বালাই = ?",["でんきが つきます","でんきを つけます"],1,"মানুষের কাজ: を + সকর্মক।"],["こわれる মানে?",["ভাঙা (কেউ ভাঙে)","ভেঙে যাওয়া (নিজে)","মেরামত হওয়া"],1,"こわれる = নিজে ভেঙে যাওয়া।"]]},
+{n:4,t:"Te-Iru — Ongoing & States",tb:"〜ている — চলমান কাজ ও অবস্থা",jp:"〜ています",v:[["しっている","shitte iru","know (state)","জানা (অবস্থা)"],["もっている","motte iru","have / hold","কাছে থাকা"],["けっこんしている","kekkon shite iru","be married","বিবাহিত হওয়া"],["すんでいる","sunde iru","live (reside)","বসবাস করা"],["はたらいている","hataraite iru","be working","কাজ করা (চলমান)"]],g:[["〜て います: 3 meanings","১) এখন করছি (progressive) ২) অভ্যাস ৩) অবস্থা/ফল (বিবাহিত, জানা)। প্রসঙ্গই বলে দেবে!","ダッカに すんで います。","ঢাকায় থাকি।"],["しる → しっている","‘জানা’ সবসময় て-form-এ: しっています। না-বোধক: しりません (しらない casual)।","その ことは しりません。","সে বিষয়ে জানি না।"]],s:[["いま にほんごを べんきょうして います。","Ima Nihongo wo benkyou shite imasu.","এখন জাপানি পড়ছি।"],["タニヤさんは けっこんして います。","Taniya-san wa kekkon shite imasu.","তানিয়া বিবাহিত।"]],q:[["‘ঢাকায় থাকি’?",["ダッカに すみます います","ダッカに すんで います","ダッカを すんで います"],1,"すんで います = বসবাস করছি।"],["‘জানি না’ (polite)?",["しりません","しって いません","わかりません です"],0,"しりません = জানি না।"],["けっこん মানে?",["ভ্রমণ","বিয়ে","কাজ"],1,"けっこん = বিয়ে।"]]},
+{n:5,t:"Passive Form — Ukemi",tb:"কর্মবাচ্য — করা হলো / হয়েছি",jp:"うけみけい",v:[["ほめる","homeru","to praise","প্রশংসা করা"],["しかる","shikaru","to scold","বকা দেওয়া"],["しょうかいする","shoukai suru","to introduce","পরিচয় করানো"],["たのむ","tanomu","to request","অনুরোধ করা"],["さそう","sasou","to invite","আমন্ত্রণ জানানো"]],g:[["Passive: u→areru / る→rareru","কে করল সে পরে に, ভুক্তভোগী হয় বিষয় (は)। ‘শিক্ষক আমাকে বকলেন’ → ‘আমি শিক্ষকের কাছে বকা খেলাম’।","せんせいに しかられました。","শিক্ষকের কাছে বকা খেয়েছি।"],["Indirect passive (suffering)","আমার কাজ না হলেও ক্ষতি আমার: ‘বৃষ্টিতে ভেজা হলাম’।","あめに ふられました。","বৃষ্টিতে পড়ে গেলাম (ভিজলাম)।"]],s:[["ともだちに ほめられました。","Tomodachi ni homeraremashita.","বন্ধুর কাছে প্রশংসিত হলাম।"],["パーティーに さそわれました。","Paatii ni sasowaremashita.","পার্টিতে আমন্ত্রিত হলাম।"]],q:[["しかる-এর passive?",["しかられる","しかれる","しかされる"],0,"しかる → しかられる।"],["Passive-এ কর্তার particle?",["を","に","へ"],1,"কর্তা + に।"],["ほめる মানে?",["বকা দেওয়া","প্রশংসা করা","আমন্ত্রণ করা"],1,"ほめる = প্রশংসা করা।"]]},
+{n:6,t:"Causative Form — Saseru",tb:"প্রযোজক রূপ — করানো",jp:"しえきけい",v:[["いかせる","ikaseru","make/let go","যেতে দেওয়া/পাঠানো"],["たべさせる","tabesaseru","make/let eat","খাওয়ানো"],["よませる","yomaseru","make read","পড়ানো"],["まつ","matsu","to wait","অপেক্ষা করা"],["かんがえさせる","kangaesaseru","make think","ভাবানো"]],g:[["Causative: u→aseru / る→saseru","কাউকে দিয়ে করানো বা অনুমতি দেওয়া। কর্তা (করাবে যে) + に কাজটা করায়।","ははは こどもに ほんを よませます。","মা বাচ্চাকে বই পড়ান।"],["Causative + て ください","অনুমতি চাওয়ার ভদ্র রূপ: ‘আমাকে যেতে দিন’।","かえらせて ください。","আমাকে ফিরতে দিন।"]],s:[["こどもに やさいを たべさせます。","Kodomo ni yasai wo tabesasemasu.","বাচ্চাকে সবজি খাওয়াই।"],["すみません、かんがえさせて ください。","Sumimasen, kangaesasete kudasai.","মাফ করবেন, আমাকে একটু ভাবতে দিন।"]],q:[["よむ-এর causative?",["よませる","よめる","よまれる"],0,"よむ → よませる।"],["‘খাওয়ানো’?",["たべさせる","たべられる","たべる"],0,"たべさせる = খাওয়ানো।"],["অনুমতি চাইতে?",["〜させて ください","〜されて ください","〜させた ください"],0,"Causative-て + ください।"]]},
+{n:7,t:"Conditional Ba & Nara",tb:"শর্ত — 〜ば ও 〜なら",jp:"〜ば・〜なら",v:[["あえば","aeba","if meet","দেখা হলে"],["やすければ","yasukereba","if cheap","সস্তা হলে"],["ひまなら","hima nara","if free","অবসর থাকলে"],["てんき","tenki","weather","আবহাওয়া"],["そうだんする","soudan suru","to consult","পরামর্শ করা"]],g:[["Verb-ば: u→eba, adj い→ければ","‘যদি হয় তাহলে ভালো/হবে’ ধরনের সাধারণ শর্ত। না-বোধক: なければ।","てんきが よければ、さんぽしましょう。","আবহাওয়া ভালো হলে হাঁটতে যাই চলো।"],["Noun/Plain + なら","শ্রোতার কথা ধরে পরামর্শ: ‘জাপান যাওয়ার কথা হলে, অক্টোবর ভালো’।","にほんへ いくなら、１０がつが いいです。","জাপান গেলে অক্টোবর ভালো।"]],s:[["おかねが あれば、りょこうしたいです。","Okane ga areba, ryokou shitai desu.","টাকা থাকলে ভ্রমণ করতে চাই।"],["くるまを かうなら、トヨタが いいです。","Kuruma wo kau nara, Toyota ga ii desu.","গাড়ি কিনলে টয়োটা ভালো।"]],q:[["あう-এর ば-রূপ?",["あえば","あうば","あおば"],0,"あう → あえば।"],["পরামর্শে কোনটি natural? ‘গাড়ি কেনার কথা হলে’",["かうば","かうなら","かったら だけ"],1,"বিষয় ধরে পরামর্শে なら।"],["よければ মানে?",["ভালো হলে","ভালো ছিল","ভালো হবে না"],0,"いい → よければ = ভালো হলে।"]]},
+{n:8,t:"Imperative & Prohibitive",tb:"আদেশ ও কঠোর নিষেধ — যাও! যেয়ো না!",jp:"めいれいけい・きんしけい",v:[["いけ","ike","go! (command)","যাও! (আদেশ)"],["とまれ","tomare","stop!","থামো!"],["はやく","hayaku","quickly","তাড়াতাড়ি"],["はいるな","hairu na","don't enter!","ঢুকো না!"],["あぶない","abunai","dangerous","বিপজ্জনক"]],g:[["Imperative: u→e / る→ro","জরুরি অবস্থা, খেলা, সাইনবোর্ডে ব্যবহার হয় — সাধারণ কথায় অভদ্র! বন্ধুদের মজায় চলতে পারে।","とまれ！あぶない！","থামো! বিপদ!"],["Prohibitive: dict + な","কঠোর নিষেধ: অভিধান রূপ + な। ‘ঢুকো না!’","ここに はいるな。","এখানে ঢুকো না!"]],s:[["まって！いくな！","Matte! Ikuna!","দাঁড়াও! যেয়ো না!"],["はやく にげろ！","Hayaku nigero!","তাড়াতাড়ি পালাও!"]],q:[["‘থামো!’ (command)?",["とまります","とまれ","とまった"],1,"Imperative: とまれ।"],["নিষेध ‘যেয়ো না’?",["いくな","いけな","いかないな"],0,"Dict + な: いくな।"],["সাধারণ ভদ্র কথায় imperative?",["খুব ভালো","অভদ্র হতে পারে","শুধু মেয়েরা বলে"],1,"সাধারণত অভদ্র — সাবধানে ব্যবহার করো।"]]},
+{n:9,t:"Keigo — Honorific & Humble",tb:"সম্মানসূচক ভাষা — কেইগো",jp:"けいご",v:[["いらっしゃる","irassharu","be/go/come (honorific)","থাকা/যাওয়া (সম্মান)"],["なさる","nasaru","do (honorific)","করা (সম্মান)"],["ごらんになる","goran ni naru","see (honorific)","দেখা (সম্মান)"],["もうす","mousu","say (humble)","বলা (বিনীত)"],["いたす","itasu","do (humble)","করা (বিনীত)"]],g:[["Honorific: raise the other person","বস/শিক্ষক/কাস্টমারের কাজ: いく/くる/いる → いらっしゃる, する→なさる, みる→ごらんになる।","しゃちょうは もう かえられました…ではなく いらっしゃいません。","সভাপতি এখন নেই (সম্মানসূচক)।"],["Humble: lower yourself","নিজের কাজ ছোট করে বলা: いう→もうす, する→いたす।","ラヒムと もうします。","আমি রহিম (বিনীতভাবে বলছি)।"]],s:[["せんせいは あした いらっしゃいます。","Sensei wa ashita irasshaimasu.","শিক্ষক কাল আসবেন।"],["わたしが いたします。","Watashi ga itashimasu.","আমিই করব (বিনীত)।"]],q:[["শিক্ষকের ‘আসা’ সম্মানে?",["きます","いらっしゃいます","まいります"],1,"অন্যের জন্য: いらっしゃる।"],["নিজের নাম বলা বিনীতে?",["〜と いいます","〜と もうします","〜と なさる"],1,"বিনীত: 〜と もうします।"],["いたす কার জন্য?",["অন্যের কাজ","নিজের কাজ","বন্ধুর কাজ"],1,"いたす = নিজের কাজের বিনীত রূপ।"]]},
+{n:10,t:"Te Shimau — Done / Regret",tb:"〜てしまう — করে ফেলা / আফসোস",jp:"〜てしまう",v:[["わすれてしまう","wasurete shimau","end up forgetting","ভুলে যাওয়া (আফসোস)"],["のんでしまう","nonde shimau","drink up completely","পুরো পান করে ফেলা"],["こわれてしまう","kowarete shimau","end up broken","ভেঙে যাওয়া"],["ねてしまう","nete shimau","fall asleep (unintended)","ঘুমিয়ে পড়া"],["なくしてしまう","nakushite shimau","lose something","হারিয়ে ফেলা"]],g:[["〜て しまう: completion","কাজ পুরোপুরি শেষ: ‘সব খেয়ে ফেললাম’। কথায় ちゃう/じゃう হয়: たべちゃった।","ケーキを ぜんぶ たべて しまいました。","কেকটা পুরো খেয়ে ফেলেছি।"],["〜て しまう: regret","অনিচ্ছাকৃত/আফসোসের ঘটনা: ‘পাসপোর্ট হারিয়ে ফেললাম!’","パスポートを なくして しまいました。","পাসপোর্ট হারিয়ে ফেলেছি!"]],s:[["でんしゃで ねて しまいました。","Densha de nete shimaimashita.","ট্রেনে ঘুমিয়ে পড়েছিলাম।"],["しゅくだいを わすれちゃった。","Shukudai wo wasurechatta.","বাড়ির কাজ ভুলে গেছি (casual)।"]],q:[["আফসোস বোঝাতে?",["〜て しまう","〜て いる","〜て ある"],0,"〜て しまう = করে ফেলা/আফসোস।"],["casual রূপ たべてしまう → ?",["たべちゃう","たべじゃう","たべしちゃう"],0,"て+し → ちゃう: たべちゃう।"],["なくす মানে?",["খুঁজে পাওয়া","হারানো","কেনা"],1,"なくす = হারানো।"]]},
+{n:11,t:"Sou Da — Appearance & Hearsay",tb:"〜そう — দেখে মনে হয় / শুনেছি",jp:"〜そうだ",v:[["おいしそう","oishisou","looks delicious","দেখে সুস্বাদু মনে হয়"],["あめが ふりそう","ame ga furisou","looks like rain","বৃষ্টি হবে মনে হয়"],["たのしそう","tanoshisou","looks fun","মজার মনে হয়"],["げんきそう","genki sou","looks healthy","সুস্থ মনে হয়"],["ニュース","nyuusu","news","খবর"]],g:[["Stem + そう (appearance)","verb-এর ます-stem / adj-এর stem + そう = ‘দেখে মনে হয়’। いい→よさそう (বিশেষ!)।","この ケーキは おいしそうです。","এই কেকটা দেখে সুস্বাদু মনে হচ্ছে।"],["Plain + そう (hearsay)","‘শুনেছি যে...’: পুরো plain বাক্য + そうだ। চেহারা-সৌ-এর সাথে গুলাবে না!","ニュースに よると、あした あめだそうです。","খবরে শুনলাম কাল বৃষ্টি।"]],s:[["そらが くらいです。あめが ふりそうです。","Sora ga kurai desu. Ame ga furisou desu.","আকাশ অন্ধকার। বৃষ্টি হবে মনে হয়।"],["タニヤさんは げんきそうです。","Taniya-san wa genki sou desu.","তানিয়াকে সুস্থ মনে হচ্ছে।"]],q:[["‘দেখে সুস্বাদু মনে হয়’?",["おいしいそうです","おいしそうです","おいしかったそう"],1,"Stem + そう: おいしそう।"],["শোনা কথা বোঝাতে?",["stem + そう","plain + そうだ"],1,"Hearsay: plain + そうだ।"],["いい-এর appearance রূপ?",["いそう","よさそう","いいそう"],1,"বিশেষ রূপ: よさそう।"]]},
+{n:12,t:"You Ni — Purpose & Change",tb:"〜ように — যাতে / মতো করে / হয়ে ওঠা",jp:"〜ように",v:[["わすれないように","wasurenai you ni","so as not to forget","যাতে ভুলে না যাই"],["みえるように","mieru you ni","so that it can be seen","যাতে দেখা যায়"],["およげるように","oyogeru you ni","so that I can swim","সাঁতার পারার মতো"],["なるべく","narubeku","as much as possible","যতটা সম্ভব"],["れんしゅうする","renshuu suru","to practice","অনুশীলন করা"]],g:[["Dict/Nai + ように (purpose)","‘যাতে ... হয়’: সম্ভাব্য/না-রূপ + ように। ‘ভুলে না যাই, তাই লিখে রাখি’।","わすれないように、メモします。","ভুলে না যাই বলে নোট করি।"],["ように なる (change)","আগে পারতাম না, এখন পারি: ‘〜পারার মতো হয়ে গেছি’।","にほんごが はなせるように なりました。","জাপানি বলতে পারার মতো হয়ে গেছি।"],["ように する (make effort)","অভ্যাসের চেষ্টা: ‘প্রতিদিন হাঁটার চেষ্টা করি’।","まいにち あるくように しています。","প্রতিদিন হাঁটার চেষ্টা করি।"]],s:[["おくれないように、はやく でかけます。","Okurenai you ni, hayaku dekakemasu.","দেরি না হয় বলে তাড়াতাড়ি বের হই।"],["やさいを たべるように しています。","Yasai wo taberu you ni shite imasu.","সবজি খাওয়ার চেষ্টা করছি।"]],q:[["‘যাতে ভুলি না’?",["わすれるように","わすれないように","わすれたように"],1,"Nai-form + ように।"],["‘পারার মতো হয়ে গেছি’?",["ように する","ように なる","ように 言う"],1,"পরিবর্তন: ように なる।"],["অভ্যাসের চেষ্টা?",["ように しています","ように なりました","ようでした"],0,"চেষ্টা/অভ্যাস: ように する।"]]},
+{n:13,t:"Hou Ga Ii — Advice",tb:"পরামর্শ — 〜ほうがいい",jp:"〜ほうがいい",v:[["やすんだほうがいい","yasunda hou ga ii","should rest","বিশ্রাম নেওয়া ভালো"],["いったほうがいい","itta hou ga ii","should go","যাওয়া ভালো"],["たべないほうがいい","tabenai hou ga ii","should not eat","না খাওয়া ভালো"],["かぜ","kaze","cold (illness)","সর্দি / ঠান্ডা লাগা"],["ねつ","netsu","fever","জ্বর"]],g:[["Ta-form + ほうが いい","পরামর্শ: ‘করলেই ভালো’। ডাক্তার/বন্ধুর উপদেশে প্রতিদিন ব্যবহার হয়।","ねつが ありますから、やすんだほうが いいです。","জ্বর আছে, বিশ্রাম নিলে ভালো।"],["Nai-form + ほうが いい","‘না করলেই ভালো’: নিষেধ-মেশানো পরামর্শ।","あまい ものを たべないほうが いいです。","মিষ্টি না খেলেই ভালো।"]],s:[["びょういんへ いったほうが いいですよ。","Byouin e itta hou ga ii desu yo.","হাসপাতালে গেলে ভালো হয়।"],["はやく ねたほうが いいです。","Hayaku neta hou ga ii desu.","তাড়াতাড়ি ঘুমালে ভালো।"]],q:[["পরামর্শের মূল রূপ?",["Ta + ほうが いい","Te + ほうが いい","Nai + ほうが わるい"],0,"Ta-form + ほうが いい।"],["‘না খাওয়া ভালো’?",["たべないほうが いい","たべなかったほう いい","たべないほう が いい"],0,"Nai + ほうが いい।"],["ねつ মানে?",["সর্দি","জ্বর","মাথাব্যথা"],1,"ねつ = জ্বর।"]]},
+{n:14,t:"Nagara & Tsutsu — While Doing",tb:"একসাথে দুই কাজ — 〜ながら",jp:"〜ながら",v:[["ききながら","kiki nagara","while listening","শুনতে শুনতে"],["あるきながら","aruki nagara","while walking","হাঁটতে হাঁটতে"],["わらいながら","warai nagara","while laughing","হাসতে হাসতে"],["かんがえながら","kangae nagara","while thinking","ভাবতে ভাবতে"],["はたらきながら","hataraki nagara","while working","কাজ করতে করতে"]],g:[["Stem + ながら","একই সময়ে দুই কাজ — মূল কাজটা দ্বিতীয়টা! ‘গান শুনতে শুনতে পড়ি’ (পড়াটাই মূল)।","おんがくを ききながら、べんきょうします。","গান শুনতে শুনতে পড়ি।"],["〜つつ (written)","লেখার ভাষায় ながら-এর বদলে つつ — চিনে রাখলেই হবে।","かんがえつつ、あるきます。","ভাবতে ভাবতে হাঁটি।"]],s:[["コーヒーを のみながら、はなしましょう。","Koohii wo nomi nagara, hanashimashou.","কফি খেতে খেতে কথা বলি চলো।"],["わらいながら、しゃしんを みました。","Warai nagara, shashin wo mimashita.","হাসতে হাসতে ছবি দেখলাম।"]],q:[["‘শুনতে শুনতে’?",["ききながら","きいたながら","きくながら"],0,"Stem + ながら: ききながら।"],["ながら-তে মূল কাজ কোনটি?",["প্রথমটা","দ্বিতীয়টা","দুটোই সমান"],1,"দ্বিতীয় কাজটাই মূল।"],["あるく মানে?",["দৌড়ানো","হাঁটা","সাঁতার"],1,"あるく = হাঁটা।"]]},
+{n:15,t:"Te Mo / Nakute Mo — Even If",tb:"হলেও / না হলেও — 〜ても",jp:"〜ても・〜なくても",v:[["さむくても","samukute mo","even if cold","ঠান্ডা হলেও"],["たかくても","takakute mo","even if expensive","দামি হলেও"],["いそがしくても","isogashikute mo","even if busy","ব্যস্ত হলেও"],["しなくても","shinakute mo","even without doing","না করলেও"],["あめでも","ame demo","even if rain (noun)","বৃষ্টি হলেও"]],g:[["Te-form + も (even if)","শর্ত উপেক্ষা: ‘দামি হলেও কিনব’ = দাম বাধা নয়। adj: くても, noun/な-adj: でも।","たかくても、かいます。","দামি হলেও কিনব।"],["Nakute mo (even without)","‘না করলেও ঠিক আছে/হবে’: ない→なくて + も।","しんぱい しなくても、だいじょうぶです。","চিন্তা না করলেও ঠিক আছে।"]],s:[["あした あめでも、サッカーを します。","Ashita ame demo, sakkaa wo shimasu.","কাল বৃষ্টি হলেও ফুটবল খেলব।"],["いそがしくても、でんわします。","Isogashikute mo, denwa shimasu.","ব্যস্ত হলেও ফোন করব।"]],q:[["‘ঠান্ডা হলেও’?",["さむいでも","さむくても","さむかったも"],1,"い-adj: くて + も।"],["noun-এর ‘হলেও’?",["Noun ても","Noun でも","Noun くても"],1,"Noun/な-adj + でも।"],["‘না করলেও’?",["しないても","しなくても","しなきゃも"],1,"しなくても = না করলেও।"]]},
+{n:16,t:"Hazu & Wake — Expectation & Reason",tb:"হওয়ার কথা / কারণ — はず・わけ",jp:"〜はず・〜わけ",v:[["くるはず","kuru hazu","should come (expected)","আসার কথা"],["しっているはず","shitte iru hazu","should know","জানার কথা"],["やすみのはず","yasumi no hazu","supposed to be holiday","ছুটি হওয়ার কথা"],["どうりで","douri de","no wonder","তাই তো / সেজন্যই"],["つまり","tsumari","in other words","মানে / অর্থাৎ"]],g:[["Plain + はずです (expectation)","যুক্তি অনুযায়ী ‘হওয়ার কথা’: প্রমাণ দেখে আত্মবিশ্বাসী অনুমান।","かれは もう ついたはずです。","তার এতক্ষণে পৌঁছে যাওয়ার কথা।"],["Plain + わけです (conclusion)","‘সেজন্যই / মানে হলো’: পরিস্থিতির ব্যাখ্যা-সিদ্ধান্ত।","どうりで さむいわけです。ゆきが ふっています。","সেজন্যই ঠান্ডা — তুষার পড়ছে!"],["はずが ない (can't be)","‘হতেই পারে না’: শক্ত অস্বীকার।","かれが うそを つくはずが ありません。","সে মিথ্যা বলতেই পারে না।"]],s:[["でんしゃは ３じに つくはずです。","Densha wa sanji ni tsuku hazu desu.","ট্রেন ৩টায় পৌঁছানোর কথা।"],["だから おそいわけです。","Dakara osoi wake desu.","সেজন্যই দেরি হয়েছে।"]],q:[["‘আসার কথা’ (expected)?",["くるはずです","くるわけ ない","きたそうです"],0,"Plain + はず = হওয়ার কথা।"],["‘হতেই পারে না’?",["はずが ない","わけが いい","はずも する"],0,"はずが ない = হতেই পারে না।"],["どうりで মানে?",["কারণ ছাড়া","তাই তো / সেজন্যই","হয়তো"],1,"どうりで = সেজন্যই/তাই তো।"]]},
+{n:17,t:"Rashii & You Da — Seems / Rumor",tb:"মনে হয় / নাকি — らしい・ようだ",jp:"〜らしい・〜ようだ",v:[["あめらしい","ame rashii","seems like rain (heard)","বৃষ্টি নাকি/মনে হয়"],["おとならしい","otona rashii","adult-like","বড়দের মতো"],["はるらしい","haru rashii","spring-like","বসন্তের মতো"],["しずかなようだ","shizuka na you da","seems quiet","শান্ত মনে হয়"],["いたいようだ","itai you da","seems painful","ব্যথা মনে হয়"]],g:[["Plain + らしい (hearsay + guess)","খবর/অন্যের কথা থেকে অনুমান: ‘নাকি বৃষ্টি হবে’। আরেক অর্থ: ‘〜এর মতো’ (おとならしい = বড়সুলভ)।","あしたは あめらしいです。","কাল নাকি বৃষ্টি হবে।"],["Adj/Noun stem + ようだ (own observation)","নিজে দেখে/অনুভব করে অনুমান: な-adj + な, noun + の + ようだ।","かれは つかれているようです。","তাকে ক্লান্ত মনে হচ্ছে।"]],s:[["タニヤさんは あした こないらしいです。","Taniya-san wa ashita konai rashii desu.","তানিয়া নাকি কাল আসবে না।"],["この へやは しずかなようです。","Kono heya wa shizuka na you desu.","এই ঘরটা শান্ত মনে হয়।"]],q:[["অন্যের কথা থেকে অনুমান?",["らしい","ようだ (শুধু)","そうだ (stem)"],0,"Hearsay-guess: らしい।"],["noun + ようだ?",["Noun ようだ","Noun の ようだ","Noun な ようだ"],1,"Noun + の + ようだ।"],["おとならしい মানে?",["বাচ্চাসুলভ","বড়দের মতো","বড় হয়েছে"],1,"〜らしい = -এর মতো/সুলভ।"]]},
+{n:18,t:"Mae Ni / Te Kara / Aida Ni",tb:"আগে / পরে / মাঝে — সময়ের সম্পর্ক",jp:"まえに・てから・あいだに",v:[["ねるまえに","neru mae ni","before sleeping","ঘুমানোর আগে"],["たべてから","tabete kara","after eating","খাওয়ার পর"],["るすのあいだに","rusu no aida ni","while away","অনুপস্থিত থাকার মাঝে"],["かえるまでに","kaeru made ni","by the time of return","ফেরার আগেই/মধ্যে"],["じゅんびする","junbi suru","to prepare","প্রস্তুতি নেওয়া"]],g:[["Dict + まえに / Te + から","আগে = অভিধান রূপ + まえに (কাল যাই হোক verb সবসময় dict!), পরে = て + から।","ねるまえに、にっきを かきます。たべてから、でかけます。","ঘুমানোর আগে ডায়েরি লিখি। খাওয়ার পর বের হই।"],["Aida ni vs Aida","ঘটনা ঘটলে あいだに (সেই ফাঁকে), পুরো সময় জুড়ে হলে あいだ।","るすの あいだに、にもつが とどきました。","বাইরে থাকার ফাঁকে পার্সেল এসেছে।"],["Made ni (by the time)","‘〜টার মধ্যে/আগেই শেষ করব’: deadline বোঝায় (まで-এর সাথে に!)।","５じまでに レポートを だします。","৫টার মধ্যে রিপোর্ট জমা দেব।"]],s:[["しょくじの まえに、てを あらいます。","Shokuji no mae ni, te wo araimasu.","খাবারের আগে হাত ধুই।"],["かえってから、すぐ シャワーを あびます。","Kaette kara, sugu shawaa wo abimasu.","ফিরে এসেই গোসল করি।"]],q:[["‘ঘুমানোর আগে’?",["ねたまえに","ねるまえに","ねてまえに"],1,"সবসময় dict form + まえに।"],["deadline ‘৫টার মধ্যে’?",["５じまで","５じまでに","５じから"],1,"Deadline: までに।"],["‘খাওয়ার পর’?",["たべるから","たべてから","たべたから"],1,"て + から = করার পর।"]]},
+{n:19,t:"Bakari & Noni — Only / Despite",tb:"শুধুই / সত্ত্বেও — ばかり・のに",jp:"〜ばかり・〜のに",v:[["あそんでばかり","asonde bakari","doing nothing but play","শুধু খেলেই যাওয়া"],["たべてばかり","tabete bakari","eating all the time","শুধু খাওয়া"],["ねてばかり","nete bakari","sleeping all the time","শুধু ঘুম"],["がんばったのに","ganbatta noni","despite trying hard","কষ্ট করা সত্ত্বেও"],["やすいのに","yasui noni","despite being cheap","সস্তা সত্ত্বেও"]],g:[["Te/Dict + ばかり","‘শুধু এটাই বারবার’ — প্রায়ই অভিযোগের সুর: ‘শুধু খেলেই যাচ্ছে!’","こどもは あそんでばかり います。","বাচ্চাটা শুধু খেলেই যাচ্ছে।"],["Plain + のに (despite)","‘সত্ত্বেও’ — প্রত্যাশার উল্টো ফলে বিস্ময়/আফসোস: ‘এত পড়লাম, তবু ফেল!’","べんきょうしたのに、しけんに おちました。","পড়া সত্ত্বেও পরীক্ষায় ফেল করেছি।"]],s:[["あめばかり ふっています。","Ame bakari futte imasu.","শুধু বৃষ্টিই হচ্ছে।"],["やすいのに、おいしいです。","Yasui noni, oishii desu.","সস্তা সত্ত্বেও সুস্বাদু।"]],q:[["‘শুধু খেলেই যাচ্ছে’ (complaint)?",["たべてばかり います","たべたのに います","たべるわけ います"],0,"て + ばかり = শুধুই করা।"],["‘সত্ত্বেও’?",["から","のに","ので"],1,"のに = সত্ত্বেও।"],["のに-র সুর কেমন?",["খুশি","প্রত্যাশার উল্টো / আফসোস","আদেশ"],1,"のに = প্রত্যাশা ভঙ্গের বিস্ময়।"]]},
+{n:20,t:"Kamo Shirenai & Darou",tb:"হয়তো — অনিশ্চয়তা",jp:"〜かもしれない・だろう",v:[["あえないかも","aenai kamo","might not meet","দেখা নাও হতে পারে"],["おくれるかも","okureru kamo","might be late","দেরি হতে পারে"],["たぶん","tabun","probably","সম্ভবত"],["もしかしたら","moshikashitara","perhaps / maybe","হয়তো (যদি হয়)"],["きっと","kitto","surely","নিশ্চয়ই"]],g:[["Plain + かもしれない","‘হয়তো’: নিশ্চয়তা ৫০%-এর নিচে। casual-এ かも শুধু। noun/な-adj-এর だ ঝরে যায়!","あした あめが ふるかもしれません。","কাল হয়তো বৃষ্টি হবে।"],["Plain + だろう (casual/volitional guess)","でしょう-এর casual রূপ + নিজের অনুমান। বন্ধুদের কথায় বেশি।","あれは タニヤさんだろう。","ওটা তানিয়াই হবে।"]],s:[["バスが おくれるかもしれません。","Basu ga okureru kamo shiremasen.","বাস হয়তো দেরি করবে।"],["もしかしたら、まにあわないかも。","Moshikashitara, maniawanai kamo.","হয়তো সময়মতো হবে না।"]],q:[["‘হয়তো হবে’?",["かもしれない","にちがいない","はずが ない"],0,"かもしれない = হয়তো।"],["noun ‘ছুটি হয়তো’?",["やすみだかも","やすみかも","やすみのかも"],1,"だ ঝরে: やすみかもしれない।"],["きっと মানে?",["হয়তো","নিশ্চয়ই","কখনো না"],1,"きっと = নিশ্চয়ই।"]]},
+{n:21,t:"Zu Ni / Nai De — Without Doing",tb:"না করে — 〜ずに・〜ないで",jp:"〜ずに・〜ないで",v:[["たべずに","tabezu ni","without eating","না খেয়ে"],["ねずに","nezu ni","without sleeping","না ঘুমিয়ে"],["みないで","minaide","without looking","না দেখে"],["もたないで","motanaide","without holding","না ধরে"],["やすまずに","yasumazu ni","without resting","বিশ্রাম না নিয়ে"]],g:[["Nai-stem + ずに (formal)","‘না করে’: ない-এর い ফেলে ずに। する→せずに (বিশেষ)। লেখায়/ভদ্র কথায় ব্যবহার হয়।","あさごはんを たべずに、でかけました。","নাশতা না খেয়ে বেরিয়ে গেছি।"],["Nai-form + で (casual)","কথ্য রূপ: 〜ないで। একই অর্থ, বেশি স্বাভাবিক।","じしょを みないで、こたえて ください।","অভিধান না দেখে উত্তর দাও।"]],s:[["きのうは ねずに、べんきょうしました。","Kinou wa nezu ni, benkyou shimashita.","গতকাল না ঘুমিয়ে পড়েছি।"],["かさを もたないで、でかけました。","Kasa wo motanaide, dekakemashita.","ছাতা না নিয়ে বেরিয়ে গেছি।"]],q:[["‘না খেয়ে’ (formal)?",["たべずに","たべないず","たべずで"],0,"たべずに = না খেয়ে।"],["する-এর ずに রূপ?",["しずに","せずに","さずに"],1,"বিশেষ: せずに।"],["কথ্য ‘না দেখে’?",["みずに","みないで","みなくて"],1,"কথ্য: みないで।"]]},
+{n:22,t:"Te Aru & Te Oku — Prepared States",tb:"করে রাখা আছে — 〜てある・〜ておく",jp:"〜てある・〜ておく",v:[["かいてある","kaite aru","is written","লেখা আছে"],["よやくしてある","yoyaku shite aru","is reserved","বুকিং করে রাখা আছে"],["かっておく","katte oku","buy in advance","আগে কিনে রাখা"],["しらべておく","shirabete oku","check in advance","আগে জেনে রাখা"],["つくっておく","tsukutte oku","make in advance","আগে বানিয়ে রাখা"]],g:[["Transitive-te + ある (result state)","কেউ উদ্দেশ্য করে করে রেখেছে, ফল এখন আছে: ‘নাম লেখা আছে’। জিনিসের পরে が আসে।","かべに えが かけて あります。","দেয়ালে ছবি টাঙানো আছে।"],["Te + おく (preparation)","ভবিষ্যতের জন্য আগে থেকে করে রাখা: ‘টিকিট কিনে রাখব’। কথায় とく: かっとく।","りょこうの まえに、きっぷを かって おきます。","ভ্রমণের আগে টিকিট কিনে রাখব।"]],s:[["ドアが あけて あります。","Doa ga akete arimasu.","দরজা খুলে রাখা আছে।"],["あしたの かいぎの しりょうを つくって おきました。","Ashita no kaigi no shiryou wo tsukutte okimashita.","কালকের মিটিংয়ের কাগজ বানিয়ে রেখেছি।"]],q:[["‘লেখা আছে’ (কেউ লিখে রেখেছে)?",["かいて います","かいて あります","かいて おきます"],1,"সকর্মক + てある = করে রাখা আছে।"],["আগাম প্রস্তুতি?",["〜て おく","〜て ある","〜て しまう"],0,"〜ておく = আগে করে রাখা।"],["কথ্য かっておく → ?",["かっとく","かってく","かっちゃう"],0,"সংক্ষেপ: とく।"]]},
+{n:23,t:"Comparative Advanced — Hodo / Kurai",tb:"তুলনার গভীর রূপ — ほど・くらい",jp:"〜ほど・〜くらい",v:[["おもいほど","omoi hodo","as heavy as thought","ভাবার মতো ভারী"],["ねむくてたまらない","nemukute tamaranai","unbearably sleepy","ঘুমে মরে যাওয়া অবস্থা"],["びっくりするほど","bikkuri suru hodo","surprisingly (much)","অবাক হওয়ার মতো"],["〜くらい","~kurai","about / approximately","প্রায়"],["すこしも","sukoshi mo","not at all","একটুও না"]],g:[["Noun + ほど 〜ない (not as...as)","‘〜এর মতো এত না’: প্রত্যাশা কম বোঝায়।","とうきょうは おもったほど さむくありません。","টোকিও ভাবার মতো ঠান্ডা নয়।"],["Verb/Adj + ほど (to the extent)","‘এতটাই যে...’: মাত্রা বোঝাতে ほど।","たべられないほど たべました。","আর খেতে পারব না — এত খেয়েছি।"],["くらい / ぐらい (approximately)","পরিমাণের আন্দাজ: ৩じかんぐらい = প্রায় ৩ ঘণ্টা।","えきまで １０ふんぐらい かかります。","স্টেশন পর্যন্ত প্রায় ১০ মিনিট লাগে।"]],s:[["きょうは きのうほど あつくありません。","Kyou wa kinou hodo atsuku arimasen.","আজ গতকালের মতো গরম নয়।"],["いそがしくて、ねる じかんも ないくらいです。","Isogashikute, neru jikan mo nai kurai desu.","এত ব্যস্ত যে ঘুমের সময়ও নেই।"]],q:[["‘ভাবার মতো ঠান্ডা নয়’?",["ほど さむくありません","くらい さむいです","ほど さむいでした"],0,"ほど + না-বোধক = -এর মতো না।"],["‘প্রায় ৩ ঘণ্টা’?",["３じかんほど かならず","３じかんぐらい","３じかんしか"],1,"আন্দাজ: ぐらい।"],["‘এত খেয়েছি যে আর পারি না’?",["たべられないほど","たべるほど ない","たべたほど できる"],0,"মাত্রা: 〜ほど।"]]},
+{n:24,t:"Giving/Receiving Advanced — Sashiageru",tb:"দেওয়া-নেওয়ার সম্মান রূপ",jp:"さしあげる・いただく・くださる",v:[["さしあげる","sashiageru","give (humble)","দেওয়া (বিনীত)"],["いただく","itadaku","receive (humble)","পাওয়া (বিনীত)"],["くださる","kudasaru","give to me (honorific)","আমাকে দেওয়া (সম্মান)"],["ごちそうする","gochisou suru","treat someone (meal)","খাওয়ানো (আপ্যায়ন)"],["おくる","okuru","to send / give gift","পাঠানো / উপহার দেওয়া"]],g:[["あげる family: やる/さしあげる","সমান/ছোটকে: あげる, পশু-গাছে: やる, বড়/সম্মানিতকে: さしあげる।","しゃちょうに おみやげを さしあげました。","সভাপতিকে স্যুভেনির দিলাম (বিনীত)।"],["もらう → いただく, くれる → くださる","পাওয়ার বিনীত রূপ いただく, বড় কেউ আমাকে দিলে くださる। অফিসে প্রতিদিনের ভাষা!","せんせいが ほんを くださいました。","শিক্ষক বই দিয়েছেন (সম্মান)।"]],s:[["ぶちょうに レポートを おみせしました。","Buchou ni repooto wo omise shimashita.","বিভাগীয় প্রধানকে রিপোর্ট দেখালাম।"],["おみやげを いただきました。ありがとうございます。","Omiyage wo itadakimashita. Arigatou gozaimasu.","উপহার পেয়েছি। ধন্যবাদ।"]],q:[["সম্মানিতকে দেওয়া (বিনীত)?",["あげる","さしあげる","やる"],1,"বড়দের জন্য: さしあげる।"],["শিক্ষক আমাকে দিলেন?",["あげました","くださいました","もらいました শুধু"],1,"কর্তা বড় হলে: くださる।"],["いただく মানে?",["দেওয়া (বিনীত)","পাওয়া (বিনীত)","পাঠানো"],1,"いただく = বিনীতভাবে পাওয়া।"]]},
+{n:25,t:"N4 Review — Mixed Patterns & JLPT Prep",tb:"N4 রিভিউ — মিশ্র গ্রামার ও JLPT প্রস্তুতি",jp:"ふくしゅう",v:[["ぜったい","zettai","absolutely","অবশ্যই / একদম"],["なるべく","narubeku","as much as possible","যতটা সম্ভব"],["やっと","yatto","finally","অবশেষে"],["だんだん","dandan","gradually","ধীরে ধীরে"],["とくに","toku ni","especially","বিশেষ করে"]],g:[["Mixed drill: choose by meaning","JLPT-তে অর্থ দেখে রূপ বাছাই করাই কৌশল: পারা=potential, করানো=causative, করা হলো=passive, হওয়ার কথা=はず, হয়তো=かもしれない।","かんじが だんだん よめるように なりました。","ধীরে ধীরে কানজি পড়তে পারার মতো হয়ে গেছি।"],["Polite ↔ Plain switching","পরিস্থিতি অনুযায়ী রূপ বদলানোই N4-এর আসল দক্ষতা: অফিসে polite/keigo, বন্ধুতে plain।","あした いらっしゃいますか。／ あした くる？","কাল আসবেন? / কাল আসবি? (একই প্রশ্ন, দুই রূপ)"]],s:[["やっと しけんに ごうかくしました！","Yatto shiken ni goukaku shimashita!","অবশেষে পরীক্ষায় পাস করেছি!"],["ぜったいに あきらめないで ください。","Zettai ni akiramenaide kudasai.","কখনো হাল ছেড়ো না।"],["とくに かんじが むずかしいです。","Toku ni kanji ga muzukashii desu.","বিশেষ করে কানজি কঠিন।"]],q:[["‘ধীরে ধীরে’?",["やっと","だんだん","ぜったい"],1,"だんだん = ধীরে ধীরে।"],["‘অবশেষে’?",["やっと","なるべく","とくに"],0,"やっと = অবশেষে।"],["N4 শেষ! পরের ধাপ?",["N3 শুরু করা","শুধু ঘুম","হাল ছাড়া"],0,"অভিনন্দন! এবার N3-এর পালা — がんばって!"]]}
+];
+</script>
+<script>
+/* ================= APP LOGIC ================= */
+var level='N5', currentLesson=null, currentTab='vocab', quizScore={}, bookLesson=1;
+function DATA(){ return level==='N5'?N5:N4; }
+function setLevel(lv){ stopSpeak(); level=lv; currentLesson=null; bookLesson=1; quizScore={};
+  document.getElementById('btnN5').classList.toggle('on', lv==='N5');
+  document.getElementById('btnN4').classList.toggle('on', lv==='N4');
+  document.getElementById('gridTitle').textContent = lv+' — Lesson 1 থেকে 25';
+  document.getElementById('lessonDetail').innerHTML='';
+  renderGrid(); renderAZ(); renderGrammar(); renderBook(); }
+var currentView='lessons';
+function showView(v, noScroll){
+  if(v!==currentView) stopSpeak();
+  currentView=v;
+  ['lessons','vocab','grammar','book'].forEach(function(x){ document.getElementById('view-'+x).classList.toggle('hidden', x!==v); });
+  document.getElementById('tabLessons').classList.toggle('on', v==='lessons');
+  document.getElementById('tabVocab').classList.toggle('on', v==='vocab');
+  document.getElementById('tabGrammar').classList.toggle('on', v==='grammar');
+  document.getElementById('tabBook').classList.toggle('on', v==='book');
+  if(!noScroll) window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderGrid(){
+  var h='';
+  DATA().forEach(function(L){
+    h+='<button class="lcard" onclick="openLesson('+L.n+')"><span class="num">Lesson '+L.n+'</span><h3>'+esc(L.t)+'</h3><div class="jpT jp">'+esc(L.jp)+'</div><p>'+esc(L.tb)+'</p><div class="meta">📖 '+L.v.length+' শব্দ • 📝 '+L.g.length+' গ্রামার • ❓ '+L.q.length+' কুইজ ›</div></button>';
+  });
+  document.getElementById('lessonGrid').innerHTML=h;
+}
+function openLesson(n){
+  stopSpeak();
+  currentLesson = DATA()[n-1]; currentTab='vocab'; quizScore={};
+  renderDetail();
+  document.getElementById('lessonDetail').scrollIntoView({behavior:'smooth',block:'start'});
+  if(autoRead) setTimeout(autoReadLesson, 600);
+}
+function setTab(t){ stopSpeak(); currentTab=t; renderDetailBody(); document.querySelectorAll('.dtabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.t===t); }); }
+function renderDetail(){
+  var L=currentLesson; if(!L) return;
+  var h='<div class="detail"><h2>Lesson '+L.n+': '+esc(L.t)+'</h2><div class="jp" style="font-size:20px;font-weight:700;color:var(--red)">'+esc(L.jp)+'</div><p class="sub">'+esc(L.tb)+' • '+level+' • 🔊 Auto Reading '+(autoRead?'ON — পড়া শোনা যাচ্ছে':'OFF — উপরের সুইচ ON করলে পুরো লেসন অটো পড়বে')+'</p>';
+  h+='<div class="dtabs">'
+    +'<button data-t="vocab" class="on" onclick="setTab(\'vocab\')">🔤 Words ('+L.v.length+')</button>'
+    +'<button data-t="grammar" onclick="setTab(\'grammar\')">📝 Grammar সহজে</button>'
+    +'<button data-t="book" onclick="setTab(\'book\')">📖 Textbook</button>'
+    +'<button data-t="quiz" onclick="setTab(\'quiz\')">❓ Quiz</button>'
+    +'<button data-t="read" onclick="autoReadLesson()">▶️ পুরো লেসন পড়ে শোনাও</button></div>';
+  h+='<div id="detailBody"></div>';
+  var prev = L.n>1, next = L.n<25;
+  h+='<div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap">'
+    +(prev?'<button class="stopbtn" style="background:var(--teal)" onclick="openLesson('+(L.n-1)+')">‹ আগের Lesson '+(L.n-1)+'</button>':'')
+    +(next?'<button class="stopbtn" style="background:var(--teal)" onclick="openLesson('+(L.n+1)+')">পরের Lesson '+(L.n+1)+' ›</button>':'')
+    +'</div></div>';
+  document.getElementById('lessonDetail').innerHTML=h;
+  renderDetailBody();
+}
+function vocabRow(w){
+  return '<button class="vrow" onclick="speak(\''+esc(w[0]).replace(/'/g,"\\'")+'\')"><span class="wjp jp">'+esc(w[0])+'</span><span class="wmid"><b>'+esc(w[1])+' — '+esc(w[2])+'</b><span>'+esc(w[3])+'</span></span><span class="speak">🔊</span></button>';
+}
+function renderDetailBody(){
+  var L=currentLesson; if(!L) return; var el=document.getElementById('detailBody'); var h='';
+  if(currentTab==='vocab'){
+    h+='<p style="color:var(--muted);margin-top:0">প্রতিটি শব্দে ক্লিক করো → জাপানি উচ্চারণ শুনতে পাবে। শুনে শুনে মুখে বলার অভ্যাস করো।</p><div class="vlist">';
+    L.v.forEach(function(w){ h+=vocabRow(w); }); h+='</div>';
+    h+='<button class="bigplay" style="margin-top:12px" onclick="readVocab()">🔊 সব শব্দ একসাথে পড়ে শোনাও (Auto Reading)</button>';
+  } else if(currentTab==='grammar'){
+    L.g.forEach(function(g){
+      h+='<div class="gcard"><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><div style="font-weight:700">উদাহরণ (ক্লিক = শোনো 🔊):</div><button class="jp" onclick="speak(\''+esc(g[2]).replace(/'/g,"\\'")+'\')">▶ '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
+    });
+  } else if(currentTab==='book'){
+    h+='<button class="bigplay teal" onclick="readBook()">▶️ Textbook Auto Reading — সব বাক্য পড়ে শোনাও</button>';
+    L.s.forEach(function(s){
+      h+='<div class="tline"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+esc(s[0]).replace(/'/g,"\\'")+'\')">🔊</button></div>';
+    });
+    h+='<p style="color:var(--muted)">টিপস: অটো রিডিং চালিয়ে প্রতিটি বাক্যের সাথে সাথে নিজেও বলো — এটাই shadowing, উচ্চারণ ঠিক করার সেরা উপায়।</p>';
+  } else if(currentTab==='quiz'){
+    var done=Object.keys(quizScore).length, right=0; for(var k in quizScore) if(quizScore[k]) right++;
+    h+='<div class="scorebar">🏆 Score: '+right+' / '+L.q.length+(done===L.q.length?(right===L.q.length?' — 🎉 পারফেক্ট! পরের লেসনে যাও।':right>=Math.ceil(L.q.length*0.6)?' — 👍 ভালো! ভুলগুলো আবার দেখে নাও।':' — 📚 আরেকবার লেসনটা পড়ে আবার চেষ্টা করো।'):'')+'</div>';
+    L.q.forEach(function(q,qi){
+      h+='<div class="qbox"><h4>Q'+(qi+1)+'. '+esc(q[0])+'</h4><div class="opts">';
+      q[1].forEach(function(opt,oi){ h+='<button data-q="'+qi+'" data-o="'+oi+'" onclick="answer(this,'+qi+','+oi+')">'+esc(opt)+'</button>'; });
+      h+='</div><div class="explain" id="ex-'+qi+'">✅ সঠিক উত্তর: <b>'+esc(q[1][q[2]])+'</b><br>'+esc(q[3])+'</div></div>';
+    });
+  }
+  el.innerHTML=h;
+}
+function answer(btn, qi, oi){
+  var L=currentLesson, q=L.q[qi]; if(quizScore.hasOwnProperty(qi)) return;
+  quizScore[qi] = (oi===q[2]);
+  var box=btn.closest('.qbox'); box.querySelectorAll('button').forEach(function(b){ var o=+b.dataset.o; if(o===q[2]) b.classList.add('right'); else if(o===oi) b.classList.add('wrong'); b.disabled=true; });
+  document.getElementById('ex-'+qi).classList.add('show');
+  var jpWord = q[1][q[2]]; if(/[\u3040-\u30ff\u4e00-\u9faf]/.test(jpWord)) speak(jpWord);
+  var done=Object.keys(quizScore).length, right=0; for(var k in quizScore) if(quizScore[k]) right++;
+  var sb=document.querySelector('.scorebar'); if(sb) sb.textContent='🏆 Score: '+right+' / '+L.q.length+(done===L.q.length?(right===L.q.length?' — 🎉 পারফেক্ট! পরের লেসনে যাও।':right>=Math.ceil(L.q.length*0.6)?' — 👍 ভালো! ভুলগুলো আবার দেখে নাও।':' — 📚 আরেকবার লেসনটা পড়ে আবার চেষ্টা করো।'):'');
+}
+function readVocab(){ if(currentLesson) speakSeq(currentLesson.v.map(function(w){return w[0];})); }
+function readBook(){ if(currentLesson) speakSeq(currentLesson.s.map(function(s){return s[0];})); }
+function autoReadLesson(){ if(!currentLesson) return; var L=currentLesson; var seq=[L.jp]; L.v.forEach(function(w){seq.push(w[0]);}); L.s.forEach(function(s){seq.push(s[0]);}); speakSeq(seq); }
+/* A-Z */
+function allWords(){ var map={}, out=[]; [N5,N4].forEach(function(arr,li){ arr.forEach(function(L){ L.v.forEach(function(w){ var key=w[1].toLowerCase(); if(!map[key]){ map[key]=1; out.push({w:w, lesson:(li===0?'N5':'N4')+' L'+L.n}); } }); }); }); out.sort(function(a,b){ return a.w[1].toLowerCase().localeCompare(b.w[1].toLowerCase()); }); return out; }
+function renderAZ(filter){
+  var words=allWords(); if(filter){ var f=filter.toLowerCase(); words=words.filter(function(x){ return x.w.join(' ').toLowerCase().indexOf(f)>-1; }); }
+  var letters={}, nav='';
+  words.forEach(function(x){ var c=x.w[1].charAt(0).toUpperCase(); (letters[c]=letters[c]||[]).push(x); });
+  Object.keys(letters).sort().forEach(function(c){ nav+='<a href="#az-'+c+'">'+c+'</a>'; });
+  document.getElementById('letterNav').innerHTML = filter?'':nav;
+  var h='';
+  if(!words.length) h='<p>কোনো শব্দ পাওয়া যায়নি। অন্য কিছু লিখে খোঁজো।</p>';
+  Object.keys(letters).sort().forEach(function(c){
+    h+='<h3 class="letterHead" id="az-'+c+'">'+c+'</h3><div class="vlist">';
+    letters[c].forEach(function(x){ h+='<button class="vrow" onclick="speak(\''+esc(x.w[0]).replace(/'/g,"\\'")+'\')"><span class="wjp jp">'+esc(x.w[0])+'</span><span class="wmid"><b>'+esc(x.w[1])+' — '+esc(x.w[2])+'</b><span>'+esc(x.w[3])+' • '+x.lesson+'</span></span><span class="speak">🔊</span></button>'; });
+    h+='</div>';
+  });
+  document.getElementById('azList').innerHTML=h;
+}
+/* GRAMMAR LIBRARY */
+function renderGrammar(filter){
+  var h='';
+  DATA().forEach(function(L){
+    L.g.forEach(function(g){
+      var txt=(g[0]+g[1]+g[2]).toLowerCase(); if(filter && txt.indexOf(filter.toLowerCase())===-1) return;
+      h+='<div class="gcard"><div style="font-size:12.5px;font-weight:800;color:var(--teal)">'+level+' • Lesson '+L.n+' — '+esc(L.t)+'</div><div class="pat jp">'+esc(g[0])+'</div><div class="easy">💡 <b>সহজ করে বুঝো:</b> '+esc(g[1])+'</div><div class="ex"><button class="jp" onclick="speak(\''+esc(g[2]).replace(/'/g,"\\'")+'\')">▶ 🔊 '+esc(g[2])+'</button><div style="color:var(--muted)">'+esc(g[3])+'</div></div></div>';
+    });
+  });
+  document.getElementById('grammarList').innerHTML = h || '<p>কিছু পাওয়া যায়নি।</p>';
+}
+/* TEXTBOOK */
+function renderBook(){
+  var seg=''; DATA().forEach(function(L){ seg+='<button class="'+(L.n===bookLesson?'on':'')+'" onclick="setBookLesson('+L.n+')">L'+L.n+'</button>'; });
+  document.getElementById('bookSeg').innerHTML=seg;
+  var L=DATA()[bookLesson-1];
+  var h='<div class="detail" style="margin-top:4px"><h2>Lesson '+L.n+': '+esc(L.t)+'</h2><p class="sub">'+esc(L.tb)+'</p>'
+    +'<button class="bigplay teal" onclick="readBookLesson()">▶️ পুরো লেসন Auto Reading চালু করো</button>';
+  L.s.forEach(function(s){ h+='<div class="tline"><div class="txt"><span class="jp">'+esc(s[0])+'</span><small>'+esc(s[1])+'</small><small>🇧🇩 '+esc(s[2])+'</small></div><button class="speak" onclick="speak(\''+esc(s[0]).replace(/'/g,"\\'")+'\')">🔊</button></div>'; });
+  h+='<h3 style="margin:16px 0 8px">এই লেসনের শব্দ (ক্লিক = শব্দ শোনো)</h3><div class="vlist">';
+  L.v.forEach(function(w){ h+=vocabRow(w); }); h+='</div></div>';
+  document.getElementById('bookBody').innerHTML=h;
+}
+function setBookLesson(n){ bookLesson=n; renderBook(); if(autoRead) setTimeout(readBookLesson, 400); }
+function readBookLesson(){ var L=DATA()[bookLesson-1]; speakSeq(L.s.map(function(s){return s[0];})); }
+/* SEARCH */
+function onSearch(){ var f=document.getElementById('searchBox').value.trim(); if(f){ if(currentView!=='vocab') showView('vocab', true); renderAZ(f); } else { renderAZ(); } }
+/* INIT */
+renderGrid(); renderAZ(); renderGrammar(); renderBook();
+</script>
+</body>
+</html>
