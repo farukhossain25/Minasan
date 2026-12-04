@@ -82,3 +82,11 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
 - `supabase/schema.sql` — database schema + RLS
 - `vercel.json` — Vercel build and SPA rewrite config
 - `.env.example` — environment variable template
+
+## White screen / blank page fix
+
+- The app now has a **loading screen**, a React **error boundary**, and a **safe Supabase initializer**. A missing or malformed `VITE_SUPABASE_URL` no longer crashes the app; it falls back to local mode.
+- Vercel: framework **Vite**, build command `npm run build`, output directory `dist` (already set in `vercel.json`).
+- Netlify is also supported (`netlify.toml` builds with Vite and publishes `dist`).
+- If a deploy still shows an old white page, open **Deployments → Redeploy** and clear the browser cache. Check that the latest commit is the one being deployed.
+- Supabase values must be the full URL, e.g. `https://abcdefgh.supabase.co` (not just the project ref), and the anon key.
