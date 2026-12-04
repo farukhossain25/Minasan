@@ -39,14 +39,15 @@ describe('step-by-step learning flow', () => {
   it('opens level vocabulary from the N5/N4 choices on Home', async () => {
     renderApp('/');
     fireEvent.click(screen.getByRole('button', { name: /N5 শব্দ দিয়ে শুরু/ }));
-    expect(await screen.findByText('N5 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
+    expect(await screen.findByText('N5 ・ লেসন অনুযায়ী শব্দ')).toBeInTheDocument();
+    expect(screen.getByText('শব্দ ও বাংলা অর্থ')).toBeInTheDocument();
     expect(screen.getByText(/N5-এর 1,204টি শব্দ/)).toBeInTheDocument();
   });
 
   it('opens N4 vocabulary and remembers the selected level', async () => {
     renderApp('/');
     fireEvent.click(screen.getByRole('button', { name: /N4 শব্দ দিয়ে শুরু/ }));
-    expect(await screen.findByText('N4 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
+    expect(await screen.findByText('N4 ・ লেসন অনুযায়ী শব্দ')).toBeInTheDocument();
     await waitFor(() => {
       const saved = JSON.parse(localStorage.getItem('minasan_progress_v1'));
       expect(saved.level).toBe('N4');
@@ -55,21 +56,21 @@ describe('step-by-step learning flow', () => {
 
   it('filters N4 vocabulary lesson by lesson', () => {
     renderApp('/vocabulary/N4');
-    expect(screen.getByText('N4 শব্দের অর্থ ・ 単語帳')).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole('button', { name: /第1課/ })[0]);
+    expect(screen.getByText('N4 শব্দের অর্থ ・ たんごちょう')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /だい1か/ })[0]);
     expect(screen.getByText('mimasu')).toBeInTheDocument();
   });
 
   it('moves from vocabulary to the textbook with the next-step button', async () => {
     renderApp('/vocabulary/N5');
     fireEvent.click(screen.getByRole('button', { name: /পরের ধাপ: বই/ }));
-    expect(await screen.findByText('みんなの日本語 初級 Ⅰ')).toBeInTheDocument();
+    expect(await screen.findByText('みんなの日本語 しょきゅう Ⅰ')).toBeInTheDocument();
   });
 
   it('teaches kana stroke order and offers hand-writing practice', () => {
     renderApp('/kana');
     expect(screen.getByText('Stroke order দেখো')).toBeInTheDocument();
-    expect(screen.getByText('নিজে লেখো ・ 書いてみよう')).toBeInTheDocument();
+    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
     expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'পরের ধাপ' }));
     expect(screen.getByText(/ধাপ 2/)).toBeInTheDocument();
@@ -78,8 +79,8 @@ describe('step-by-step learning flow', () => {
   it('shows level kanji with readings, stroke order and writing practice', () => {
     renderApp('/kanji/N5');
     expect(screen.getByText(/N5-এর 79টি কাঞ্জি/)).toBeInTheDocument();
-    expect(screen.getAllByText(/訓読み/).length).toBeGreaterThan(0);
-    expect(screen.getByText('নিজে লেখো ・ 書いてみよう')).toBeInTheDocument();
+    expect(screen.getAllByText(/くんよみ/).length).toBeGreaterThan(0);
+    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
     expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
   });
 
@@ -136,7 +137,7 @@ describe('quiz generation', () => {
   it('builds a 25-question mock test with kana, kanji, vocabulary and grammar', () => {
     const test = buildMockTest({ level: 'N4', data: { N5, N4 }, rng: seededRandom(42) });
     expect(test).toHaveLength(25);
-    expect(new Set(test.map((q) => q.category))).toEqual(new Set(['かな', '漢字', '単語', '文法']));
+    expect(new Set(test.map((q) => q.category))).toEqual(new Set(['かな', 'かんじ', 'たんご', 'ぶんぽう']));
     test.forEach((question) => expect(question.options[question.answer]).toBeTruthy());
   });
 });

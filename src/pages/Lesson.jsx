@@ -4,16 +4,18 @@ import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRigh
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import KanaText, { KanjiToggle } from '../components/KanaText';
 import { NeuButton, NeuCard } from '../components/ui';
+import { lessonKana } from '../lib/japanese';
 import { cn, lessonFor, speakablePairs, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
 const TABS = [
-  { id: 'vocab', jp: '単語', bn: 'শব্দ' },
-  { id: 'patterns', jp: '文型・例文', bn: 'প্যাটার্ন' },
-  { id: 'dialogue', jp: '会話', bn: 'কথা' },
-  { id: 'grammar', jp: '文法', bn: 'ব্যাকরণ' },
-  { id: 'quiz', jp: '練習', bn: 'কুইজ' },
+  { id: 'vocab', jp: 'たんご', bn: 'শব্দ' },
+  { id: 'patterns', jp: 'ぶんけい・れいぶん', bn: 'প্যাটার্ন' },
+  { id: 'dialogue', jp: 'かいわ', bn: 'কথা' },
+  { id: 'grammar', jp: 'ぶんぽう', bn: 'ব্যাকরণ' },
+  { id: 'quiz', jp: 'れんしゅう', bn: 'কুইজ' },
 ];
 
 function focusItem(item) {
@@ -82,7 +84,7 @@ export default function Lesson() {
   }, [level, n, progress.autoRead]);
 
   if (!lesson) {
-    return <NeuCard className="text-center">この課はありません ・ এই লেসনটি নেই। <NeuButton className="ml-3" onClick={() => navigate('/')}>হোম</NeuButton></NeuCard>;
+    return <NeuCard className="text-center">この かは ありません ・ এই লেসনটি নেই। <NeuButton className="ml-3" onClick={() => navigate('/')}>হোম</NeuButton></NeuCard>;
   }
 
   const showRomaji = progress.script === 'romaji';
@@ -110,30 +112,31 @@ export default function Lesson() {
     <div className="space-y-5">
       <div className="flex items-center gap-3">
         <NeuButton className="!px-3" onClick={() => navigate('/')}><ArrowLeft size={17} /> সব লেসন</NeuButton>
-        <span className="subtext text-sm jp">{level} ・ 第{lesson.n}課</span>
+        <span className="subtext text-sm jp">{level} ・ {lessonKana(lesson.n)}</span>
       </div>
 
       <NeuCard className="!p-6 md:!p-8">
         <div className="flex flex-wrap items-start gap-4">
           <div className="neu-inset flex h-20 w-20 shrink-0 flex-col items-center justify-center rounded-[24px] text-accent">
-            <span className="jp text-2xl font-extrabold">第{lesson.n}課</span>
-            <span className="text-[10px] font-bold jp">第{lesson.n}課</span>
+            <span className="jp text-2xl font-extrabold">{lessonKana(lesson.n)}</span>
+            <span className="text-[10px] font-bold jp">{level}</span>
           </div>
           <div className="min-w-0 flex-1">
-            <h1 className="jp text-2xl font-extrabold md:text-3xl">{lesson.jp}</h1>
+            <h1 className="text-2xl font-extrabold md:text-3xl"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h1>
             <div className="romaji mt-1">{lesson.jr}</div>
             <p className="subtext mt-2 text-sm leading-6">{lesson.tb}</p>
           </div>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          <span className="chip">単語 {lesson.v.length}টি শব্দ</span>
-          <span className="chip">文法 {lesson.g.length}টি</span>
-          <span className="chip">会話 {lesson.d.length} লাইন</span>
-          <span className="chip">練習 {lesson.q.length}টি প্রশ্ন</span>
+          <span className="chip">たんご {lesson.v.length}টি শব্দ</span>
+          <span className="chip">ぶんぽう {lesson.g.length}টি</span>
+          <span className="chip">かいわ {lesson.d.length} লাইন</span>
+          <span className="chip">れんしゅう {lesson.q.length}টি প্রশ্ন</span>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
           <NeuButton className="!bg-accent !text-white" onClick={autoReadLesson}><Headphones size={17} /> পুরো লেসন অটো-রিডিং</NeuButton>
-          <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n}`)}><BookOpen size={17} /> 教科書 পাতা</NeuButton>
+          <KanjiToggle />
+          <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n}`)}><BookOpen size={17} /> きょうかしょ পাতা</NeuButton>
           <NeuButton onClick={() => navigate(`/conversation/${level}`)}><Headphones size={17} /> কথোপকথনের বই</NeuButton>
         </div>
       </NeuCard>
@@ -153,7 +156,7 @@ export default function Lesson() {
 
       {tab === 'vocab' && (
         <NeuCard>
-          <p className="subtext mb-4 text-sm">শব্দে চাপ = উচ্চারণ ・ ☆ = প্রিয় ・ মোট <b>{lesson.v.length}টি শব্দ</b> — এই লেসনের সম্পূর্ণ 単語।</p>
+          <p className="subtext mb-4 text-sm">শব্দে চাপ = উচ্চারণ ・ ☆ = প্রিয় ・ মোট <b>{lesson.v.length}টি শব্দ</b> — এই লেসনের সম্পূর্ণ たんご।</p>
           <div className="grid gap-3 md:grid-cols-2">
             {lesson.v.map((w, i) => {
               const key = wordKey(level, w);
@@ -161,8 +164,8 @@ export default function Lesson() {
               return (
                 <div key={`${w[1]}-${i}`} data-seq={`v${i}`} className="neu-sm flex items-center gap-3 p-3.5">
                   <button className="min-w-0 flex-1 text-left" onClick={() => speak(w[0])}>
-                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? w[1] : w[0]}</div>
-                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <span className="jp">{w[0]}</span> : w[1]}</div>
+                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? w[1] : <KanaText jp={w[0]} romaji={w[1]} />}</div>
+                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <KanaText jp={w[0]} romaji={w[1]} /> : w[1]}</div>
                     <div className="mt-1 text-sm font-semibold text-success wrap-anywhere">{w[3]}</div>
                   </button>
                   <button onClick={() => toggleFav(key)} className={cn('shrink-0', fav ? 'text-accent' : 'subtext')} aria-label="প্রিয়">
@@ -184,11 +187,11 @@ export default function Lesson() {
       {tab === 'patterns' && (
         <NeuCard className="space-y-5">
           <div>
-            <h3 className="jp text-lg font-extrabold">文型 ・ বাক্যের ধরন</h3>
+            <h3 className="jp text-lg font-extrabold">ぶんけい ・ বাক্যের ধরন</h3>
             <div className="mt-3 space-y-3">
               {lesson.g.map((g, i) => (
                 <div key={i} data-seq={`p${i}`} className="neu-sm p-4">
-                  <div className="jp font-bold">{i + 1}. {g[0]}</div>
+                  <div className="font-bold">{i + 1}. <KanaText jp={g[0]} romaji={g[4]} /></div>
                   <div className="romaji mt-1">{g[4]}</div>
                   <p className="subtext mt-2 text-sm leading-6">{g[3]}</p>
                 </div>
@@ -196,12 +199,12 @@ export default function Lesson() {
             </div>
           </div>
           <div>
-            <h3 className="jp text-lg font-extrabold">例文 ・ উদাহরণ</h3>
+            <h3 className="jp text-lg font-extrabold">れいぶん ・ উদাহরণ</h3>
             <div className="mt-3 space-y-3">
               {lesson.s.map((s, i) => (
                 <div key={i} data-seq={`e${i}`} className="neu-sm flex items-start gap-3 p-4">
                   <div className="min-w-0 flex-1">
-                    <div className="jp font-bold wrap-anywhere">{s[0]}</div>
+                    <div className="font-bold wrap-anywhere"><KanaText jp={s[0]} romaji={s[3]} /></div>
                     <div className="romaji mt-1">{s[3]}</div>
                     <p className="mt-1 text-sm wrap-anywhere">{s[2]}</p>
                   </div>
@@ -210,20 +213,20 @@ export default function Lesson() {
               ))}
             </div>
           </div>
-          <NeuButton className="w-full" onClick={() => speakSeq(itemsFor.patterns())}><Headphones size={17} /> 文型・例文 অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
+          <NeuButton className="w-full" onClick={() => speakSeq(itemsFor.patterns())}><Headphones size={17} /> ぶんけい・れいぶん অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
         </NeuCard>
       )}
 
       {tab === 'dialogue' && (
         <NeuCard>
-          <h3 className="jp text-lg font-extrabold">会話 ・ কথোপকথন</h3>
+          <h3 className="jp text-lg font-extrabold">かいわ ・ কথোপকথন</h3>
           <p className="subtext mt-1 text-sm">A/B — দুজনের কথোপকথন। লাইনে চাপ = শোনা ・ Romaji পড়ে পড়ে বলো।</p>
           <div className="mt-4 space-y-3">
             {lesson.d.map((d, i) => (
               <div key={i} data-seq={`d${i}`} className="neu-sm flex items-start gap-3 p-4">
                 <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', i % 2 === 0 ? 'bg-accent' : 'bg-success')}>{i % 2 === 0 ? 'A' : 'B'}</span>
                 <div className="min-w-0 flex-1">
-                  <div className="jp font-bold wrap-anywhere">{d[0]}</div>
+                  <div className="font-bold wrap-anywhere"><KanaText jp={d[0]} romaji={d[1]} /></div>
                   <div className="romaji mt-1">{d[1]}</div>
                   <p className="mt-1 text-sm wrap-anywhere">{d[2]}</p>
                 </div>
@@ -232,7 +235,7 @@ export default function Lesson() {
             ))}
           </div>
           <div className="mt-5 grid gap-2 sm:grid-cols-2">
-            <NeuButton className="w-full" onClick={() => speakSeq(itemsFor.dialogue())}><Headphones size={17} /> 会話 অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
+            <NeuButton className="w-full" onClick={() => speakSeq(itemsFor.dialogue())}><Headphones size={17} /> かいわ অটো-রিডিং (বাংলা অর্থসহ)</NeuButton>
             <NeuButton className="w-full" onClick={() => navigate(`/conversation/${level}`)}>কথোপকথনের বইয়ে শোনো</NeuButton>
           </div>
         </NeuCard>
@@ -242,11 +245,11 @@ export default function Lesson() {
         <div className="space-y-4">
           {lesson.g.map((g, i) => (
             <NeuCard key={i}>
-              <div className="jp text-lg font-extrabold">{g[0]}</div>
+              <div className="text-lg font-extrabold"><KanaText jp={g[0]} romaji={g[4]} /></div>
               <div className="romaji mt-1">{g[4]}</div>
               <div className="neu-inset mt-3 rounded-2xl p-4 text-sm leading-7">💡 <b>সহজ করে বুঝো:</b> {g[1]}</div>
               <div className="neu-sm mt-3 p-4">
-                <button className="jp text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 {g[2]}</button>
+                <button className="text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
                 <div className="romaji mt-1">{g[5]}</div>
                 <p className="subtext mt-1 text-sm">{g[3]}</p>
               </div>
@@ -304,8 +307,8 @@ export default function Lesson() {
       )}
 
       <div className="flex flex-wrap justify-between gap-3">
-        {lesson.n > 1 ? <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n - 1}`)}><ChevronLeft size={17} /> 第{lesson.n - 1}課</NeuButton> : <span />}
-        {lesson.n < 25 && <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n + 1}`)}>第{lesson.n + 1}課 <ChevronRight size={17} /></NeuButton>}
+        {lesson.n > 1 ? <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n - 1}`)}><ChevronLeft size={17} /> {lessonKana(lesson.n - 1)}</NeuButton> : <span />}
+        {lesson.n < 25 && <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n + 1}`)}>{lessonKana(lesson.n + 1)} <ChevronRight size={17} /></NeuButton>}
       </div>
     </div>
   );

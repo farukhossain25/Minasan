@@ -16,6 +16,7 @@ export function defaultProgress() {
     streak: { last: null, count: 0 },
     speed: 1,
     autoRead: false,
+    showKanji: false,
   };
 }
 

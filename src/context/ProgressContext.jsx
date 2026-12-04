@@ -124,6 +124,7 @@ export function ProgressProvider({ children }) {
   const toggleScript = useCallback(() => update((p) => ({ ...p, script: p.script === 'romaji' ? 'jp' : 'romaji' })), [update]);
   const setSpeed = useCallback((speed) => update({ speed }), [update]);
   const setAutoRead = useCallback((autoRead) => update({ autoRead }), [update]);
+  const toggleKanji = useCallback(() => update((p) => ({ ...p, showKanji: !p.showKanji })), [update]);
 
   const markVisited = useCallback((level, n) => {
     update((p) => ({
@@ -209,6 +210,7 @@ export function ProgressProvider({ children }) {
     toggleScript,
     setSpeed,
     setAutoRead,
+    toggleKanji,
     markVisited,
     saveQuiz,
     setBookLesson,
@@ -218,7 +220,7 @@ export function ProgressProvider({ children }) {
     resetProgress,
     signInWithEmail,
     signOut,
-  }), [progress, user, authReady, syncStatus, setLevel, toggleTheme, toggleScript, setSpeed, setAutoRead, markVisited, saveQuiz, setBookLesson, toggleFav, setKnown, touchStreak, resetProgress, signInWithEmail, signOut]);
+  }), [progress, user, authReady, syncStatus, setLevel, toggleTheme, toggleScript, setSpeed, setAutoRead, toggleKanji, markVisited, saveQuiz, setBookLesson, toggleFav, setKnown, touchStreak, resetProgress, signInWithEmail, signOut]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

@@ -1,0 +1,81 @@
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import App from '../App';
+import { ProgressProvider } from '../context/ProgressContext';
+import { SpeechProvider } from '../context/SpeechContext';
+
+function renderApp(route = '/') {
+  return render(
+    <MemoryRouter initialEntries={[route]}>
+      <ProgressProvider>
+        <SpeechProvider>
+          <App />
+        </SpeechProvider>
+      </ProgressProvider>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  localStorage.clear();
+  vi.clearAllMocks();
+});
+
+describe('kana-first navigation revision', () => {
+  it('removes the old Word/Shobdo menu item and keeps Kanji in the top navigation', () => {
+    renderApp('/');
+    const header = document.querySelector('header');
+    expect(within(header).queryByText('শব্দ')).not.toBeInTheDocument();
+    expect(within(header).queryByText('単語')).not.toBeInTheDocument();
+    expect(within(header).getAllByText('কাঞ্জি').length).toBeGreaterThan(0);
+    expect(header.querySelector('a[href="/kanji/N5"]')).toBeTruthy();
+    expect(header.querySelector('a[href="/vocabulary/N5"]')).toBeFalsy();
+    expect(screen.queryByText(/AI system/i)).not.toBeInTheDocument();
+  });
+
+  it('opens N5 as a dedicated lesson-by-lesson vocabulary page', () => {
+    renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: /N5 শব্দ দিয়ে শুরু/ }));
+    expect(screen.getByText('N5 ・ লেসন অনুযায়ী শব্দ')).toBeInTheDocument();
+    expect(screen.getByText(/N5-এর 1,204টি শব্দ/)).toBeInTheDocument();
+    expect(screen.getByText('শব্দ ও বাংলা অর্থ')).toBeInTheDocument();
+    expect(screen.getAllByRole('button', { name: /だい1か/ }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('button', { name: /だい25か/ }).length).toBeGreaterThan(0);
+    expect(screen.getByText('わたし')).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole('button', { name: /だい2か/ })[0]);
+    expect(screen.getByText('これ')).toBeInTheDocument();
+  });
+
+  it('shows kana first and can reveal the optional Kanji spelling', () => {
+    renderApp('/lesson/N5/1');
+    expect(screen.getAllByText('せんせい').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/先生/)).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'かな' }));
+    expect(screen.getAllByText(/先生/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'かんじ' }));
+    expect(screen.queryByText(/先生/)).not.toBeInTheDocument();
+  });
+
+  it('uses hiragana/katakana for instructional labels', () => {
+    renderApp('/textbook/N5/1');
+    const text = document.body.textContent;
+    expect(text).toContain('きょうかしょ');
+    expect(text).toContain('ぶんけい');
+    expect(text).toContain('れいぶん');
+    expect(text).not.toContain('教科書');
+    expect(text).not.toContain('文型');
+    expect(text).not.toContain('例文');
+  });
+
+  it('teaches kanji with a memory hook, stroke order and writing steps', () => {
+    renderApp('/kanji/N5');
+    expect(screen.getByText(/কাঞ্জি ・ かんじのかきかた/)).toBeInTheDocument();
+    expect(screen.getByText(/কাঞ্জি মাথায় ঢোকানোর ৪ ধাপ/)).toBeInTheDocument();
+    expect(screen.getByText(/মনে রাখার কৌশল/)).toBeInTheDocument();
+    expect(screen.getAllByText(/くんよみ/).length).toBeGreaterThan(0);
+    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /না দেখে লেখার পরীক্ষা/ })).toBeInTheDocument();
+    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+  });
+});

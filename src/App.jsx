@@ -4,6 +4,7 @@ import Layout from './components/Layout';
 import Home from './pages/Home';
 import Lesson from './pages/Lesson';
 import Vocabulary from './pages/Vocabulary';
+import LevelWords from './pages/LevelWords';
 import Grammar from './pages/Grammar';
 import Textbook from './pages/Textbook';
 import ConversationBook from './pages/ConversationBook';
@@ -30,6 +31,10 @@ export default function App() {
           <Route path="/lesson/:level/:n" element={<Lesson />} />
           <Route path="/vocabulary" element={<Vocabulary />} />
           <Route path="/vocabulary/:level" element={<Vocabulary />} />
+          <Route path="/n5" element={<Navigate to="/learn/N5/1" replace />} />
+          <Route path="/n4" element={<Navigate to="/learn/N4/1" replace />} />
+          <Route path="/learn/:level" element={<LevelWords />} />
+          <Route path="/learn/:level/:lesson" element={<LevelWords />} />
           <Route path="/grammar" element={<Grammar />} />
           <Route path="/textbook" element={<Textbook />} />
           <Route path="/textbook/:level/:n" element={<Textbook />} />

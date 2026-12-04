@@ -1,3 +1,5 @@
+import { kanaOf, lessonKana } from './japanese';
+
 // Builds the listenable Minna no Nihongo conversation-practice queue.
 // Each lesson has four A/B dialogue lines: Japanese, Romaji and Bangla.
 export function conversationItems({ data, level, lessonNo = 1, all = false, withBangla = true }) {
@@ -8,7 +10,7 @@ export function conversationItems({ data, level, lessonNo = 1, all = false, with
 
   lessons.forEach((lesson) => {
     items.push({
-      t: `第${lesson.n}課 ${lesson.jp}`,
+      t: `${lessonKana(lesson.n)} ${kanaOf(lesson.jp, lesson.jr)}`,
       lang: 'ja',
       el: null,
       lesson: lesson.n,

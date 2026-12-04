@@ -2,20 +2,20 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, ClipboardCheck, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
+import { KanjiToggle } from './KanaText';
 import { cn } from '../lib/utils';
 
 const NAV = [
   { to: () => '/', match: '/', jp: 'ホーム', bn: 'হোম', icon: Home },
-  { to: (level) => `/vocabulary/${level}`, match: '/vocabulary', jp: '単語', bn: 'শব্দ', icon: Languages },
-  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: '教科書', bn: 'বই', icon: BookOpen },
-  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: '会話', bn: 'কথা', icon: Headphones },
+  { to: (level) => `/kanji/${level}`, match: '/kanji', jp: 'かんじ', bn: 'কাঞ্জি', icon: Languages },
+  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: 'きょうかしょ', bn: 'বই', icon: BookOpen },
+  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: 'かいわ', bn: 'কথা', icon: Headphones },
   { to: () => '/kana', match: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles },
-  { to: (level) => `/kanji/${level}`, match: '/kanji', jp: '漢字', bn: 'কাঞ্জি', icon: Languages },
-  { to: (level) => `/quiz/${level}`, match: '/quiz', jp: '練習', bn: 'কুইজ', icon: ClipboardCheck },
-  { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: '模擬', bn: 'মক', icon: Trophy },
+  { to: (level) => `/quiz/${level}`, match: '/quiz', jp: 'れんしゅう', bn: 'কুইজ', icon: ClipboardCheck },
+  { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: 'もぎ', bn: 'মক', icon: Trophy },
 ];
 
-const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[6], NAV[7]];
+const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5], NAV[6]];
 
 export default function Layout() {
   const { progress, toggleTheme, setAutoRead } = useProgress();
@@ -33,7 +33,7 @@ export default function Layout() {
             <div className="neu-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-xl font-extrabold text-accent jp">み</div>
             <div className="min-w-0">
               <div className="truncate text-lg font-extrabold leading-tight">みなさん <span className="text-accent">・</span> মিনাসান</div>
-              <div className="subtext hidden text-[11px] sm:block">জাপানি শেখো সহজে ・ 日本語を楽しく</div>
+              <div className="subtext hidden text-[11px] sm:block">জাপানি শেখো সহজে ・ にほんごをたのしく</div>
             </div>
           </NavLink>
           <nav className="ml-auto hidden items-center gap-1 lg:flex">
@@ -49,6 +49,7 @@ export default function Layout() {
             ))}
           </nav>
           <div className="ml-auto flex items-center gap-2 lg:ml-2">
+            <KanjiToggle compact className="!h-11 !w-11 !px-0" />
             <button
               className={cn('icon-btn', progress.autoRead && 'pressed text-success')}
               onClick={() => setAutoRead(!progress.autoRead)}
@@ -76,7 +77,7 @@ export default function Layout() {
           <div className="neu flex flex-wrap items-center gap-2 !rounded-[24px] p-3">
             <div className="min-w-0 flex-1 basis-full md:basis-auto">
             <div className="truncate text-sm font-bold">{player.text}</div>
-              <div className="subtext text-[11px]">{player.index + 1} / {player.total} {player.paused ? '・ 停止中' : '・ 再生中'}</div>
+              <div className="subtext text-[11px]">{player.index + 1} / {player.total} {player.paused ? '・ ていしちゅう' : '・ さいせいちゅう'}</div>
             </div>
             <button className="icon-btn" onClick={prev} aria-label="আগের"><SkipBack size={17} /></button>
             <button className="icon-btn text-accent" onClick={player.paused ? resume : pause} aria-label={player.paused ? 'চালিয়ে যাও' : 'থামাও'}>

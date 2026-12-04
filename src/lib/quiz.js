@@ -1,5 +1,6 @@
 import { KANJI } from '../data/kanji';
 import { HIRAGANA, KATAKANA } from '../data/kana';
+import { lessonKana } from './japanese';
 
 export function shuffle(list, rng = Math.random) {
   const arr = [...list];
@@ -58,12 +59,12 @@ function makeVocabQuestion({ word, lesson }, pool, rng, index) {
   const options = takeOptions(correct, candidates, rng);
   return {
     id: `vocab-${index}-${word[0]}-${type}`,
-    category: '単語',
+    category: 'たんご',
     prompt,
     options,
     answer: options.indexOf(correct),
     explanation: `${word[0]} (${word[1]}) = ${word[3]}`,
-    source: `第${lesson}課`,
+    source: `${lessonKana(lesson)}か`,
   };
 }
 
@@ -115,12 +116,12 @@ export function buildKanjiQuestions({ level, count = 4, rng = Math.random }) {
     const options = takeOptions(correct, candidates, rng);
     return {
       id: `kanji-${level}-${index}-${item.k}`,
-      category: '漢字',
+      category: 'かんじ',
       prompt: toBangla ? `কাঞ্জি 「${item.k}」এর বাংলা অর্থ কী?` : `‘${item.bn}’ অর্থের কাঞ্জি কোনটি?`,
       options,
       answer: options.indexOf(correct),
       explanation: `${item.k} = ${item.bn} ・ ${item.stroke}টি stroke`,
-      source: `${level} 漢字`,
+      source: `${level} かんじ`,
     };
   });
 }
@@ -131,12 +132,12 @@ export function buildLessonQuestions({ level, data, count = 4, rng = Math.random
     const mixed = shuffle(q[1].map((text, i) => ({ text, correct: i === q[2] })), rng);
     return {
       id: `lesson-${level}-${lesson}-${index}`,
-      category: '文法',
+      category: 'ぶんぽう',
       prompt: q[0],
       options: mixed.map((item) => item.text),
       answer: mixed.findIndex((item) => item.correct),
       explanation: q[3],
-      source: `第${lesson}課`,
+      source: `${lessonKana(lesson)}か`,
     };
   });
 }

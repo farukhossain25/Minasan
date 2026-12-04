@@ -38,13 +38,13 @@ export default function Auth() {
           </div>
         )}
         {!authReady ? (
-          <p className="subtext">লোড হচ্ছে… ・ 読み込み中</p>
+          <p className="subtext">লোড হচ্ছে… ・ よみこみちゅう</p>
         ) : user ? (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
               <div className="neu-inset flex h-14 w-14 items-center justify-center rounded-2xl text-success"><User /></div>
               <div className="min-w-0">
-                <div className="font-extrabold">ログイン中 ・ লগইন করা আছে</div>
+                <div className="font-extrabold">ログインちゅう ・ লগইন করা আছে</div>
                 <div className="subtext truncate text-sm">{user.email}</div>
               </div>
             </div>
