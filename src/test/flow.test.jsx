@@ -63,7 +63,7 @@ describe('step-by-step learning flow', () => {
 
   it('filters N4 vocabulary lesson by lesson', async () => {
     await renderApp('/vocabulary/N4');
-    expect(screen.getByText('N4 শব্দের অর্থ ・ たんごちょう')).toBeInTheDocument();
+    expect(await screen.findByText('N4 শব্দের অর্থ ・ たんごちょう')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /だい1か/ })[0]);
     expect(screen.getByText('mimasu')).toBeInTheDocument();
   });

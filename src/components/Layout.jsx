@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, ClipboardCheck, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
+import { BookOpen, ClipboardCheck, Facebook, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { KanjiToggle } from './KanaText';
@@ -114,11 +114,34 @@ export default function Layout() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-3 pb-32 pt-5 md:px-6 md:pb-16 md:pt-7">
+      <main className="mx-auto max-w-7xl px-3 pb-8 pt-5 md:px-6 md:pb-10 md:pt-7">
         <Suspense fallback={<PageLoader />}>
           <Outlet />
         </Suspense>
       </main>
+
+      <footer className="mx-auto max-w-7xl px-3 pb-28 pt-1 md:px-6 md:pb-10 lg:pb-8">
+        <div className="neu-sm flex flex-col items-center justify-between gap-3 px-5 py-4 text-center sm:flex-row sm:text-left">
+          <div className="flex items-center gap-2.5">
+            <span className="jp flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-lg font-extrabold text-accent">み</span>
+            <span>
+              <span className="block text-sm font-extrabold">Minasan <span className="jp subtext text-[10px]">みなさん</span></span>
+              <span className="subtext block text-[10px]">জাপানি শেখো সহজে ・ にほんごをまなぼう</span>
+            </span>
+          </div>
+          <div className="subtext text-xs font-semibold">
+            <a
+              href="https://www.facebook.com/foysal.iqbal.359"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 font-extrabold text-accent transition hover:underline"
+              aria-label="Developed by Md.Foisal Iqbal — Facebook"
+            >
+              Developed by Md.Foisal Iqbal <Facebook size={15} />
+            </a>
+          </div>
+        </div>
+      </footer>
 
       {player.visible && (
         <div className="fixed inset-x-3 bottom-24 z-50 md:bottom-6 md:left-auto md:right-6 md:w-[440px]">
