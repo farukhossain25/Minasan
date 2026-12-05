@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
@@ -74,21 +74,29 @@ describe('step-by-step learning flow', () => {
     expect(await screen.findByText('みんなの日本語 しょきゅう Ⅰ', {}, { timeout: 5000 })).toBeInTheDocument();
   });
 
-  it('teaches kana stroke order and offers hand-writing practice', async () => {
+  it('opens kana stroke order and hand-writing practice in a popup', async () => {
     await renderApp('/kana');
     expect(screen.getByText('Stroke order দেখো')).toBeInTheDocument();
-    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
-    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('button', { name: 'পরের ধাপ' }));
-    expect(screen.getByText(/ধাপ 2/)).toBeInTheDocument();
+    expect(screen.queryByText('নিজে লেখো ・ かいてみよう')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'あ ・ a' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+    expect(within(dialog).getByText(/লেখার মিল/)).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByRole('button', { name: 'পরের ধাপ' }));
+    expect(within(dialog).getByText(/ধাপ 2/)).toBeInTheDocument();
   });
 
-  it('shows level kanji with readings, stroke order and writing practice', async () => {
+  it('opens level kanji readings, stroke order and writing practice in a popup', async () => {
     await renderApp('/kanji/N5');
     expect(screen.getByText(/N5-এর 120টি কাঞ্জি/)).toBeInTheDocument();
-    expect(screen.getAllByText(/くんよみ/).length).toBeGreaterThan(0);
-    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
-    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+    expect(screen.queryByText('নিজে লেখো ・ かいてみよう')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'কাঞ্জি 一 ・ এক' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getAllByText(/くんよみ/).length).toBeGreaterThan(0);
+    expect(within(dialog).getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+    expect(within(dialog).getByText(/লেখার মিল/)).toBeInTheDocument();
   });
 
   it('opens the lesson quiz directly from the lesson-wise quiz page', async () => {

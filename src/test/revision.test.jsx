@@ -81,14 +81,16 @@ describe('kana-first navigation revision', () => {
     expect(text).not.toContain('例文');
   });
 
-  it('teaches kanji with a memory hook, stroke order and writing steps', async () => {
+  it('teaches kanji with a memory hook, stroke order and writing steps in the popup', async () => {
     await renderApp('/kanji/N5');
     expect(screen.getByText(/কাঞ্জি ・ かんじのかきかた/)).toBeInTheDocument();
     expect(screen.getByText(/কাঞ্জি মাথায় ঢোকানোর ৪ ধাপ/)).toBeInTheDocument();
-    expect(screen.getByText(/মনে রাখার কৌশল/)).toBeInTheDocument();
-    expect(screen.getAllByText(/くんよみ/).length).toBeGreaterThan(0);
-    expect(screen.getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /না দেখে লেখার পরীক্ষা/ })).toBeInTheDocument();
-    expect(screen.getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'কাঞ্জি 一 ・ এক' }));
+    const dialog = await screen.findByRole('dialog');
+    expect(within(dialog).getByText(/মনে রাখার কৌশল/)).toBeInTheDocument();
+    expect(within(dialog).getAllByText(/くんよみ/).length).toBeGreaterThan(0);
+    expect(within(dialog).getByText('নিজে লেখো ・ かいてみよう')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: /না দেখে লেখো/ })).toBeInTheDocument();
+    expect(within(dialog).getByLabelText('হাতে লেখার জায়গা')).toBeInTheDocument();
   });
 });
