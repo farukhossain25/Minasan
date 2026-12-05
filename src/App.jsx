@@ -3,6 +3,8 @@ import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import Layout from './components/Layout';
 import OnboardingGate from './components/OnboardingGate';
 import { ContentProvider } from './context/ContentContext';
+import { ProfileProvider } from './context/ProfileContext';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { OnboardingProvider } from './context/OnboardingContext';
 import Home from './pages/Home';
 import { lazy } from 'react';
@@ -19,6 +21,7 @@ const Quiz = lazy(() => import('./pages/Quiz'));
 const MockTest = lazy(() => import('./pages/MockTest'));
 const Flashcards = lazy(() => import('./pages/Flashcards'));
 const Auth = lazy(() => import('./pages/Auth'));
+const Profile = lazy(() => import('./pages/Profile'));
 const Admin = lazy(() => import('./pages/Admin'));
 
 function ScrollToTop() {
@@ -41,6 +44,7 @@ const SEO = [
   { test: (path) => path.startsWith('/cards'), title: 'জাপানি ফ্ল্যাশকার্ড | Minasan', description: 'N5 ও N4 জাপানি শব্দ ফ্ল্যাশকার্ডে মনে করো।' },
   { test: (path) => path.startsWith('/lesson/'), title: 'জাপানি লেসন — শব্দ, ব্যাকরণ ও কুইজ | Minasan', description: 'Minna no Nihongo লেসনের শব্দ, বাক্য, কথোপকথন ও অনুশীলন এক জায়গায়।' },
   { test: (path) => path.startsWith('/auth'), title: 'অ্যাকাউন্ট — Minasan', description: 'ঐচ্ছিক Google বা ইমেইল লগইনে প্রগ্রেস ক্লাউডে সংরক্ষণ করো। লগইন ছাড়াই সব পড়া যাবে।', noindex: true },
+  { test: (path) => path.startsWith('/profile'), title: 'আমার প্রোফাইল — Minasan', description: 'নাম, প্রোফাইল ছবি, অ্যাপের ভাষা ও জাপান গন্তব্য পরিবর্তন করো।', noindex: true },
   { test: (path) => /^\/foisal420\/?$/.test(path), title: 'Minasan অ্যাডমিন', description: 'Minasan content administration', noindex: true },
 ];
 
@@ -51,7 +55,7 @@ function routeSeo(pathname) {
     const [, level, number] = lesson;
     return {
       ...route,
-      title: `Minna no Nihongo ${level} লেসন ${number} — শব্দ, বই ও অনুশীলন | Minasan`,
+      title: `Minna no Nihongo ${level} লেসন ${number} — শব্দ, বই ও অনুশীলন — Minasan`,
       description: `${level}-এর লেসন ${number}-এর জাপানি শব্দ, কানা, Romaji, বাংলা অর্থ, ব্যাকরণ, কথোপকথন ও কুইজ — Minasan-এ।`,
     };
   }
@@ -59,7 +63,7 @@ function routeSeo(pathname) {
   if (learn) {
     return {
       ...route,
-      title: `JLPT ${learn[1]} জাপানি শব্দ — লেসন ১–২৫ | Minasan`,
+      title: `JLPT ${learn[1]} জাপানি শব্দ — লেসন ১–২৫ — Minasan`,
       description: `Minna no Nihongo ${learn[1]}-এর ২৫টি লেসনের শব্দ কানা, Romaji ও বাংলা অর্থসহ দেখো, শোনো ও অনুশীলন করো।`,
     };
   }
@@ -79,15 +83,18 @@ function setMeta(selector, attribute, value) {
 
 function SeoManager() {
   const { pathname } = useLocation();
+  const { t } = useLanguage();
   useEffect(() => {
     const route = routeSeo(pathname);
-    document.title = route.title;
-    setMeta('meta[name="description"]', 'content', route.description);
+    const title = t(route.title);
+    const description = t(route.description);
+    document.title = title;
+    setMeta('meta[name="description"]', 'content', description);
     setMeta('meta[name="robots"]', 'content', route.noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large');
-    setMeta('meta[property="og:title"]', 'content', route.title);
-    setMeta('meta[property="og:description"]', 'content', route.description);
-    setMeta('meta[name="twitter:title"]', 'content', route.title);
-    setMeta('meta[name="twitter:description"]', 'content', route.description);
+    setMeta('meta[property="og:title"]', 'content', title);
+    setMeta('meta[property="og:description"]', 'content', description);
+    setMeta('meta[name="twitter:title"]', 'content', title);
+    setMeta('meta[name="twitter:description"]', 'content', description);
     try {
       const canonical = `${window.location.origin}${pathname}`;
       let link = document.head.querySelector('link[rel="canonical"]');
@@ -99,48 +106,53 @@ function SeoManager() {
       link.setAttribute('href', canonical);
       setMeta('meta[property="og:url"]', 'content', canonical);
     } catch { /* non-browser render */ }
-  }, [pathname]);
+  }, [pathname, t]);
   return null;
 }
 
 export default function App() {
   return (
-    <ContentProvider>
-      <OnboardingProvider>
-        <SeoManager />
-        <OnboardingGate>
-          <ScrollToTop />
-          <Routes>
-            <Route element={<Layout />}>
-              <Route path="/" element={<Home />} />
-              <Route path="/lesson/:level/:n" element={<Lesson />} />
-              <Route path="/vocabulary" element={<Vocabulary />} />
-              <Route path="/vocabulary/:level" element={<Vocabulary />} />
-              <Route path="/n5" element={<Navigate to="/learn/N5/1" replace />} />
-              <Route path="/n4" element={<Navigate to="/learn/N4/1" replace />} />
-              <Route path="/learn/:level" element={<LevelWords />} />
-              <Route path="/learn/:level/:lesson" element={<LevelWords />} />
-              <Route path="/grammar" element={<Grammar />} />
-              <Route path="/textbook" element={<Textbook />} />
-              <Route path="/textbook/:level/:n" element={<Textbook />} />
-              <Route path="/conversation" element={<ConversationBook />} />
-              <Route path="/conversation/:level" element={<ConversationBook />} />
-              <Route path="/kana" element={<Kana />} />
-              <Route path="/kanji" element={<Kanji />} />
-              <Route path="/kanji/:level" element={<Kanji />} />
-              <Route path="/quiz" element={<Quiz />} />
-              <Route path="/quiz/:level" element={<Quiz />} />
-              <Route path="/quiz/:level/:mode" element={<Quiz />} />
-              <Route path="/mock-test" element={<MockTest />} />
-              <Route path="/mock-test/:level" element={<MockTest />} />
-              <Route path="/cards" element={<Flashcards />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/foisal420" element={<Admin />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-            </Route>
-          </Routes>
-        </OnboardingGate>
-      </OnboardingProvider>
-    </ContentProvider>
+    <LanguageProvider>
+      <ProfileProvider>
+        <ContentProvider>
+          <OnboardingProvider>
+            <SeoManager />
+            <OnboardingGate>
+              <ScrollToTop />
+              <Routes>
+                <Route element={<Layout />}>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/lesson/:level/:n" element={<Lesson />} />
+                  <Route path="/vocabulary" element={<Vocabulary />} />
+                  <Route path="/vocabulary/:level" element={<Vocabulary />} />
+                  <Route path="/n5" element={<Navigate to="/learn/N5/1" replace />} />
+                  <Route path="/n4" element={<Navigate to="/learn/N4/1" replace />} />
+                  <Route path="/learn/:level" element={<LevelWords />} />
+                  <Route path="/learn/:level/:lesson" element={<LevelWords />} />
+                  <Route path="/grammar" element={<Grammar />} />
+                  <Route path="/textbook" element={<Textbook />} />
+                  <Route path="/textbook/:level/:n" element={<Textbook />} />
+                  <Route path="/conversation" element={<ConversationBook />} />
+                  <Route path="/conversation/:level" element={<ConversationBook />} />
+                  <Route path="/kana" element={<Kana />} />
+                  <Route path="/kanji" element={<Kanji />} />
+                  <Route path="/kanji/:level" element={<Kanji />} />
+                  <Route path="/quiz" element={<Quiz />} />
+                  <Route path="/quiz/:level" element={<Quiz />} />
+                  <Route path="/quiz/:level/:mode" element={<Quiz />} />
+                  <Route path="/mock-test" element={<MockTest />} />
+                  <Route path="/mock-test/:level" element={<MockTest />} />
+                  <Route path="/cards" element={<Flashcards />} />
+                  <Route path="/auth" element={<Auth />} />
+                  <Route path="/profile" element={<Profile />} />
+                  <Route path="/foisal420" element={<Admin />} />
+                  <Route path="*" element={<Navigate to="/" replace />} />
+                </Route>
+              </Routes>
+            </OnboardingGate>
+          </OnboardingProvider>
+        </ContentProvider>
+      </ProfileProvider>
+    </LanguageProvider>
   );
 }

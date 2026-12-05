@@ -10,7 +10,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Light + Dark theme** — toggle from the header
 - **Colors** — background `#e3e8ef`, accent red `#ea5350`, success teal `#2fb5a3`
 - **Fonts** — Bangladeshi / Hind Siliguri (Bangla), Noto Sans JP (Japanese)
-- **UI language** — বাংলা + 日本語 (Hiragana / Katakana); Romaji stays as a learning aid
+- **Four interface languages** — বাংলা, English, 日本語 and 中文 with a persistent header switcher and translated navigation, controls, profile, onboarding and admin content
 - **Mobile first** — responsive left category drawer, no horizontal overflow
 
 ## Features / ফিচার
@@ -33,6 +33,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
 - **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
 - **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
+- **Learner profile** — professional header avatar menu, editable display name, JPG/PNG/WebP profile-photo upload with resizing/removal, local persistence and optional Supabase Storage/profile sync; learners can also change their destination prefecture and language from `/profile`
 - **Reliable learner audio** — female voices are preferred, with installed male/unknown voices and the browser default available as fallbacks so playback is never blocked by voice gender; first-tap mobile audio unlock no longer interrupts narration, with resilient Japanese/Bangla TTS fallbacks and one meaning spoken for equivalent alternatives
 - **Distinctive minimal Home** — premium Japanese-inspired hero, focused N5/N4 study cards and a structured professional footer with study, practice and developer links
 - **Fast initial load and scrolling** — non-blocking fonts, lighter paint effects, route prefetch-on-intent, instantaneous route scrolling, and progressive 120-card vocabulary batches keep the full 2,692-word dataset searchable without mounting every card at once; route and Supabase chunks stay lazy-loaded
@@ -71,13 +72,13 @@ npm run preview
 The app works without Supabase (local-only mode). To enable auth + cloud sync:
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress`, admin `content_documents`, the `videos` bucket and RLS policies).
+2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress`, admin `content_documents`, the `videos` and `avatars` buckets and RLS policies).
 3. Copy `.env.example` to `.env` and fill:
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
    ```
-4. The same SQL creates `content_documents` for admin-managed lessons, kanji, destinations, settings and hidden-content lists. Video files can be hosted as direct URLs or uploaded to a public Supabase Storage bucket named `videos`.
+4. The same SQL creates `content_documents` for admin-managed lessons, kanji, destinations, settings and hidden-content lists. Video files can be hosted as direct URLs or uploaded to a public Supabase Storage bucket named `videos`. Profile photos use the `avatars` bucket; each signed-in learner can write only inside their own user-id folder.
 5. In **Authentication → URL Configuration**, set your Site URL and add these Redirect URLs (adjust the domain):
    ```text
    http://localhost:5173/auth
