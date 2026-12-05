@@ -19,7 +19,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Minna no Nihongo full vocabulary** — Lessons 1–50 (N5: 1–25, N4: 26–50), 2,692 words with kanji/kana, Romaji and Bangla meaning
 - **Level vocabulary** — N5/N4 word meanings, lesson filters, search, favorites and tap-to-hear
 - **Guided kana writing** — stroke-by-stroke order player for Hiragana/Katakana plus an in-app finger/mouse writing canvas with guide toggle, undo and clear
-- **Kanji popup learning** — tap any N5/N4 kanji for a focused popup with readings, memory hook, stroke-order animation, writing canvas and example words; mark it learned and jump straight to the next kanji
+- **120 N5 kanji + popup learning** — tap any N5/N4 kanji for a focused popup with readings, memory hook, stroke-order animation, writing canvas and example words; mark it learned and jump straight to the next kanji
 - **Lesson-wise + random quizzes** — each lesson's saved quiz and freshly generated random question sets on every attempt
 - **Mock test** — 25 mixed kana, kanji, vocabulary and grammar questions with score and answer review
 - **Dedicated lesson pages** — 単語 Vocabulary, 文型・例文 Patterns & Examples, 会話 Dialogue, 文法 Grammar, 練習 Quiz
@@ -33,7 +33,9 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
 - **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
 - **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
-- **Tap to hear** — Japanese and Bangla speech via device speech synthesis with streamed TTS fallback
+- **Natural learner audio** — female-voice preference; known male voices are skipped; alternative meanings are spoken with **“ba”** (for example “house ba home”), with Japanese/Bangla TTS fallbacks
+- **Fast initial load** — Home uses a lightweight lesson index, routes and the optional Supabase client are lazy-loaded, so the full 2,692-word dataset and auth bundle are not downloaded on the first screen
+- **SEO basics** — per-route title/description/canonical tags, Open Graph, JSON-LD, robots.txt, sitemap.xml and a crawlable no-script summary
 
 ## Tech stack
 
@@ -80,6 +82,10 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
 
 No account is required: all reading, listening, writing practice and quizzes stay available in local mode.
 
+## SEO domain
+
+The generated `public/robots.txt` and `public/sitemap.xml` use `https://minasan.vercel.app`. If production uses another domain, replace that origin in both files before deploying, then submit `/sitemap.xml` in Google Search Console. The app also updates canonical and Open Graph URLs at runtime from the actual browser origin.
+
 ## Deploy on Vercel
 
 1. Push this repo to GitHub.
@@ -95,11 +101,12 @@ No account is required: all reading, listening, writing practice and quizzes sta
 - `src/data/lessons.js` — all N5/N4 lesson data
 - `src/data/kana.js` — Hiragana/Katakana charts
 - `src/data/kanaStrokes.js` / `kanjiStrokes.js` — KanjiVG stroke data (CC BY-SA 3.0)
-- `src/data/kanji.js` — N5/N4 kanji readings and meanings
+- `src/data/kanji.js` — 120 Minna no Nihongo N5 kanji and N4 readings/meanings
+- `src/data/kanjiExamples.js` — curated examples for numbers and other kana-written N5 words
 - `src/lib/quiz.js` — random quiz and mock-test generator
 - `src/lib/conversation.js` — conversation-practice auto-read queue
 - `src/pages/ConversationBook.jsx` — Minna no Nihongo conversation-practice listening book
-- `src/lib/supabase.js` — Supabase client
+- `src/lib/supabase.js` — lazy Supabase loader and safe configuration check
 - `supabase/schema.sql` — database schema + RLS
 - `vercel.json` — Vercel build and SPA rewrite config
 - `.env.example` — environment variable template

@@ -5,6 +5,35 @@ const SpeechContext = createContext(null);
 
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=';
 
+const FEMALE_VOICE_HINTS = [
+  'female', 'woman', 'nabanita', 'tanishaa', 'nanami', 'haruka', 'ayumi',
+  'kyoko', 'o-ren', 'salli', 'joanna', 'kendra', 'kimberly', 'aditi',
+  'raveena', 'heera', 'kalpana', 'zira', 'susan', 'google 日本語',
+  'google বাংলা', 'google bangla',
+];
+const MALE_VOICE_HINTS = [
+  'ichiro', 'otoya', 'keita', 'bashkar', 'takumi', 'naoki', 'pradeep',
+  'ravi', 'guy', 'david', 'mark', 'daniel', 'alex', 'fred', 'male',
+];
+
+function isFemaleVoice(voice) {
+  const name = String(voice?.name || '').toLowerCase();
+  return FEMALE_VOICE_HINTS.some((hint) => name.includes(hint));
+}
+
+function isMaleVoice(voice) {
+  const name = String(voice?.name || '').toLowerCase();
+  return MALE_VOICE_HINTS.some((hint) => new RegExp(`\\b${hint}\\b`, 'i').test(name));
+}
+
+// Prefer a natural female voice for the learner-facing narration. Known male
+// voices are skipped entirely; an unknown voice is used only when no female
+// or gender-neutral option exists. `null` sends playback to the network voice.
+function pickVoice(voices, prefix) {
+  const matches = voices.filter((voice) => voice.lang?.toLowerCase().replace('_', '-').startsWith(prefix));
+  return matches.find(isFemaleVoice) || matches.find((voice) => !isMaleVoice(voice)) || null;
+}
+
 function clearHighlights() {
   document.querySelectorAll('.reading').forEach((el) => el.classList.remove('reading'));
 }
@@ -87,8 +116,6 @@ export function SpeechProvider({ children }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const voiceFor = useCallback((prefix) => voicesRef.current.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(prefix)), []);
-
   // Streams are a fallback for browsers without a usable Japanese/Bangla
   // voice. Try more than one Google TTS host because either can be blocked.
   const streamTTS = useCallback((audio, text, lang, done) => {
@@ -164,7 +191,7 @@ export function SpeechProvider({ children }) {
       try { return synth?.getVoices?.() || voicesRef.current || []; } catch { return voicesRef.current || []; }
     })();
     if (voices.length) voicesRef.current = voices;
-    const voice = voices.find((v) => v.lang?.toLowerCase().replace('_', '-').startsWith(prefix));
+    const voice = pickVoice(voices, prefix);
 
     const finish = () => {
       if (finished) return;
@@ -180,7 +207,10 @@ export function SpeechProvider({ children }) {
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
         utterance.rate = rateRef.current;
-        if (voice) utterance.voice = voice;
+        if (voice) {
+          utterance.voice = voice;
+          if (isFemaleVoice(voice)) utterance.pitch = 1.06;
+        }
         utterance.onstart = () => {
           if (!isCurrent()) return;
           started = true;
@@ -225,10 +255,10 @@ export function SpeechProvider({ children }) {
       });
     };
 
-    // A matching installed voice is the most reliable. If there is no voice
-    // for this language (common for Bangla), try the network voice first and
-    // then fall back to the browser's default voice.
-    if (!supported || preferStream.current || (voices.length > 0 && !voice)) {
+    // A matching installed female voice is the most reliable. If the voice
+    // list is empty, contains only known male voices, or has no match for this
+    // language, try the network voice before the browser's default voice.
+    if (!supported || preferStream.current || !voice) {
       startStream();
     } else {
       startSynth();

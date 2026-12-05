@@ -1,4 +1,5 @@
 import { kanaOf, lessonKana } from './japanese';
+import { meaningForSpeech } from './speechText';
 
 // Builds the listenable Minna no Nihongo conversation-practice queue.
 // Each lesson has four A/B dialogue lines: Japanese, Romaji and Bangla.
@@ -26,7 +27,7 @@ export function conversationItems({ data, level, lessonNo = 1, all = false, with
       });
       if (withBangla) {
         items.push({
-          t: `মানে ${line[2]}`,
+          t: meaningForSpeech(line[2]),
           lang: 'bn',
           el: `d${index}`,
           lesson: lesson.n,

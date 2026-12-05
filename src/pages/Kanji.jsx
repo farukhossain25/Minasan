@@ -5,6 +5,7 @@ import { Check, CheckCircle2, ChevronLeft, ChevronRight, Search, Volume2, X } fr
 import { KANJI } from '../data/kanji';
 import { KANJI_STROKES } from '../data/kanjiStrokes';
 import { memoryFor } from '../data/kanjiMemory';
+import { KANJI_EXAMPLES } from '../data/kanjiExamples';
 import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
@@ -50,13 +51,17 @@ export default function Kanji() {
   }, [list, query]);
 
   const examples = useMemo(() => {
-    const out = [];
+    const curated = (KANJI_EXAMPLES[current.k] || []).map((word) => ({
+      w: word,
+      lesson: ['西', '南'].includes(current.k) ? 3 : 1,
+    }));
+    const fromLessons = [];
     lessonList(data, level).forEach((lesson) => {
       lesson.v.forEach((w) => {
-        if (w[0].includes(current.k) && out.length < 6) out.push({ w, lesson: lesson.n });
+        if (w[0].includes(current.k) && fromLessons.length < 6) fromLessons.push({ w, lesson: lesson.n });
       });
     });
-    return out;
+    return [...curated, ...fromLessons].slice(0, 6);
   }, [level, current]);
 
   const go = (delta) => {

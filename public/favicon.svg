@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="20" fill="#e3e8ef"/>
+  <rect x="5" y="5" width="54" height="54" rx="17" fill="#e3e8ef" stroke="#fff" stroke-opacity=".8"/>
+  <text x="32" y="43" text-anchor="middle" font-size="34" font-family="sans-serif" font-weight="800" fill="#ea5350">み</text>
+  <circle cx="50" cy="50" r="6" fill="#2fb5a3"/>
+</svg>

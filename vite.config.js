@@ -10,6 +10,7 @@ export default defineConfig({
       output: {
         manualChunks(id) {
           if (id.includes('src/data/lessons')) return 'lessons';
+          if (id.includes('@supabase')) return 'supabase';
           if (id.includes('node_modules')) return 'vendor';
           return undefined;
         },

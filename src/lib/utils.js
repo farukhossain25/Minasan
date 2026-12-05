@@ -1,3 +1,5 @@
+import { meaningForSpeech } from './speechText';
+
 export const STORE_KEY = 'minasan_progress_v1';
 
 export function defaultProgress() {
@@ -117,6 +119,7 @@ export function overallStats(progress, data) {
 
 export function speakablePairs(jp, bangla, el, extra = {}) {
   const items = [{ t: jp, lang: 'ja', el, ...extra }];
-  if (bangla) items.push({ t: `মানে ${bangla}`, lang: 'bn', el, ...extra });
+  const meaning = meaningForSpeech(bangla);
+  if (meaning) items.push({ t: meaning, lang: 'bn', el, ...extra });
   return items;
 }
