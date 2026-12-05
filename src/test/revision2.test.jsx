@@ -80,9 +80,11 @@ describe('professional header, kanji popup and optional auth revision', () => {
 });
 
 describe('learner-friendly speech', () => {
-  it('uses ba between alternative dictionary meanings', async () => {
-    expect(spokenMeaning('house, home')).toBe('house ba home');
-    expect(spokenMeaning('বাড়ি, বাসা')).toBe('বাড়ি ba বাসা');
+  it('reads only one clear meaning when a word has several equivalents', async () => {
+    expect(spokenMeaning('house, home')).toBe('house');
+    expect(spokenMeaning('home/house')).toBe('home');
+    expect(spokenMeaning('বাড়ি, বাসা')).toBe('বাড়ি');
+    expect(spokenMeaning("teacher, instructor (not used when referring to one's own job)")).toBe('teacher');
     expect(spokenMeaning('নমস্কার, আমি মারিয়া। ব্রাজিল থেকে এসেছি।')).toBe('নমস্কার, আমি মারিয়া। ব্রাজিল থেকে এসেছি।');
   });
 });

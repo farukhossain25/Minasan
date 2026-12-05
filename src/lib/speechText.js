@@ -1,19 +1,21 @@
-// Turns compact dictionary meanings into natural learner-friendly speech.
-// Example: "house, home" becomes "house ba home" so the listener hears
-// that these are alternatives, not one long new word. "ba" is the Bangla
-// word for "or"; TTS pronounces it naturally in both Bangla and English.
+// Turns compact dictionary entries into short, natural learner-facing speech.
+// When a word has several equivalent meanings, only the first is read so the
+// learner hears one clear answer: "house, home" becomes "house".
 export function spokenMeaning(value = '') {
   const text = String(value || '').trim();
   if (!text) return '';
-  // Full example sentences use commas too. Only shorten compact dictionary
-  // meanings where every part is a real alternative.
-  if (/[।.!?]/.test(text) || /[()]/.test(text) || text.length > 70) return text;
-  const hasSlash = /\s(?:\/|／)\s/.test(text) || /^[^\s]+(?:\/|／)[^\s]+$/.test(text);
-  const separator = hasSlash ? /\s*(?:\/|／)\s*/ : /\s*(?:,|，|;)\s*/;
-  const parts = text.split(separator).map((part) => part.trim()).filter(Boolean);
-  if (parts.length < 2 || parts.length > 4) return text;
-  if (parts.some((part) => part.length > 28)) return text;
-  return parts.join(' ba ');
+
+  // Full example sentences and long notes are read exactly as written.
+  if (/[।!?]/.test(text) || text.length > 110) return text;
+  if (/\./.test(text) && !/^(?:Mr|Ms|Mrs|Dr)\./i.test(text)) return text;
+
+  const first = text
+    .split(/\s*(?:,|，|;|／|\/)\s*/)
+    .map((part) => part.trim())
+    .find(Boolean) || text;
+
+  // Keep the meaning, not a trailing grammatical explanation.
+  return first.replace(/\s*[\(\（][^\)\）]*[\)\）]\s*$/, '').trim() || text;
 }
 
 export function meaningForSpeech(value = '') {

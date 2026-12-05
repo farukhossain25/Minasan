@@ -11,27 +11,17 @@ const FEMALE_VOICE_HINTS = [
   'raveena', 'heera', 'kalpana', 'zira', 'susan', 'google 日本語',
   'google বাংলা', 'google bangla',
 ];
-const MALE_VOICE_HINTS = [
-  'ichiro', 'otoya', 'keita', 'bashkar', 'takumi', 'naoki', 'pradeep',
-  'ravi', 'guy', 'david', 'mark', 'daniel', 'alex', 'fred', 'male',
-];
-
 function isFemaleVoice(voice) {
   const name = String(voice?.name || '').toLowerCase();
   return FEMALE_VOICE_HINTS.some((hint) => name.includes(hint));
 }
 
-function isMaleVoice(voice) {
-  const name = String(voice?.name || '').toLowerCase();
-  return MALE_VOICE_HINTS.some((hint) => new RegExp(`\\b${hint}\\b`, 'i').test(name));
-}
-
-// Prefer a natural female voice for the learner-facing narration. Known male
-// voices are skipped entirely; an unknown voice is used only when no female
-// or gender-neutral option exists. `null` sends playback to the network voice.
+// Learner narration is female-only whenever the device exposes a recognised
+// female voice. Unknown/male voices are not used for direct speech: returning
+// null sends playback to the network narrator instead of risking a male voice.
 function pickVoice(voices, prefix) {
   const matches = voices.filter((voice) => voice.lang?.toLowerCase().replace('_', '-').startsWith(prefix));
-  return matches.find(isFemaleVoice) || matches.find((voice) => !isMaleVoice(voice)) || null;
+  return matches.find(isFemaleVoice) || null;
 }
 
 function clearHighlights() {
@@ -202,6 +192,9 @@ export function SpeechProvider({ children }) {
 
     const startSynth = () => {
       if (finished || synthStarted || !isCurrent() || !supported) { finish(); return; }
+      // Never fall back to the browser's arbitrary default voice: it can be
+      // male. Direct speech is allowed only with a recognised female voice.
+      if (!voice) { finish(); return; }
       synthStarted = true;
       try {
         const utterance = new window.SpeechSynthesisUtterance(text);
@@ -209,7 +202,7 @@ export function SpeechProvider({ children }) {
         utterance.rate = rateRef.current;
         if (voice) {
           utterance.voice = voice;
-          if (isFemaleVoice(voice)) utterance.pitch = 1.06;
+          utterance.pitch = 1.06;
         }
         utterance.onstart = () => {
           if (!isCurrent()) return;
@@ -245,9 +238,9 @@ export function SpeechProvider({ children }) {
         if (success) {
           preferStream.current = true;
           finish();
-        } else if (!synthStarted && supported) {
-          // The network voices are unavailable too: make one last attempt with
-          // the browser's own voice rather than leaving the user in silence.
+        } else if (!synthStarted && supported && voice) {
+          // Retry only through the verified female voice; unknown/default
+          // voices are intentionally excluded from learner narration.
           startSynth();
         } else {
           finish();

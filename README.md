@@ -33,7 +33,8 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
 - **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
 - **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
-- **Natural learner audio** — female-voice preference; known male voices are skipped; alternative meanings are spoken with **“ba”** (for example “house ba home”), with Japanese/Bangla TTS fallbacks
+- **Clear female learner audio** — female narration is preferred and male/unknown direct voices are skipped; when a word has several meanings only one short meaning is read (for example “house, home” → “house”), with Japanese/Bangla TTS fallbacks
+- **Distinctive minimal Home** — premium Japanese-inspired hero, focused N5/N4 study cards and a developer credit footer
 - **Fast initial load** — Home uses a lightweight lesson index, routes and the optional Supabase client are lazy-loaded, so the full 2,692-word dataset and auth bundle are not downloaded on the first screen
 - **SEO basics** — per-route title/description/canonical tags, Open Graph, JSON-LD, robots.txt, sitemap.xml and a crawlable no-script summary
 
@@ -118,3 +119,7 @@ The generated `public/robots.txt` and `public/sitemap.xml` use `https://minasan.
 - Netlify is also supported (`netlify.toml` builds with Vite and publishes `dist`).
 - If a deploy still shows an old white page, open **Deployments → Redeploy** and clear the browser cache. Check that the latest commit is the one being deployed.
 - Supabase values must be the full URL, e.g. `https://abcdefgh.supabase.co` (not just the project ref), and the anon key.
+
+## Developer
+
+Developed by [Md.Foisal Iqbal](https://www.facebook.com/foysal.iqbal.359) — Facebook.

@@ -77,4 +77,29 @@ describe('voice selection', () => {
     expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
     expect(window.__audioInstances.some((audio) => String(audio.src).includes('translate'))).toBe(true);
   });
+
+  it('uses the network narrator for unknown voice names instead of risking a male voice', async () => {
+    vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([
+      { lang: 'ja-JP', name: 'Microsoft Custom Voice' },
+    ]);
+    await renderApp('/lesson/N5/1');
+    fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
+    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
+    expect(window.__audioInstances.some((audio) => String(audio.src).includes('translate'))).toBe(true);
+  });
+
+  it('never falls back to an arbitrary browser voice when all female narrators fail', async () => {
+    vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([
+      { lang: 'ja-JP', name: 'Microsoft Ichiro' },
+    ]);
+    await renderApp('/lesson/N5/1');
+    fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
+    const audio = window.__audioInstances.find((item) => String(item.src).includes('translate'));
+    expect(audio).toBeTruthy();
+    await act(async () => {
+      for (let index = 0; index < 3; index += 1) audio.onerror?.();
+      await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
+  });
 });

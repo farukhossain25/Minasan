@@ -18,7 +18,7 @@ const synth = {
   cancel: vi.fn(),
   pause: vi.fn(),
   resume: vi.fn(),
-  getVoices: vi.fn(() => [{ lang: 'ja-JP', name: 'Japanese' }, { lang: 'bn-BD', name: 'Bangla' }]),
+  getVoices: vi.fn(() => [{ lang: 'ja-JP', name: 'Microsoft Nanami' }, { lang: 'bn-BD', name: 'Google বাংলা' }]),
 };
 Object.defineProperty(window, 'speechSynthesis', { value: synth, configurable: true });
 global.SpeechSynthesisUtterance = class {

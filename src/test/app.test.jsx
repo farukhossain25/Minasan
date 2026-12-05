@@ -37,7 +37,7 @@ describe('Minasan React app', () => {
     expect(screen.getAllByText(/জাপানি শেখো/).length).toBeGreaterThan(0);
     expect(screen.getByRole('button', { name: /N5 শব্দ দিয়ে শুরু/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /N4 শব্দ দিয়ে শুরু/ })).toBeInTheDocument();
-    expect(screen.getByText(/২,৬৯২টি শব্দ/)).toBeInTheDocument();
+    expect(screen.getByText('২,৬৯২')).toBeInTheDocument();
   });
 
   it('opens a dedicated lesson page with all vocabulary and tabs', async () => {
