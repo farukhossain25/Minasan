@@ -139,6 +139,34 @@ describe('professional redesign regressions', () => {
     expect(screen.queryByText('কিছু পাওয়া যায়নি ・ みつかりません')).not.toBeInTheDocument();
   });
 
+  it('opens all categories from the left menu and keeps Kana in the primary list', async () => {
+    await renderApp('/');
+    expect(screen.queryByRole('navigation', { name: 'মোবাইল মেনু' })).not.toBeInTheDocument();
+
+    const trigger = screen.getByRole('button', { name: 'ক্যাটাগরি মেনু খুলুন' });
+    fireEvent.click(trigger);
+    const dialog = await screen.findByRole('dialog', { name: 'ক্যাটাগরি' });
+    expect(dialog).toContainElement(document.activeElement);
+
+    const kana = within(dialog).getByRole('link', { name: /কানা/ });
+    expect(kana).toHaveAttribute('href', '/kana');
+    expect(within(dialog).getByRole('link', { name: /টেক্সটবুক/ })).toBeInTheDocument();
+    expect(within(dialog).getByRole('link', { name: /কাঞ্জি/ })).toBeInTheDocument();
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'ক্যাটাগরি' })).not.toBeInTheDocument());
+    expect(trigger).toHaveFocus();
+  });
+
+  it('navigates to Kana from the left category menu', async () => {
+    await renderApp('/');
+    fireEvent.click(screen.getByRole('button', { name: 'ক্যাটাগরি মেনু খুলুন' }));
+    const dialog = await screen.findByRole('dialog', { name: 'ক্যাটাগরি' });
+    fireEvent.click(within(dialog).getByRole('link', { name: /কানা/ }));
+    expect(await screen.findByText('হিরাগানা / কাতাকানা ・ かきかた')).toBeInTheDocument();
+    expect(screen.queryByRole('dialog', { name: 'ক্যাটাগরি' })).not.toBeInTheDocument();
+  });
+
   it('keeps homophone favorites distinct while reading legacy marks', () => {
     const bridge = ['橋', 'hashi', 'bridge', 'সেতু'];
     const chopsticks = ['はし', 'hashi', 'chopsticks', 'চপস্টিক'];

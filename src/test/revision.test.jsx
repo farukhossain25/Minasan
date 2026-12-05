@@ -30,14 +30,20 @@ beforeEach(() => {
 });
 
 describe('kana-first navigation revision', () => {
-  it('removes the old Word/Shobdo menu item and keeps Kanji in the top navigation', async () => {
+  it('moves categories into the left menu and replaces the book shortcut with Kana', async () => {
     await renderApp('/');
     const header = document.querySelector('header');
     expect(within(header).queryByText('শব্দ')).not.toBeInTheDocument();
     expect(within(header).queryByText('単語')).not.toBeInTheDocument();
-    expect(within(header).getAllByText('কাঞ্জি').length).toBeGreaterThan(0);
-    expect(header.querySelector('a[href="/kanji/N5"]')).toBeTruthy();
-    expect(header.querySelector('a[href="/vocabulary/N5"]')).toBeFalsy();
+    expect(header.querySelector('a[href="/kanji/N5"]')).toBeFalsy();
+
+    fireEvent.click(within(header).getByRole('button', { name: 'ক্যাটাগরি মেনু খুলুন' }));
+    const menu = await screen.findByRole('dialog', { name: 'ক্যাটাগরি' });
+    expect(within(menu).getAllByText('কাঞ্জি').length).toBeGreaterThan(0);
+    expect(within(menu).getAllByText('কানা').length).toBeGreaterThan(0);
+    expect(menu.querySelector('a[href="/kanji/N5"]')).toBeTruthy();
+    expect(menu.querySelector('a[href="/kana"]')).toBeTruthy();
+    expect(menu.querySelector('a[href^="/textbook/"]')).toBeTruthy();
     expect(screen.queryByText(/AI system/i)).not.toBeInTheDocument();
   });
 

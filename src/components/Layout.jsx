@@ -1,9 +1,10 @@
-import { Suspense } from 'react';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { createPortal } from 'react-dom';
 import {
   ArrowUpRight, BookOpen, ChevronRight, ClipboardCheck, Facebook, Headphones,
   Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun,
-  Trophy, User, Volume2, VolumeX, LibraryBig,
+  Trophy, User, Volume2, VolumeX, LibraryBig, Menu, X, Layers3, BookMarked,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
@@ -13,19 +14,18 @@ import { cn } from '../lib/utils';
 const NAV = [
   { to: (level) => `/learn/${level}/1`, match: '/learn', jp: 'たんご', bn: 'লেসন', icon: LibraryBig, prefetch: () => import('../pages/LevelWords') },
   { to: (level) => `/kanji/${level}`, match: '/kanji', jp: 'かんじ', bn: 'কাঞ্জি', icon: Languages, prefetch: () => import('../pages/Kanji') },
-  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: 'きょうかしょ', bn: 'বই', icon: BookOpen, prefetch: () => import('../pages/Textbook') },
-  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: 'かいわ', bn: 'কথা', icon: Headphones, prefetch: () => import('../pages/ConversationBook') },
   { to: () => '/kana', match: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles, prefetch: () => import('../pages/Kana') },
+  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: 'かいわ', bn: 'কথা', icon: Headphones, prefetch: () => import('../pages/ConversationBook') },
   { to: (level) => `/quiz/${level}`, match: '/quiz', jp: 'れんしゅう', bn: 'কুইজ', icon: ClipboardCheck, prefetch: () => import('../pages/Quiz') },
   { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: 'もぎ', bn: 'মক', icon: Trophy, prefetch: () => import('../pages/MockTest') },
 ];
 
-const MOBILE_NAV = [
-  { to: () => '/', match: '/', bn: 'হোম', icon: Home },
-  { to: (level) => `/learn/${level}/1`, match: '/learn', bn: 'শব্দ', icon: LibraryBig },
-  { to: (level) => `/kanji/${level}`, match: '/kanji', bn: 'কাঞ্জি', icon: Languages },
-  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', bn: 'বই', icon: BookOpen },
-  { to: (level) => `/quiz/${level}`, match: '/quiz', bn: 'কুইজ', icon: ClipboardCheck },
+const HOME_LINK = { to: () => '/', match: '/', jp: 'ホーム', bn: 'হোম', icon: Home };
+const MORE_LINKS = [
+  { to: () => '/grammar', match: '/grammar', jp: 'ぶんぽう', bn: 'ব্যাকরণ', icon: BookMarked },
+  { to: () => '/cards', match: '/cards', jp: 'カード', bn: 'ফ্ল্যাশকার্ড', icon: Layers3 },
+  // Keep the textbook available without crowding the main categories.
+  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: 'きょうかしょ', bn: 'টেক্সটবুক', icon: BookOpen, prefetch: () => import('../pages/Textbook') },
 ];
 const prefetched = new Set();
 
@@ -52,13 +52,32 @@ export default function Layout() {
   const location = useLocation();
   const level = progress.level || 'N5';
   const book = progress.book?.[level] || 1;
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuButtonRef = useRef(null);
+  const closeMenu = useCallback(() => setMenuOpen(false), []);
   const isActive = (item) => (item.match === '/' ? location.pathname === '/' : location.pathname.startsWith(item.match));
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [location.pathname, location.search]);
 
   return (
     <div className="min-h-screen">
       <a href="#main-content" className="skip-link">মূল কনটেন্টে যাও</a>
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] backdrop-blur-xl">
         <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-2 px-3 md:min-h-[76px] md:px-6">
+          <button
+            ref={menuButtonRef}
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl subtext transition hover:bg-[var(--surface-subtle)] hover:text-accent"
+            onClick={() => setMenuOpen(true)}
+            aria-label="ক্যাটাগরি মেনু খুলুন"
+            aria-haspopup="dialog"
+            aria-expanded={menuOpen}
+            title="ক্যাটাগরি ・ メニュー"
+          >
+            <Menu size={25} strokeWidth={2.2} />
+          </button>
           <NavLink to="/" className="group flex min-h-[44px] min-w-0 shrink-0 items-center gap-2.5 rounded-xl" aria-label="মিনাসান হোম">
             <span className="relative flex h-10 w-10 items-center justify-center rounded-[13px] bg-accent-fill text-xl font-extrabold text-white shadow-sm md:h-11 md:w-11 md:text-2xl">
               <span className="jp">み</span>
@@ -73,35 +92,10 @@ export default function Layout() {
             </span>
           </NavLink>
 
-          <nav className="ml-auto hidden items-center gap-0.5 lg:flex" aria-label="প্রধান মেনু">
-            {NAV.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(item);
-              return (
-                <NavLink
-                  key={item.jp}
-                  to={item.to(level, book)}
-                  title={`${item.jp} ・ ${item.bn}`}
-                  onPointerDown={() => prefetchRoute(item.prefetch, item.match)}
-                  onPointerEnter={() => prefetchRoute(item.prefetch, item.match)}
-                  onFocus={() => prefetchRoute(item.prefetch, item.match)}
-                  className={cn(
-                    'flex min-h-[46px] min-w-[54px] flex-col items-center justify-center gap-1 rounded-xl px-2 text-center transition',
-                    active ? 'bg-accent/10 text-[var(--accent-strong)]' : 'subtext hover:bg-[var(--surface-subtle)] hover:text-accent',
-                  )}
-                  aria-current={active ? 'page' : undefined}
-                >
-                  <Icon size={17} strokeWidth={active ? 2.4 : 2} />
-                  <span className="text-[10px] font-bold leading-none">{item.bn}</span>
-                </NavLink>
-              );
-            })}
-          </nav>
-
-          <div className="ml-auto flex shrink-0 items-center gap-1 lg:ml-2">
+          <div className="ml-auto flex shrink-0 items-center gap-1">
             <KanjiToggle compact className="!hidden !h-11 !w-11 !px-0 sm:!inline-flex" />
             <button
-              className={cn('icon-btn relative !h-11 !w-11', progress.autoRead && 'pressed text-success')}
+              className={cn('icon-btn relative !hidden !h-11 !w-11 sm:!inline-flex', progress.autoRead && 'pressed text-success')}
               onClick={() => setAutoRead(!progress.autoRead)}
               aria-label={progress.autoRead ? 'অটো-রিডিং চালু' : 'অটো-রিডিং বন্ধ'}
               aria-pressed={progress.autoRead}
@@ -113,7 +107,7 @@ export default function Layout() {
             <button className="icon-btn !h-11 !w-11" onClick={toggleTheme} aria-label={progress.theme === 'dark' ? 'লাইট থিম' : 'ডার্ক থিম'} title="ライト / ダーク">
               {progress.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <NavLink to="/auth" className={cn('icon-btn relative !h-11 !w-11', user && 'text-success')} aria-label={user ? 'আমার অ্যাকাউন্ট' : 'লগইন বা সাইন আপ'} title="アカウント ・ অ্যাকাউন্ট">
+            <NavLink to="/auth" className={cn('icon-btn relative !hidden !h-11 !w-11 sm:!inline-flex', user && 'text-success')} aria-label={user ? 'আমার অ্যাকাউন্ট' : 'লগইন বা সাইন আপ'} title="アカウント ・ অ্যাকাউন্ট">
               <User size={18} />
               <span className={cn('absolute bottom-1 right-1 h-2 w-2 rounded-full border border-[var(--surface)]', user ? 'bg-success' : 'bg-accent-fill')} />
             </NavLink>
@@ -121,11 +115,21 @@ export default function Layout() {
         </div>
       </header>
 
+      {menuOpen && (
+        <CategoryMenu
+          level={level}
+          book={book}
+          isActive={isActive}
+          onClose={closeMenu}
+          returnFocusRef={menuButtonRef}
+        />
+      )}
+
       <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-3 pb-10 pt-5 outline-none md:px-6 md:pb-12 md:pt-7">
         <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
       </main>
 
-      <footer className="mx-auto max-w-7xl px-3 pb-28 pt-2 md:px-6 md:pb-10 lg:pb-8">
+      <footer className="mx-auto max-w-7xl px-3 pb-10 pt-2 md:px-6 md:pb-10 lg:pb-8">
         <div className="overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--surface)] shadow-sm">
           <div className="grid gap-8 p-6 md:p-8 lg:grid-cols-[1.3fr_.75fr_.85fr_1fr] lg:gap-8">
             <div>
@@ -203,26 +207,154 @@ export default function Layout() {
         </div>
       )}
 
-      <nav className="fixed inset-x-0 bottom-0 z-40 px-2 pb-2 safe-bottom lg:hidden" aria-label="মোবাইল মেনু">
-        <div className="mx-auto flex max-w-lg items-stretch justify-around rounded-[19px] border border-[var(--line)] bg-[color-mix(in_srgb,var(--surface)_96%,transparent)] p-1.5 shadow-dialog backdrop-blur-xl">
-          {MOBILE_NAV.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(item);
-            return (
-              <NavLink
-                key={item.bn}
-                to={item.to(level, book)}
-                className={cn('flex min-h-[52px] min-w-0 flex-1 flex-col items-center justify-center gap-1 rounded-[13px] px-1', active ? 'bg-accent/10 text-[var(--accent-strong)]' : 'subtext')}
-                aria-current={active ? 'page' : undefined}
-              >
-                <Icon size={19} strokeWidth={active ? 2.4 : 2} />
-                <span className="max-w-full truncate text-[10px] font-bold">{item.bn}</span>
-              </NavLink>
-            );
-          })}
-        </div>
-      </nav>
     </div>
+  );
+}
+
+function CategoryMenu({ level, book, isActive, onClose, returnFocusRef }) {
+  const { progress, setAutoRead, toggleTheme } = useProgress();
+  const panelRef = useRef(null);
+  const closeRef = useRef(null);
+
+  useEffect(() => {
+    const previousOverflow = document.body.style.overflow;
+    const appRoot = document.getElementById('root');
+    const previousInert = appRoot?.inert;
+    if (appRoot) appRoot.inert = true;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+        return;
+      }
+      if (event.key !== 'Tab' || !panelRef.current) return;
+      const focusable = [...panelRef.current.querySelectorAll('button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])')]
+        .filter((node) => {
+          const style = window.getComputedStyle(node);
+          return style.display !== 'none' && style.visibility !== 'hidden';
+        });
+      if (!focusable.length) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (event.shiftKey && (document.activeElement === first || !panelRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && (document.activeElement === last || !panelRef.current.contains(document.activeElement))) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      if (appRoot) appRoot.inert = Boolean(previousInert);
+      window.removeEventListener('keydown', onKey);
+      const target = returnFocusRef?.current;
+      if (target instanceof HTMLElement && document.contains(target)) target.focus();
+    };
+  }, [onClose, returnFocusRef]);
+
+  const renderLink = (item) => {
+    const Icon = item.icon;
+    const active = isActive(item);
+    return (
+      <NavLink
+        key={item.jp + item.bn}
+        to={item.to(level, book)}
+        onClick={onClose}
+        onPointerDown={() => prefetchRoute(item.prefetch, item.match)}
+        onPointerEnter={() => prefetchRoute(item.prefetch, item.match)}
+        onFocus={() => prefetchRoute(item.prefetch, item.match)}
+        className={cn(
+          'flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left transition',
+          active ? 'bg-accent/10 text-[var(--accent-strong)]' : 'subtext hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]',
+        )}
+        aria-current={active ? 'page' : undefined}
+      >
+        <Icon size={20} strokeWidth={active ? 2.35 : 1.9} className="shrink-0" />
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-extrabold">{item.bn}</span>
+          <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">{item.jp}</span>
+        </span>
+        {active && <span className="h-2 w-2 shrink-0 rounded-full bg-accent-fill" aria-hidden="true" />}
+      </NavLink>
+    );
+  };
+
+  return createPortal(
+    <div className="fixed inset-0 z-[90]">
+      <button
+        type="button"
+        className="absolute inset-0 h-full w-full cursor-default bg-[#17202c]/45 backdrop-blur-[2px]"
+        onClick={onClose}
+        aria-label="মেনু বন্ধ করুন"
+        tabIndex={-1}
+      />
+      <section
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="category-menu-title"
+        className="relative flex h-[100dvh] w-[min(86vw,340px)] flex-col bg-[var(--surface)] shadow-dialog"
+      >
+        <div className="flex min-h-[68px] shrink-0 items-center gap-3 border-b border-[var(--line)] px-4">
+          <span className="jp flex h-10 w-10 items-center justify-center rounded-[13px] bg-accent-fill text-xl font-extrabold text-white">み</span>
+          <div className="min-w-0 flex-1">
+            <h2 id="category-menu-title" className="font-extrabold">ক্যাটাগরি</h2>
+            <p className="jp subtext text-[10px] font-semibold">メニュー ・ {level}</p>
+          </div>
+          <button
+            ref={closeRef}
+            type="button"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl subtext transition hover:bg-[var(--surface-subtle)] hover:text-accent"
+            onClick={onClose}
+            aria-label="মেনু বন্ধ করুন"
+          >
+            <X size={22} />
+          </button>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
+          <div className="space-y-1">{[HOME_LINK, ...NAV].map(renderLink)}</div>
+          <div className="my-4 border-t border-[var(--line)]" />
+          <div className="px-3 pb-2 text-[10px] font-extrabold uppercase tracking-[0.16em] subtext">আরও ・ そのほか</div>
+          <div className="space-y-1">{MORE_LINKS.map(renderLink)}</div>
+        </div>
+
+        <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3 safe-bottom">
+          <button
+            type="button"
+            onClick={() => setAutoRead(!progress.autoRead)}
+            className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            aria-pressed={progress.autoRead}
+          >
+            {progress.autoRead ? <Volume2 size={20} /> : <VolumeX size={20} />}
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-extrabold">অটো-রিডিং</span>
+              <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">じどうよみ</span>
+            </span>
+            <span className={cn('text-xs font-extrabold', progress.autoRead ? 'text-success' : 'subtext')}>{progress.autoRead ? 'চালু' : 'বন্ধ'}</span>
+          </button>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+          >
+            {progress.theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-extrabold">{progress.theme === 'dark' ? 'লাইট থিম' : 'ডার্ক থিম'}</span>
+              <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">ライト / ダーク</span>
+            </span>
+          </button>
+          {renderLink({ to: () => '/auth', match: '/auth', jp: 'アカウント', bn: 'লগইন ও অ্যাকাউন্ট', icon: User })}
+        </div>
+      </section>
+    </div>,
+    document.body,
   );
 }
 
