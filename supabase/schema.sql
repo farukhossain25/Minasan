@@ -88,23 +88,23 @@ grant select on table public.content_documents to authenticated;
 grant insert, update, delete on table public.content_documents to authenticated;
 
 drop policy if exists "content_documents_public_read" on public.content_documents;
-create policy "content_documents_public_read"
+create policy "content_documents_public_read" on public.content_documents
   for select to anon, authenticated
   using (true);
 
 drop policy if exists "content_documents_admin_insert" on public.content_documents;
-create policy "content_documents_admin_insert"
+create policy "content_documents_admin_insert" on public.content_documents
   for insert to authenticated
   with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
 drop policy if exists "content_documents_admin_update" on public.content_documents;
-create policy "content_documents_admin_update"
+create policy "content_documents_admin_update" on public.content_documents
   for update to authenticated
   using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false))
   with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
 drop policy if exists "content_documents_admin_delete" on public.content_documents;
-create policy "content_documents_admin_delete"
+create policy "content_documents_admin_delete" on public.content_documents
   for delete to authenticated
   using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
@@ -128,12 +128,12 @@ on conflict (id) do update
       allowed_mime_types = excluded.allowed_mime_types;
 
 drop policy if exists "videos_public_read" on storage.objects;
-create policy "videos_public_read"
+create policy "videos_public_read" on storage.objects
   for select to anon, authenticated
   using (bucket_id = 'videos');
 
 drop policy if exists "videos_admin_insert" on storage.objects;
-create policy "videos_admin_insert"
+create policy "videos_admin_insert" on storage.objects
   for insert to authenticated
   with check (
     bucket_id = 'videos'
@@ -141,7 +141,7 @@ create policy "videos_admin_insert"
   );
 
 drop policy if exists "videos_admin_update" on storage.objects;
-create policy "videos_admin_update"
+create policy "videos_admin_update" on storage.objects
   for update to authenticated
   using (
     bucket_id = 'videos'
@@ -149,15 +149,64 @@ create policy "videos_admin_update"
   );
 
 drop policy if exists "videos_admin_delete" on storage.objects;
-create policy "videos_admin_delete"
+create policy "videos_admin_delete" on storage.objects
   for delete to authenticated
   using (
     bucket_id = 'videos'
     and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
   );
 
--- To make a Supabase user an administrator, run once with their user id:
+-- Profile photos. Each authenticated user can write only inside the folder
+-- named after their auth uid; anyone can read the resulting public avatar.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'avatars',
+  'avatars',
+  true,
+  5242880,
+  array['image/jpeg', 'image/png', 'image/webp']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "avatars_public_read" on storage.objects;
+create policy "avatars_public_read" on storage.objects
+  for select to anon, authenticated
+  using (bucket_id = 'avatars');
+
+drop policy if exists "avatars_owner_insert" on storage.objects;
+create policy "avatars_owner_insert" on storage.objects
+  for insert to authenticated
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists "avatars_owner_update" on storage.objects;
+create policy "avatars_owner_update" on storage.objects
+  for update to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  )
+  with check (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+drop policy if exists "avatars_owner_delete" on storage.objects;
+create policy "avatars_owner_delete" on storage.objects
+  for delete to authenticated
+  using (
+    bucket_id = 'avatars'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+-- To make a Supabase user an administrator, first sign in once at /auth, then
+-- run with that account's email:
 -- update auth.users
 --   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
---   where id = 'USER_UUID';
+--   where email = 'admin@example.com';
 -- The user must sign out/in once so their JWT receives the new app_metadata.

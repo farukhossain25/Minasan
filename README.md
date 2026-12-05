@@ -10,7 +10,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Light + Dark theme** — toggle from the header
 - **Colors** — background `#e3e8ef`, accent red `#ea5350`, success teal `#2fb5a3`
 - **Fonts** — Bangladeshi / Hind Siliguri (Bangla), Noto Sans JP (Japanese)
-- **UI language** — বাংলা + 日本語 (Hiragana / Katakana); Romaji stays as a learning aid
+- **Four interface languages** — বাংলা, English, 日本語 and 中文 with a persistent header switcher and translated navigation, controls, profile, onboarding and admin content
 - **Mobile first** — responsive left category drawer, no horizontal overflow
 
 ## Features / ফিচার
@@ -33,6 +33,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
 - **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
 - **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
+- **Learner profile** — professional header avatar menu, editable display name, JPG/PNG/WebP profile-photo upload with resizing/removal, local persistence and optional Supabase Storage/profile sync; learners can also change their destination prefecture and language from `/profile`
 - **Reliable learner audio** — female voices are preferred, with installed male/unknown voices and the browser default available as fallbacks so playback is never blocked by voice gender; first-tap mobile audio unlock no longer interrupts narration, with resilient Japanese/Bangla TTS fallbacks and one meaning spoken for equivalent alternatives
 - **Distinctive minimal Home** — premium Japanese-inspired hero, focused N5/N4 study cards and a structured professional footer with study, practice and developer links
 - **Fast initial load and scrolling** — non-blocking fonts, lighter paint effects, route prefetch-on-intent, instantaneous route scrolling, and progressive 120-card vocabulary batches keep the full 2,692-word dataset searchable without mounting every card at once; route and Supabase chunks stay lazy-loaded
@@ -71,13 +72,13 @@ npm run preview
 The app works without Supabase (local-only mode). To enable auth + cloud sync:
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress` table + RLS policies).
+2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress`, admin `content_documents`, the `videos` and `avatars` buckets and RLS policies).
 3. Copy `.env.example` to `.env` and fill:
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
    ```
-4. The same SQL creates `content_documents` for admin-managed lessons, kanji, destinations, settings and hidden-content lists. Video files can be hosted as direct URLs or uploaded to a public Supabase Storage bucket named `videos`.
+4. The same SQL creates `content_documents` for admin-managed lessons, kanji, destinations, settings and hidden-content lists. Video files can be hosted as direct URLs or uploaded to a public Supabase Storage bucket named `videos`. Profile photos use the `avatars` bucket; each signed-in learner can write only inside their own user-id folder.
 5. In **Authentication → URL Configuration**, set your Site URL and add these Redirect URLs (adjust the domain):
    ```text
    http://localhost:5173/auth
@@ -85,6 +86,13 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
    ```
 6. For **Google sign-up/login**, open **Authentication → Providers → Google**, enable it, and enter your Google Cloud OAuth Client ID + Client Secret. In Google Cloud, add the provider callback shown by Supabase, normally `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, as an authorized redirect URI. The app sends users back to `/auth` after Google login.
 7. Restart `npm run dev`. Google external configuration is done in Supabase/Google Cloud; the app code is already wired.
+8. **Enable cloud admin writes.** The hidden `/foisal420` route is not a database credential. Open `/auth`, sign in with the email you want to use as administrator, then run this once in the Supabase SQL Editor (replace the email):
+   ```sql
+   update auth.users
+     set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+     where email = 'admin@example.com';
+   ```
+   Sign out and sign in again so the JWT receives `app_metadata.role = admin`, then reopen `/foisal420`. Without this step, saving shows `permission denied for table content_documents` and video upload shows `new row violates row-level security policy`.
 
 No account is required: all reading, listening, writing practice and quizzes stay available in local mode.
 
@@ -100,6 +108,8 @@ The generated `public/robots.txt` and `public/sitemap.xml` use `https://minasan.
 4. Add the two Supabase environment variables if using cloud sync/Google auth.
 5. Deploy. SPA rewrites are already configured in `vercel.json`.
 6. After the first Vercel deploy, add `https://YOUR_VERCEL_DOMAIN/auth` to Supabase Auth redirect URLs and to the Google OAuth redirect configuration through Supabase.
+
+For Netlify, add `https://YOUR_NETLIFY_DOMAIN/auth` in the same Supabase Auth redirect list.
 
 ## Files
 

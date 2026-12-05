@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { ArrowLeft, CheckCircle2, ChevronRight, Film, MapPin, Play, Sparkles } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ChevronRight, Film, Globe2, MapPin, Play, Sparkles } from 'lucide-react';
 import { useContent } from '../context/ContentContext';
 import { useOnboarding } from '../context/OnboardingContext';
 import JapanScene3D from './JapanScene3D';
 import PrefectureVideo from './PrefectureVideo';
 import { NeuButton } from './ui';
 import { cn } from '../lib/utils';
+import { useLanguage } from '../i18n/LanguageContext';
+import { LANGUAGE_OPTIONS } from '../i18n/translations';
 
 function Step({ number, label, active, done }) {
   return (
@@ -119,6 +121,25 @@ function VideoStep({ prefecture, onBack, onComplete }) {
   );
 }
 
+
+function OnboardingLanguage() {
+  const { language, setLanguage, t } = useLanguage();
+  return (
+    <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-extrabold text-[var(--text)] shadow-sm">
+      <Globe2 size={16} className="text-accent" aria-hidden="true" />
+      <span className="sr-only">{t('ভাষা')}</span>
+      <select
+        value={language}
+        onChange={(event) => setLanguage(event.target.value)}
+        aria-label={t('ভাষা')}
+        className="min-h-[42px] cursor-pointer bg-transparent pr-1 outline-none"
+      >
+        {LANGUAGE_OPTIONS.map((item) => <option key={item.id} value={item.id}>{item.native}</option>)}
+      </select>
+    </label>
+  );
+}
+
 export default function OnboardingGate({ children }) {
   const { pathname } = useLocation();
   const { settings, activePrefectures } = useContent();
@@ -144,6 +165,9 @@ export default function OnboardingGate({ children }) {
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[var(--bg)] px-3 py-5 md:px-6 md:py-7" id="main-content">
+      <div className="mx-auto mb-3 flex max-w-5xl justify-end">
+        <OnboardingLanguage />
+      </div>
       <div className="mx-auto mb-6 max-w-5xl rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm">
         <div className="grid grid-cols-3 gap-2">
           <Step number="1" label="গন্তব্য" active={choosing} done={!choosing} />

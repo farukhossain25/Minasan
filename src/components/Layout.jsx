@@ -2,15 +2,18 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { createPortal } from 'react-dom';
 import {
-  ArrowUpRight, BookOpen, ChevronRight, ClipboardCheck, Facebook, Headphones,
-  Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun,
-  Trophy, User, Volume2, VolumeX, LibraryBig, Menu, X, Layers3, BookMarked, WifiOff, Download,
+  ArrowUpRight, BookOpen, ChevronDown, ChevronRight, ClipboardCheck, Facebook, Globe2, Headphones,
+  Home, Languages, LogIn, LogOut, MapPin, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun,
+  Trophy, User, UserRound, Volume2, VolumeX, LibraryBig, Menu, X, Layers3, BookMarked, WifiOff, Download,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { useProfile } from '../context/ProfileContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { useSpeech } from '../context/SpeechContext';
 import { KanjiToggle } from './KanaText';
 import { cn } from '../lib/utils';
 import { useInstallPrompt, useOnlineStatus } from '../lib/pwa';
+import { LANGUAGE_OPTIONS } from '../i18n/translations';
 
 const NAV = [
   { to: (level) => `/learn/${level}/1`, match: '/learn', jp: 'たんご', bn: 'লেসন', icon: LibraryBig, prefetch: () => import('../pages/LevelWords') },
@@ -48,7 +51,8 @@ function PageLoader() {
 }
 
 export default function Layout() {
-  const { progress, user, toggleTheme, setAutoRead } = useProgress();
+  const { progress, toggleTheme, setAutoRead } = useProgress();
+  const { language, setLanguage, t } = useLanguage();
   const online = useOnlineStatus();
   const installPrompt = useInstallPrompt();
   const { player, pause, resume, next, prev, cycleSpeed, stop } = useSpeech();
@@ -86,7 +90,7 @@ export default function Layout() {
               <span className="jp">み</span>
               <span className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)] bg-success" />
             </span>
-            <span className="min-w-0">
+            <span className="hidden min-w-0 sm:block">
               <span className="flex items-center gap-2">
                 <span className="truncate text-base font-extrabold leading-tight tracking-tight md:text-lg">মিনাসান</span>
                 <span className="badge badge-accent !min-h-[22px] !px-2 !py-0 !text-[9px]">{level}</span>
@@ -112,13 +116,11 @@ export default function Layout() {
               {progress.autoRead ? <Volume2 size={18} /> : <VolumeX size={18} />}
               {progress.autoRead && <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-success" />}
             </button>
-            <button className="icon-btn !h-11 !w-11" onClick={toggleTheme} aria-label={progress.theme === 'dark' ? 'লাইট থিম' : 'ডার্ক থিম'} title="ライト / ダーク">
+            <LanguageSelect language={language} setLanguage={setLanguage} t={t} />
+            <button className="icon-btn !h-11 !w-11" onClick={toggleTheme} aria-label={progress.theme === 'dark' ? t('লাইট থিম') : t('ডার্ক থিম')} title="ライト / ダーク">
               {progress.theme === 'dark' ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <NavLink to="/auth" className={cn('icon-btn relative !hidden !h-11 !w-11 sm:!inline-flex', user && 'text-success')} aria-label={user ? 'আমার অ্যাকাউন্ট' : 'লগইন বা সাইন আপ'} title="アカウント ・ অ্যাকাউন্ট">
-              <User size={18} />
-              <span className={cn('absolute bottom-1 right-1 h-2 w-2 rounded-full border border-[var(--surface)]', user ? 'bg-success' : 'bg-accent-fill')} />
-            </NavLink>
+            <ProfileMenu t={t} />
           </div>
         </div>
       </header>
@@ -221,8 +223,111 @@ export default function Layout() {
   );
 }
 
+
+function LanguageSelect({ language, setLanguage, t }) {
+  return (
+    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] subtext sm:w-auto" title={t('ভাষা')}>
+      <Globe2 size={17} className="pointer-events-none absolute left-3" aria-hidden="true" />
+      <select
+        value={language}
+        onChange={(event) => setLanguage(event.target.value)}
+        aria-label={t('ভাষা')}
+        className="h-11 w-11 cursor-pointer appearance-none rounded-xl bg-transparent pl-9 pr-1 text-transparent outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:w-auto sm:py-0 sm:pl-9 sm:pr-7 sm:text-sm sm:font-extrabold sm:text-[var(--text)]"
+      >
+        {LANGUAGE_OPTIONS.map((item) => <option key={item.id} value={item.id}>{item.native}</option>)}
+      </select>
+      <ChevronDown size={13} className="pointer-events-none absolute right-2 hidden sm:block" aria-hidden="true" />
+    </span>
+  );
+}
+
+function ProfileMenu({ t }) {
+  const { user, signOut } = useProgress();
+  const { displayName, avatarUrl } = useProfile();
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+  const buttonRef = useRef(null);
+  const name = displayName || t('শিক্ষার্থী');
+  const email = typeof user?.email === 'string' ? user.email : '';
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointer = (event) => { if (!rootRef.current?.contains(event.target)) setOpen(false); };
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+        buttonRef.current?.focus();
+      }
+    };
+    document.addEventListener('pointerdown', onPointer);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onPointer);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
+
+  return (
+    <div ref={rootRef} className="relative">
+      <button
+        ref={buttonRef}
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t('আমার প্রোফাইল')}
+        className="flex h-11 min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-1 transition hover:border-[var(--line)] hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+      >
+        <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-visible rounded-full bg-accent-fill text-sm font-extrabold text-white">
+          {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : name.charAt(0).toUpperCase()}
+          <span className={cn('absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full border-2 border-[var(--surface)]', user ? 'bg-success' : 'bg-warning')} />
+        </span>
+        <span className="hidden min-w-0 text-left md:block">
+          <span data-no-translate className="block max-w-[110px] truncate text-xs font-extrabold">{name}</span>
+          <span data-no-translate className="subtext block max-w-[110px] truncate text-[9px]">{user ? email : t('প্রোফাইল')}</span>
+        </span>
+        <ChevronDown size={14} className={cn('hidden subtext transition md:block', open && 'rotate-180')} />
+      </button>
+
+      {open && (
+        <div role="menu" aria-label={t('আমার প্রোফাইল')} className="absolute right-0 top-[calc(100%+8px)] z-[70] w-[min(calc(100vw-1.5rem),310px)] overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface)] shadow-dialog">
+          <div className="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--surface-subtle)] p-4">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-fill font-extrabold text-white">
+              {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : name.charAt(0).toUpperCase()}
+            </span>
+            <span className="min-w-0">
+              <span data-no-translate className="block truncate text-sm font-extrabold">{name}</span>
+              <span data-no-translate className="subtext block truncate text-[11px]">{email || t('লগইন ছাড়া এই প্রোফাইল শুধু এই ডিভাইসে থাকবে')}</span>
+            </span>
+          </div>
+          <div className="p-2">
+            <NavLink to="/profile" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+              <UserRound size={18} /> {t('আমার প্রোফাইল')}
+            </NavLink>
+            <NavLink to="/profile#destination" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+              <MapPin size={18} /> {t('গন্তব্য বদলাও')}
+            </NavLink>
+            <div className="my-1 border-t border-[var(--line)]" />
+            {user ? (
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); signOut(); }} className="flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-[var(--danger)] transition hover:bg-[var(--surface-subtle)]">
+                <LogOut size={18} /> {t('লগআউট')}
+              </button>
+            ) : (
+              <NavLink to="/auth" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+                <LogIn size={18} /> {t('লগইন বা সাইন আপ')}
+              </NavLink>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, installPrompt }) {
   const { progress, setAutoRead, toggleTheme } = useProgress();
+  const { language, setLanguage, t } = useLanguage();
   const panelRef = useRef(null);
   const closeRef = useRef(null);
 
@@ -373,11 +478,21 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
           >
             {progress.theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             <span className="min-w-0 flex-1">
-              <span className="block text-sm font-extrabold">{progress.theme === 'dark' ? 'লাইট থিম' : 'ডার্ক থিম'}</span>
+              <span className="block text-sm font-extrabold">{progress.theme === 'dark' ? t('লাইট থিম') : t('ডার্ক থিম')}</span>
               <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">ライト / ダーク</span>
             </span>
           </button>
-          {renderLink({ to: () => '/auth', match: '/auth', jp: 'アカウント', bn: 'লগইন ও অ্যাকাউন্ট', icon: User })}
+          <label className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+            <Globe2 size={20} className="shrink-0" />
+            <span className="min-w-0 flex-1">
+              <span className="block text-sm font-extrabold">{t('ভাষা')}</span>
+              <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">げんご</span>
+            </span>
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t('ভাষা নির্বাচন করো')} className="min-h-[44px] max-w-[118px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-extrabold text-[var(--text)]">
+              {LANGUAGE_OPTIONS.map((item) => <option key={item.id} value={item.id}>{item.native}</option>)}
+            </select>
+          </label>
+          {renderLink({ to: () => '/profile', match: '/profile', jp: 'プロフィール', bn: t('আমার প্রোফাইল'), icon: UserRound })}
         </div>
       </section>
     </div>,

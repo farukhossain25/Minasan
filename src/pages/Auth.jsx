@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Cloud, LogIn, LogOut, Mail, ShieldCheck, User, UserCheck } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
+import { useProfile } from '../context/ProfileContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { supabaseConfigError } from '../lib/supabase';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 
@@ -17,15 +19,15 @@ function friendlyAuthError(error, provider = 'email') {
 
 export default function Auth() {
   const { user, authReady, supabaseEnabled, syncStatus, signInWithEmail, signInWithGoogle, signOut } = useProgress();
+  const { displayName: profileName, avatarUrl: profileAvatar } = useProfile();
+  const { t } = useLanguage();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const rawAvatar = user?.user_metadata?.avatar_url;
-  const avatar = typeof rawAvatar === 'string' && /^https:\/\//i.test(rawAvatar) ? rawAvatar : null;
-  const rawName = user?.user_metadata?.full_name || user?.user_metadata?.name;
   const accountEmail = typeof user?.email === 'string' ? user.email : '';
-  const displayName = (typeof rawName === 'string' && rawName.trim()) || accountEmail.split('@')[0] || 'শিক্ষার্থী';
+  const avatar = profileAvatar || null;
+  const displayName = profileName || accountEmail.split('@')[0] || t('শিক্ষার্থী');
 
   const submit = async (e) => {
     e.preventDefault();
@@ -93,12 +95,15 @@ export default function Auth() {
               )}
               <div className="min-w-0">
                 <div className="font-extrabold">ログインちゅう ・ লগইন করা আছে</div>
-                <div className="truncate font-semibold">{displayName}</div>
-                <div className="subtext truncate text-xs">{accountEmail}</div>
+                <div data-no-translate className="truncate font-semibold">{displayName}</div>
+                <div data-no-translate className="subtext truncate text-xs">{accountEmail}</div>
               </div>
             </div>
             <div className="chip"><ShieldCheck size={14} className="text-success" /> {syncStatus === 'synced' ? 'সিঙ্ক হয়েছে' : syncStatus === 'syncing' ? 'সিঙ্ক হচ্ছে…' : syncStatus === 'error' ? 'সিঙ্ক সমস্যা' : 'লোকাল'}</div>
-            <NeuButton className="w-full" onClick={signOut}><LogOut size={17} /> ログアウト ・ লগআউট</NeuButton>
+            <div className="grid gap-2 sm:grid-cols-2">
+              <Link to="/profile" className="neu-btn inline-flex min-h-[44px] items-center justify-center gap-2 px-4 text-sm font-extrabold"><UserCheck size={17} /> আমার প্রোফাইল</Link>
+              <NeuButton onClick={signOut}><LogOut size={17} /> ログアウト ・ লগআউট</NeuButton>
+            </div>
           </div>
         ) : (
           <div className="space-y-5">
