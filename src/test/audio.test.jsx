@@ -54,7 +54,7 @@ describe('audio playback', () => {
   });
 
   it('does not let the first-tap audio unlock interrupt real narration', async () => {
-    vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([]);
+    vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([{ lang: 'en-US', name: 'English' }]);
     await renderApp('/lesson/N5/1');
 
     // The first touch unlocks mobile audio; the click then starts network TTS
@@ -85,29 +85,29 @@ describe('voice selection', () => {
     expect(utterance.voice?.name).toBe('Microsoft Nanami');
   });
 
-  it('does not use a known male voice when it is the only installed voice', async () => {
+  it('uses a male installed voice when it is the only available voice', async () => {
     vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([
       { lang: 'ja-JP', name: 'Microsoft Ichiro' },
     ]);
     await renderApp('/lesson/N5/1');
     fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-    expect(window.__audioInstances.some((audio) => String(audio.src).includes('translate'))).toBe(true);
+    expect(window.speechSynthesis.speak).toHaveBeenCalled();
+    expect(window.speechSynthesis.speak.mock.calls[0][0].voice?.name).toBe('Microsoft Ichiro');
   });
 
-  it('uses the network narrator for unknown voice names instead of risking a male voice', async () => {
+  it('uses an unfamiliar installed voice instead of leaving the learner in silence', async () => {
     vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([
       { lang: 'ja-JP', name: 'Microsoft Custom Voice' },
     ]);
     await renderApp('/lesson/N5/1');
     fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
-    expect(window.__audioInstances.some((audio) => String(audio.src).includes('translate'))).toBe(true);
+    expect(window.speechSynthesis.speak).toHaveBeenCalled();
+    expect(window.speechSynthesis.speak.mock.calls[0][0].voice?.name).toBe('Microsoft Custom Voice');
   });
 
-  it('never falls back to an arbitrary browser voice when all female narrators fail', async () => {
+  it('uses the browser default voice when network TTS fails', async () => {
     vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([
-      { lang: 'ja-JP', name: 'Microsoft Ichiro' },
+      { lang: 'en-US', name: 'English' },
     ]);
     await renderApp('/lesson/N5/1');
     fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
@@ -117,6 +117,7 @@ describe('voice selection', () => {
       for (let index = 0; index < 3; index += 1) audio.onerror?.();
       await new Promise((resolve) => setTimeout(resolve, 0));
     });
-    expect(window.speechSynthesis.speak).not.toHaveBeenCalled();
+    expect(window.speechSynthesis.speak).toHaveBeenCalled();
+    expect(window.speechSynthesis.speak.mock.calls[0][0].voice).toBeUndefined();
   });
 });
