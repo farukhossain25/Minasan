@@ -90,7 +90,7 @@ export default function Home() {
             </div>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-[11px] font-bold text-success lg:justify-start">
               <span className="flex items-center gap-1.5"><CheckCircle2 size={14} /> লগইন ছাড়াই শেখা যাবে</span>
-              <span className="flex items-center gap-1.5"><Volume2 size={14} /> নারী কণ্ঠের অডিও</span>
+              <span className="flex items-center gap-1.5"><Volume2 size={14} /> শব্দ ও উচ্চারণ শোনো</span>
             </div>
           </div>
 

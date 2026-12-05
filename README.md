@@ -33,7 +33,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
 - **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
 - **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
-- **Reliable female learner audio** — first-tap mobile audio unlock no longer interrupts narration; female voices are preferred and male/unknown direct voices are skipped, with resilient Japanese/Bangla TTS fallbacks; equivalent meanings are shortened to one spoken answer
+- **Reliable learner audio** — female voices are preferred, with installed male/unknown voices and the browser default available as fallbacks so playback is never blocked by voice gender; first-tap mobile audio unlock no longer interrupts narration, with resilient Japanese/Bangla TTS fallbacks and one meaning spoken for equivalent alternatives
 - **Distinctive minimal Home** — premium Japanese-inspired hero, focused N5/N4 study cards and a structured professional footer with study, practice and developer links
 - **Fast initial load and scrolling** — non-blocking fonts, lighter paint effects, route prefetch-on-intent, instantaneous route scrolling, and progressive 120-card vocabulary batches keep the full 2,692-word dataset searchable without mounting every card at once; route and Supabase chunks stay lazy-loaded
 - **SEO basics** — per-route title/description/canonical tags, Open Graph, JSON-LD, robots.txt, sitemap.xml and a crawlable no-script summary

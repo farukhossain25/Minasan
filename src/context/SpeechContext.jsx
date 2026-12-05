@@ -16,12 +16,12 @@ function isFemaleVoice(voice) {
   return FEMALE_VOICE_HINTS.some((hint) => name.includes(hint));
 }
 
-// Learner narration is female-only whenever the device exposes a recognised
-// female voice. Unknown/male voices are not used for direct speech: returning
-// null sends playback to the network narrator instead of risking a male voice.
+// Prefer a recognised female voice for learner narration, but never leave the
+// learner in silence just because the installed voice is male or has an
+// unfamiliar name. The first matching installed voice is a reliable fallback.
 function pickVoice(voices, prefix) {
   const matches = voices.filter((voice) => voice.lang?.toLowerCase().replace('_', '-').startsWith(prefix));
-  return matches.find(isFemaleVoice) || null;
+  return matches.find(isFemaleVoice) || matches[0] || null;
 }
 
 function clearHighlights() {
@@ -50,8 +50,6 @@ export function SpeechProvider({ children }) {
   const voicesRef = useRef([]);
   const audioJaRef = useRef(null);
   const audioBnRef = useRef(null);
-  const preferStreamJa = useRef(false);
-  const preferStreamBn = useRef(false);
   const rateRef = useRef(progress.speed || 1);
   const generationRef = useRef(0);
   const streamCancelRef = useRef(null);
@@ -72,7 +70,7 @@ export function SpeechProvider({ children }) {
     refresh();
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = refresh;
     // Voice lists are populated asynchronously in Chrome/Android. Refresh a
-    // few times as well so the first tap already knows about female voices.
+    // few times as well so the first tap already knows about installed voices.
     const voiceTimers = [250, 1000, 2500].map((delay) => setTimeout(refresh, delay));
 
     // Mobile browsers only allow audio after a real user gesture. Unlock the
@@ -166,7 +164,7 @@ export function SpeechProvider({ children }) {
         const play = audio.play();
         if (play?.catch) play.catch(next);
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => { if (audio.paused) next(); }, 5000);
+        timer = setTimeout(() => { if (audio.paused) next(); }, 3000);
       } catch {
         next();
       }
@@ -191,7 +189,6 @@ export function SpeechProvider({ children }) {
     let synthStarted = false;
     let fallbackTimer = null;
     const prefix = lang === 'ja' ? 'ja' : 'bn';
-    const preferStream = lang === 'ja' ? preferStreamJa : preferStreamBn;
     const synth = typeof window !== 'undefined' ? window.speechSynthesis : null;
     const supported = typeof window !== 'undefined'
       && 'speechSynthesis' in window
@@ -214,17 +211,16 @@ export function SpeechProvider({ children }) {
 
     const startSynth = () => {
       if (finished || synthStarted || !isCurrent() || !supported) { finish(); return; }
-      // Never fall back to the browser's arbitrary default voice: it can be
-      // male. Direct speech is allowed only with a recognised female voice.
+      // A male or differently named installed voice is still better than
+      // silence. If no voice is selected, the browser uses its own default.
       voice = voice || currentVoice();
-      if (!voice) { finish(); return; }
       synthStarted = true;
       try {
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
         utterance.rate = rateRef.current;
-        utterance.voice = voice;
-        utterance.pitch = 1.06;
+        if (voice) utterance.voice = voice;
+        utterance.pitch = 1;
         utterance.onstart = () => {
           if (!isCurrent()) return;
           started = true;
@@ -233,7 +229,7 @@ export function SpeechProvider({ children }) {
         utterance.onend = () => { if (isCurrent()) finish(); };
         utterance.onerror = () => {
           if (!isCurrent()) return;
-          if (!started) startStream();
+          if (!streamStarted) startStream();
           else finish();
         };
         // Keep the first call inside the click/tap task: iOS and several mobile
@@ -244,7 +240,8 @@ export function SpeechProvider({ children }) {
           if (!started) startStream();
         }, 1800);
       } catch {
-        startStream();
+        if (!streamStarted) startStream();
+        else finish();
       }
     };
 
@@ -257,27 +254,27 @@ export function SpeechProvider({ children }) {
       streamCancelRef.current = streamTTS(audio, text, lang, (success) => {
         if (!isCurrent() || finished) return;
         if (success) {
-          preferStream.current = true;
           finish();
         } else if (!synthStarted && supported) {
-          // Retry only through a verified female voice. Refresh the voice list
-          // first because Chrome may have populated it while TTS was loading.
+          // Network TTS is unavailable: use the installed/default device
+          // voice, even if it is male or has an unfamiliar name.
           voice = currentVoice();
-          if (voice) startSynth();
-          else finish();
+          startSynth();
         } else {
           finish();
         }
       });
     };
 
-    // A matching installed female voice is the most reliable. If the voice
-    // list is empty, contains only known male voices, or has no match for this
-    // language, try the network voice before the browser's default voice.
-    if (!supported || preferStream.current || !voice) {
-      startStream();
-    } else {
+    // Use an installed voice immediately when possible. If the voice list has
+    // not loaded yet, the browser default is still a useful gesture-safe
+    // fallback. When voices exist but none matches the language, try the
+    // network narrator first and keep device speech as the final fallback.
+    const voicesStillLoading = voicesRef.current.length === 0;
+    if (supported && (voice || voicesStillLoading)) {
       startSynth();
+    } else {
+      startStream();
     }
   }, [streamTTS]);
 

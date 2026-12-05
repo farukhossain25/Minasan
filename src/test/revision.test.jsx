@@ -51,7 +51,7 @@ describe('kana-first navigation revision', () => {
     expect(screen.getAllByRole('button', { name: /だい25か/ }).length).toBeGreaterThan(0);
     expect(screen.getByText('わたし')).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole('button', { name: /だい2か/ })[0]);
-    expect(screen.getByText('これ')).toBeInTheDocument();
+    expect(await screen.findByText('これ')).toBeInTheDocument();
   });
 
   it('shows kana first and can reveal the optional Kanji spelling', async () => {
