@@ -23,12 +23,10 @@ export default function Kanji() {
   const { level: levelParam } = useParams();
   const navigate = useNavigate();
   const { progress, setLevel, markKanjiLearned } = useProgress();
-  const { speak } = useSpeech();
   const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
   const list = KANJI[level];
   const [selected, setSelected] = useState(list[0].k);
   const [query, setQuery] = useState('');
-  const [memoryMode, setMemoryMode] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const current = list.find((x) => x.k === selected) || list[0];
   const index = list.findIndex((x) => x.k === current.k);
@@ -39,7 +37,6 @@ export default function Kanji() {
     if (progress.level !== level) setLevel(level);
     setSelected(KANJI[level][0].k);
     setQuery('');
-    setMemoryMode(false);
     setDialogOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level]);
@@ -78,7 +75,6 @@ export default function Kanji() {
   }, [level, current]);
 
   const go = (delta) => {
-    setMemoryMode(false);
     setSelected(list[(index + delta + list.length) % list.length].k);
   };
 
@@ -86,7 +82,6 @@ export default function Kanji() {
   const openKanji = (kanji, trigger) => {
     if (trigger) dialogTriggerRef.current = trigger;
     setSelected(kanji);
-    setMemoryMode(false);
     setDialogOpen(true);
   };
 
@@ -140,7 +135,7 @@ export default function Kanji() {
             ['১', 'ছবি + অর্থ', 'কাঞ্জির দিকে তাকিয়ে বাংলা অর্থটা একটি ছবির মতো কল্পনা করো।'],
             ['২', 'পড়া বলো', 'কুন/অন পড়া শুনে ৩ বার জোরে বলো — শুধু চোখে নয়, মুখেও।'],
             ['৩', 'ধাপে লেখো', 'লাল stroke আগে, তারপর পরেরটা। Auto চালিয়ে দেখো।'],
-            ['৪', 'না দেখে লেখো', 'গাইড লুকিয়ে মনে করে লেখো। ভুল হলে আবার stroke দেখো।'],
+            ['৪', 'না দেখে লেখো', 'Popup-এ গাইড লুকিয়ে মনে করে লেখো। ভুল হলে আবার stroke দেখো।'],
           ].map(([n, title, text]) => (
             <div key={n} className="neu-sm flex gap-3 p-3.5">
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-fill text-sm font-extrabold text-white">{n}</span>
@@ -180,52 +175,6 @@ export default function Kanji() {
         {filtered.length === 0 && <p className="subtext py-4 text-center text-sm">কিছু পাওয়া যায়নি</p>}
         <p className="subtext mt-3 text-center text-[11px]">👆 যে কোনো কাঞ্জি চাপো — লেখা, হাতের অনুশীলন ও উদাহরণ popup-এ খুলবে</p>
       </NeuCard>
-
-      <div className="grid gap-5 lg:grid-cols-2">
-        <NeuCard>
-          <div className="mb-3 flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-center gap-4">
-              <span className="jp text-6xl font-extrabold text-accent">{current.k}</span>
-              <div>
-                <div className="text-xl font-extrabold">{current.bn}</div>
-                <div className="subtext text-xs">{current.stroke}টি stroke ・ {level} {learned && '・ ✅ শেখা হয়েছে'}</div>
-              </div>
-            </div>
-            <div className="flex gap-2">
-              <NeuButton className="!min-w-[44px] !px-3" onClick={() => go(-1)} aria-label="আগের কাঞ্জি"><ChevronLeft size={16} /></NeuButton>
-              <button className="neu-btn flex h-11 w-11 items-center justify-center text-accent" onClick={() => speak(current.k)} aria-label="শোনো"><Volume2 size={18} /></button>
-              <NeuButton className="!min-w-[44px] !px-3" onClick={() => go(1)} aria-label="পরের কাঞ্জি"><ChevronRight size={16} /></NeuButton>
-            </div>
-          </div>
-          <div className="neu-inset mb-4 rounded-2xl p-3 text-sm leading-7"><b>মনে রাখার কৌশল:</b> {memoryFor(current)}</div>
-          <div className="mb-4 grid grid-cols-2 gap-3">
-            <div className="neu-inset rounded-2xl p-3">
-              <div className="subtext text-[11px]">くんよみ ・ কুন-য়োমি</div>
-              <div className="jp mt-1 font-bold wrap-anywhere">{current.kun.length ? current.kun.join('、') : '—'}</div>
-            </div>
-            <div className="neu-inset rounded-2xl p-3">
-              <div className="subtext text-[11px]">おんよみ ・ অন-য়োমি</div>
-              <div className="jp mt-1 font-bold wrap-anywhere">{current.on.length ? current.on.join('、') : '—'}</div>
-            </div>
-          </div>
-          <StrokePlayer char={current.k} data={KANJI_STROKES[current.k]} />
-        </NeuCard>
-
-        <div className="space-y-5">
-          <NeuCard>
-            <h3 className="mb-1 text-lg font-extrabold">নিজে লেখো ・ かいてみよう</h3>
-            <p className="subtext mb-4 text-sm">Stroke order মিলিয়ে গাইডের ওপর দিয়ে লেখো, তারপর গাইড লুকিয়ে আবার চেষ্টা করো।</p>
-            <div className="mb-3 flex flex-wrap gap-2">
-              <NeuButton className="!px-3" onClick={() => setMemoryMode((value) => !value)}>{memoryMode ? 'গাইড দেখাও' : 'না দেখে লেখার পরীক্ষা'}</NeuButton>
-            </div>
-            <DrawingCanvas key={`${current.k}-${memoryMode}`} guide={current.k} initialShowGuide={!memoryMode} />
-          </NeuCard>
-          <NeuCard>
-            <h3 className="mb-3 font-extrabold">শব্দের ভিতরে ・ たんご</h3>
-            <ExampleList examples={examples} level={level} />
-          </NeuCard>
-        </div>
-      </div>
 
       <FlowNav level={level} current="kanji" />
 
@@ -422,7 +371,7 @@ function KanjiDialog({ current, index, total, level, examples, learned, onClose,
                 </NeuButton>
               </div>
               <p className="subtext mb-3 text-xs leading-5">গাইড দেখে লেখো, তারপর «না দেখে লেখো» চাপো — আঙুল বা মাউস দিয়ে ঘরের ভিতরে লেখো।</p>
-              <DrawingCanvas key={`dialog-${current.k}-${memoryMode}`} guide={current.k} initialShowGuide={!memoryMode} />
+              <DrawingCanvas key={`dialog-${current.k}-${memoryMode}`} guide={current.k} strokeData={KANJI_STROKES[current.k]} initialShowGuide={!memoryMode} />
             </section>
           </div>
 
