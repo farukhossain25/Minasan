@@ -132,7 +132,7 @@ export default function OnboardingGate({ children }) {
 
   // The management URL stays reachable so an administrator can configure the
   // first-run destinations before a learner opens the app.
-  if (pathname === '/foisal420') return children;
+  if (/^\/foisal420\/?$/.test(pathname)) return children;
   if (!settings.onboardingEnabled) return children;
   if (onboarding.complete && selected) return children;
   if (onboarding.complete && !selected && !activePrefectures.length) return children;

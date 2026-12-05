@@ -8,6 +8,7 @@ import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
+import { filterHiddenLesson, visibleLessons } from '../lib/contentVisibility';
 import { cn, lessonFor, speakablePairs } from '../lib/utils';
 
 const SECTIONS = [
@@ -21,13 +22,14 @@ const SECTIONS = [
 
 export default function Textbook() {
   const params = useParams();
-  const { lessons: data } = useContent();
+  const { lessons: data, hiddenItems } = useContent();
+  const visibleData = useMemo(() => visibleLessons(data, hiddenItems), [data, hiddenItems]);
   const navigate = useNavigate();
   const { progress, setLevel, setBookLesson } = useProgress();
   const { speak, speakSeq } = useSpeech();
   const level = params.level || progress.level;
   const lessonNo = Number(params.n || progress.book?.[level] || 1);
-  const lesson = lessonFor(data, level, lessonNo);
+  const lesson = useMemo(() => filterHiddenLesson(lessonFor(visibleData, level, lessonNo), hiddenItems, level), [visibleData, level, lessonNo, hiddenItems]);
   const showRomaji = progress.script === 'romaji';
 
   useEffect(() => {
@@ -74,7 +76,7 @@ export default function Textbook() {
 
 
       <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
-        {data[level].map((l) => (
+        {visibleData[level].map((l) => (
           <button key={l.n} onClick={() => navigate(`/textbook/${level}/${l.n}`)} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold jp', l.n === lesson.n && 'pressed text-accent')}>{lessonKana(l.n)}</button>
         ))}
       </div>

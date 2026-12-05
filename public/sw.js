@@ -33,34 +33,42 @@ function cacheResponse(request, response) {
   return response;
 }
 
+// Vite and some static hosts send `Vary: Origin`. Module scripts are fetched
+// in CORS mode (with an Origin header), while install-time cache.addAll uses
+// no-cors requests. Ignoring Vary for same-origin entries lets the offline app
+// find the assets it just cached without weakening cross-origin isolation.
+function matchCached(request) {
+  return caches.match(request, { ignoreVary: true });
+}
+
 async function networkFirst(request) {
   try {
     const response = await fetch(request);
     return cacheResponse(request, response);
   } catch {
-    const cached = await caches.match(request);
-    return cached || caches.match('/index.html') || caches.match('/offline.html');
+    const cached = await matchCached(request);
+    return cached || matchCached('/index.html') || matchCached('/offline.html');
   }
 }
 
 async function cacheFirst(request) {
-  const cached = await caches.match(request);
+  const cached = await matchCached(request);
   if (cached) return cached;
   try {
     return cacheResponse(request, await fetch(request));
   } catch {
-    return caches.match('/offline.html');
+    return matchCached('/offline.html');
   }
 }
 
 async function staleWhileRevalidate(request, event) {
-  const cached = await caches.match(request);
+  const cached = await matchCached(request);
   const network = fetch(request).then((response) => cacheResponse(request, response)).catch(() => null);
   if (cached) {
     event.waitUntil(network);
     return cached;
   }
-  return network.then((response) => response || caches.match('/offline.html'));
+  return network.then((response) => response || matchCached('/offline.html'));
 }
 
 self.addEventListener('fetch', (event) => {

@@ -41,7 +41,7 @@ const SEO = [
   { test: (path) => path.startsWith('/cards'), title: 'জাপানি ফ্ল্যাশকার্ড | Minasan', description: 'N5 ও N4 জাপানি শব্দ ফ্ল্যাশকার্ডে মনে করো।' },
   { test: (path) => path.startsWith('/lesson/'), title: 'জাপানি লেসন — শব্দ, ব্যাকরণ ও কুইজ | Minasan', description: 'Minna no Nihongo লেসনের শব্দ, বাক্য, কথোপকথন ও অনুশীলন এক জায়গায়।' },
   { test: (path) => path.startsWith('/auth'), title: 'অ্যাকাউন্ট — Minasan', description: 'ঐচ্ছিক Google বা ইমেইল লগইনে প্রগ্রেস ক্লাউডে সংরক্ষণ করো। লগইন ছাড়াই সব পড়া যাবে।', noindex: true },
-  { test: (path) => path === '/foisal420', title: 'Minasan অ্যাডমিন', description: 'Minasan content administration', noindex: true },
+  { test: (path) => /^\/foisal420\/?$/.test(path), title: 'Minasan অ্যাডমিন', description: 'Minasan content administration', noindex: true },
 ];
 
 function routeSeo(pathname) {

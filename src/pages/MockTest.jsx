@@ -14,7 +14,7 @@ export default function MockTest() {
   const { level: levelParam } = useParams();
   const navigate = useNavigate();
   const { progress, setLevel } = useProgress();
-  const { lessons: data, kanji, settings, mockQuestions, hiddenItems } = useContent();
+  const { lessons: data, kana, kanji, settings, mockQuestions, hiddenItems } = useContent();
   const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
   const config = settings.mockTest;
   const [session, setSession] = useState(null);
@@ -36,6 +36,7 @@ export default function MockTest() {
       kanjiData: testKanji,
       customQuestions: mockQuestions,
       hiddenItems,
+      kanaData: kana,
     });
     setSession({
       id: `${Date.now()}-${questions.length}`,

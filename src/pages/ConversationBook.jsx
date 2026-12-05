@@ -7,6 +7,7 @@ import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { conversationItems } from '../lib/conversation';
+import { visibleLessons } from '../lib/contentVisibility';
 import { lessonKana } from '../lib/japanese';
 import { cn } from '../lib/utils';
 
@@ -23,7 +24,8 @@ function focusLine(el) {
 
 export default function ConversationBook() {
   const { level: levelParam } = useParams();
-  const { lessons: data } = useContent();
+  const { lessons: data, hiddenItems } = useContent();
+  const visibleData = useMemo(() => visibleLessons(data, hiddenItems), [data, hiddenItems]);
   const navigate = useNavigate();
   const { progress, setLevel, setAutoRead, toggleScript } = useProgress();
   const { speak, speakSeq, stop, player } = useSpeech();
@@ -36,8 +38,9 @@ export default function ConversationBook() {
   const bookModeRef = useRef(false);
   const autoAdvanceRef = useRef(false);
   const wasPlayingRef = useRef(false);
-  const lesson = data[level][lessonNo - 1] || data[level][0];
-  const lessonItems = useMemo(() => data[level], [level]);
+  const lessonItems = useMemo(() => visibleData[level] || [], [visibleData, level]);
+  const lessonIndex = Math.max(0, lessonItems.findIndex((item) => Number(item.n) === Number(lessonNo)));
+  const lesson = lessonItems[lessonIndex] || lessonItems[0];
   const showRomaji = progress.script === 'romaji';
 
   useEffect(() => {
@@ -58,12 +61,12 @@ export default function ConversationBook() {
     autoAdvanceRef.current = Boolean(progress.autoRead) && !all;
     setFinishedBook(false);
     setBookMode(all);
-    const items = conversationItems({ data, level, lessonNo, all, withBangla: audioBangla });
+    const items = conversationItems({ data: visibleData, level, lessonNo, all, withBangla: audioBangla });
     speakSeq(items, (item) => {
       if (all && item.lesson) setLessonNo(item.lesson);
       setTimeout(() => focusLine(item.el), all ? 160 : 80);
     });
-  }, [audioBangla, level, lessonNo, progress.autoRead, speakSeq]);
+  }, [audioBangla, level, lessonNo, progress.autoRead, speakSeq, visibleData]);
 
   useEffect(() => {
     if (!progress.autoRead || bookModeRef.current) return undefined;
@@ -90,14 +93,14 @@ export default function ConversationBook() {
     if (!wasPlayingRef.current) return undefined;
     wasPlayingRef.current = false;
     if (!autoAdvanceRef.current || bookModeRef.current || !progress.autoRead) return undefined;
-    if (lessonNo >= lessonItems.length) {
+    if (lessonIndex >= lessonItems.length - 1) {
       autoAdvanceRef.current = false;
       setFinishedBook(true);
       return undefined;
     }
-    const timer = setTimeout(() => setLessonNo((n) => Math.min(lessonItems.length, n + 1)), 800);
+    const timer = setTimeout(() => setLessonNo(lessonItems[lessonIndex + 1].n), 800);
     return () => clearTimeout(timer);
-  }, [player.visible, progress.autoRead, lessonNo, lessonItems.length]);
+  }, [player.visible, progress.autoRead, lessonIndex, lessonItems]);
 
   const chooseLesson = (n) => {
     stop();
@@ -139,7 +142,7 @@ export default function ConversationBook() {
       <SectionTitle
         jp="かいのれんしゅうちょう"
         bn="কথোপকথনের বই ・ かいわ"
-        sub={`Minna no Nihongo-র ${level === 'N5' ? 'しょきゅうⅠ' : 'しょきゅうⅡ'} ・ ২৫টি かいわ ・ かな + Romaji + বাংলা`}
+        sub={`Minna no Nihongo-র ${level === 'N5' ? 'しょきゅうⅠ' : 'しょきゅうⅡ'} ・ ${lessonItems.length.toLocaleString('bn-BD')}টি かいわ ・ かな + Romaji + বাংলা`}
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
@@ -238,10 +241,10 @@ export default function ConversationBook() {
         <NeuCard className="!p-5 md:!p-7">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[var(--line)] pb-4">
             <div>
-              <div className="jp text-sm font-bold text-accent">{lessonKana(lesson.n)} ・ {level}</div>
-              <h2 className="mt-1 text-2xl font-extrabold"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h2>
-              <div className="romaji mt-1">{lesson.jr}</div>
-              <p className="subtext mt-2 text-sm">{lesson.tb}</p>
+              <div className="jp text-sm font-bold text-accent">{lesson ? lessonKana(lesson.n) : '—'} ・ {level}</div>
+              <h2 className="mt-1 text-2xl font-extrabold">{lesson ? <KanaText jp={lesson.jp} romaji={lesson.jr} /> : 'কথোপকথন নেই'}</h2>
+              <div className="romaji mt-1">{lesson?.jr}</div>
+              <p className="subtext mt-2 text-sm">{lesson?.tb}</p>
             </div>
             <button className="neu-btn flex h-12 w-12 shrink-0 items-center justify-center text-accent" onClick={() => start(false)} aria-label="হেডফোনে এই かいわ শোনো">
               <Headphones size={21} />
@@ -249,7 +252,8 @@ export default function ConversationBook() {
           </div>
 
           <div className="mt-5 space-y-3">
-            {lesson.d.map((line, index) => (
+            {!lesson && <p className="subtext py-8 text-center text-sm">এই লেভেলে কোনো কথোপকথন নেই। অ্যাডমিন প্যানেল থেকে লেসন যোগ করো।</p>}
+          {lesson?.d.map((line, index) => (
               <div key={index} data-seq={`d${index}`} className="neu-sm flex items-start gap-3 p-4 transition">
                 <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', index % 2 === 0 ? 'bg-accent-fill' : 'bg-success-fill')}>
                   {index % 2 === 0 ? 'A' : 'B'}
@@ -267,9 +271,9 @@ export default function ConversationBook() {
           </div>
 
           <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[var(--line)] pt-5">
-            <NeuButton onClick={() => chooseLesson(lessonNo - 1)} disabled={lessonNo <= 1}><ChevronLeft size={17} /> আগের かいわ</NeuButton>
+            <NeuButton onClick={() => chooseLesson(lessonItems[lessonIndex - 1]?.n)} disabled={lessonIndex <= 0}><ChevronLeft size={17} /> আগের かいわ</NeuButton>
             <NeuButton className="!bg-accent-fill !text-white" onClick={() => start(false)}><Headphones size={16} /> আবার শোনো</NeuButton>
-            <NeuButton onClick={() => chooseLesson(lessonNo + 1)} disabled={lessonNo >= 25}>পরের かいわ <ChevronRight size={17} /></NeuButton>
+            <NeuButton onClick={() => chooseLesson(lessonItems[lessonIndex + 1]?.n)} disabled={lessonIndex < 0 || lessonIndex >= lessonItems.length - 1}>পরের かいわ <ChevronRight size={17} /></NeuButton>
           </div>
         </NeuCard>
       </div>

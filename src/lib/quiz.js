@@ -162,9 +162,9 @@ function makeKanaQuestion(script, pool, entry, rng, index, difficulty) {
   };
 }
 
-export function buildKanaQuestions({ count = 4, rng = Math.random, difficulty = 'standard', hiddenItems = [] } = {}) {
-  const hiragana = HIRAGANA.filter(([kana]) => !isContentHidden(hiddenItems, 'ALL', 'kana', 'h', kana));
-  const katakana = KATAKANA.filter(([kana]) => !isContentHidden(hiddenItems, 'ALL', 'kana', 'k', kana));
+export function buildKanaQuestions({ count = 4, rng = Math.random, difficulty = 'standard', hiddenItems = [], kanaData = { h: HIRAGANA, k: KATAKANA } } = {}) {
+  const hiragana = (kanaData.h || []).filter(([kana]) => !isContentHidden(hiddenItems, 'ALL', 'kana', 'h', kana));
+  const katakana = (kanaData.k || []).filter(([kana]) => !isContentHidden(hiddenItems, 'ALL', 'kana', 'k', kana));
   const hiraganaCount = Math.ceil(count / 2);
   const katakanaCount = Math.floor(count / 2);
   const picked = [
@@ -285,6 +285,7 @@ export function buildMockTest({
   kanjiData = KANJI,
   customQuestions = [],
   hiddenItems = [],
+  kanaData,
 }) {
   const total = Math.max(4, Math.min(100, Math.floor(Number(count)) || 25));
   let kanaCount;
@@ -308,7 +309,7 @@ export function buildMockTest({
   }
 
   const generated = [
-    ...buildKanaQuestions({ count: kanaCount, rng, difficulty, hiddenItems }),
+    ...buildKanaQuestions({ count: kanaCount, rng, difficulty, hiddenItems, ...(kanaData ? { kanaData } : {}) }),
     ...buildKanjiQuestions({ level, count: kanjiCount, rng, difficulty, kanjiData }),
     ...buildVocabQuestions({ level, data, count: vocabCount, rng, difficulty }),
     ...buildLessonQuestions({ level, data, count: grammarCount, rng, difficulty }),

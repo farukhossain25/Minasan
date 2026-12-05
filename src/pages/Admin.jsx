@@ -10,7 +10,6 @@ import { getSupabase } from '../lib/supabase';
 import { useOnlineStatus } from '../lib/pwa';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import JapanScene3D from '../components/JapanScene3D';
-import { HIRAGANA, KATAKANA } from '../data/kana';
 import { cn } from '../lib/utils';
 
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -21,6 +20,7 @@ const TABS = [
   { id: 'mock', label: 'মক টেস্ট', jp: 'もぎしけん', icon: FileText },
   { id: 'questions', label: 'প্রশ্ন ব্যাংক', jp: 'もんだい', icon: BookOpen },
   { id: 'lessons', label: 'লেসন ও শব্দ', jp: 'レッスン', icon: BookOpen },
+  { id: 'kana', label: 'কানা', jp: 'かな', icon: FileText },
   { id: 'kanji', label: 'কাঞ্জি', jp: 'かんじ', icon: FileText },
   { id: 'visibility', label: 'কনটেন্ট দৃশ্যমানতা', jp: 'ひょうじ', icon: Eye },
   { id: 'settings', label: 'সাইট সেটিংস', jp: 'せってい', icon: Settings },
@@ -117,7 +117,7 @@ const CONTENT_COLLECTIONS = [
 ];
 
 function VisibilityEditor({ notify }) {
-  const { lessons, kanji, hiddenItems, saveDocument } = useContent();
+  const { lessons, kana, kanji, hiddenItems, saveDocument } = useContent();
   const [draft, setDraft] = useDraft(hiddenItems);
   const [level, setLevel] = useState('N5');
   const [collection, setCollection] = useState('vocab');
@@ -139,8 +139,8 @@ function VisibilityEditor({ notify }) {
   }).filter((item) => !query.trim() || `${item.title} ${item.sub}`.toLowerCase().includes(query.trim().toLowerCase()));
   const kanjiList = (kanji[level] || []).filter((item) => !query.trim() || `${item.k} ${item.bn} ${item.on?.join(' ')} ${item.kun?.join(' ')}`.toLowerCase().includes(query.trim().toLowerCase()));
   const kanaItems = [
-    ...HIRAGANA.map(([kana, romaji]) => ({ id: contentId('ALL', 'kana', 'h', kana), title: `ひらがな ${kana}`, sub: romaji })),
-    ...KATAKANA.map(([kana, romaji]) => ({ id: contentId('ALL', 'kana', 'k', kana), title: `カタカナ ${kana}`, sub: romaji })),
+    ...(kana.h || []).map(([kana, romaji]) => ({ id: contentId('ALL', 'kana', 'h', kana), title: `ひらがな ${kana}`, sub: romaji })),
+    ...(kana.k || []).map(([kana, romaji]) => ({ id: contentId('ALL', 'kana', 'k', kana), title: `カタカナ ${kana}`, sub: romaji })),
   ].filter((item) => !query.trim() || `${item.title} ${item.sub}`.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div className="space-y-4">
@@ -174,7 +174,7 @@ function VisibilityEditor({ notify }) {
             return <VisibilityRow key={id} item={{ id, title: `${item.k} ・ ${item.bn}`, sub: [...(item.on || []), ...(item.kun || [])].join(' ・ ') }} hidden={draft.includes(id)} onToggle={() => toggle(id)} />;
           })}
           {!['kana', 'kanji'].includes(collection) && lessonItems.map((item) => <VisibilityRow key={item.id} item={item} hidden={draft.includes(item.id)} onToggle={() => toggle(item.id)} />)}
-          {!lessonItems.length && !kanjiList.length && !kanaItems.length && <p className="subtext text-sm">এই ফিল্টারে কোনো কনটেন্ট নেই।</p>}
+          {((collection === 'kana' && !kanaItems.length) || (collection === 'kanji' && !kanjiList.length) || (!['kana', 'kanji'].includes(collection) && !lessonItems.length)) && <p className="subtext text-sm">এই ফিল্টারে কোনো কনটেন্ট নেই।</p>}
         </div>
       </NeuCard>
       <SaveRow onClick={save} busy={busy} label="দৃশ্যমানতা সংরক্ষণ" />
@@ -597,6 +597,69 @@ function LessonsEditor({ notify }) {
   );
 }
 
+function KanaEditor({ notify }) {
+  const { kana, saveDocument } = useContent();
+  const [draft, setDraft] = useDraft(kana);
+  const [script, setScript] = useState('h');
+  const [busy, setBusy] = useState(false);
+  const list = draft[script] || [];
+  const update = (index, field, value) => setDraft((current) => ({
+    ...current,
+    [script]: current[script].map((entry, i) => (i === index ? (field === 0 ? [value, entry[1]] : [entry[0], value]) : entry)),
+  }));
+  const add = () => setDraft((current) => ({ ...current, [script]: [...current[script], ['', '']] }));
+  const remove = (index) => setDraft((current) => ({ ...current, [script]: current[script].filter((_, i) => i !== index) }));
+  const save = async () => {
+    const entries = list.map(([char, romaji]) => [char.trim(), romaji.trim()]);
+    if (entries.some(([char, romaji]) => !char || !romaji)) {
+      notify('প্রতিটি কানা সারিতে অক্ষর ও Romaji দিতে হবে।', true);
+      return;
+    }
+    if (new Set(entries.map(([char]) => char)).size !== entries.length) {
+      notify('একই কানা অক্ষর দুবার আছে। একটি মুছে বা বদলে আবার সংরক্ষণ করো।', true);
+      return;
+    }
+    setBusy(true);
+    const result = await saveDocument('kana', { ...draft, [script]: entries });
+    setBusy(false);
+    notify(result.warning || 'কানা কনটেন্ট সংরক্ষিত হয়েছে।', Boolean(result.warning));
+  };
+  return (
+    <div className="space-y-4">
+      <NeuCard>
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 className="text-xl font-extrabold">কানা ম্যানেজার</h2>
+            <p className="subtext mt-1 text-sm">হিরাগানা/কাতাকানা অক্ষর ও Romaji যোগ, সম্পাদনা ও মুছে ফেলো। Standard অক্ষরের stroke ও অনুশীলন data সংরক্ষিত থাকে।</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {['h', 'k'].map((item) => (
+              <NeuButton key={item} active={script === item} onClick={() => setScript(item)}>{item === 'h' ? 'হিরাগানা' : 'কাতাকানা'}</NeuButton>
+            ))}
+            <NeuButton onClick={add}><Plus size={16} /> কানা</NeuButton>
+          </div>
+        </div>
+        <p className="subtext mt-3 text-xs">মোট {list.length}টি অক্ষর</p>
+      </NeuCard>
+
+      <NeuCard>
+        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+          {list.map(([char, romaji], index) => (
+            <div key={`${script}-${index}`} className="flex min-w-0 items-end gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface-subtle)] p-3">
+              <div className="jp flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[13px] bg-accent/10 text-2xl font-extrabold text-accent">{char || '?'}</div>
+              <TextField label="অক্ষর" value={char} onChange={(value) => update(index, 0, value)} />
+              <TextField label="Romaji" value={romaji} onChange={(value) => update(index, 1, value)} />
+              <NeuButton className="!h-11 !w-11 !shrink-0 !px-0 !text-[var(--danger)]" onClick={() => remove(index)} aria-label={`${char || 'নতুন'} কানা মুছে ফেলো`}><Trash2 size={15} /></NeuButton>
+            </div>
+          ))}
+        </div>
+        {!list.length && <p className="subtext py-5 text-center text-sm">এই তালিকায় কোনো কানা নেই। «কানা» চাপে নতুন যোগ করো।</p>}
+      </NeuCard>
+      <SaveRow onClick={save} busy={busy} label="কানা পরিবর্তন সংরক্ষণ" />
+    </div>
+  );
+}
+
 function KanjiEditor({ notify }) {
   const { kanji, saveDocument } = useContent();
   const [draft, setDraft] = useDraft(kanji);
@@ -722,6 +785,7 @@ function DataManager({ notify }) {
             ['prefectures', 'গন্তব্য'],
             ['mock_questions', 'প্রশ্ন ব্যাংক'],
             ['lessons', 'লেসন'],
+            ['kana', 'কানা'],
             ['kanji', 'কাঞ্জি'],
           ].map(([key, label]) => (
             <NeuButton key={key} onClick={async () => { await resetDocument(key); notify(`${label} রিসেট হয়েছে।`); }}><RotateCcw size={15} /> {label}</NeuButton>
@@ -734,12 +798,13 @@ function DataManager({ notify }) {
 }
 
 function Overview({ setTab }) {
-  const { lessons, kanji, prefectures, settings, mockQuestions, source } = useContent();
+  const { lessons, kana, kanji, prefectures, settings, mockQuestions, source } = useContent();
   const online = useOnlineStatus();
   const words = [...(lessons.N5 || []), ...(lessons.N4 || [])].reduce((sum, lesson) => sum + (lesson.v?.length || 0), 0);
   const stats = [
     ['লেসন', (lessons.N5?.length || 0) + (lessons.N4?.length || 0)],
     ['শব্দ', words],
+    ['কানা', (kana.h?.length || 0) + (kana.k?.length || 0)],
     ['কাঞ্জি', (kanji.N5?.length || 0) + (kanji.N4?.length || 0)],
     ['গন্তব্য', prefectures.length],
     ['কাস্টম প্রশ্ন', mockQuestions.length],
@@ -755,7 +820,7 @@ function Overview({ setTab }) {
           </div>
           <span className="badge"><span className={cn('h-2 w-2 rounded-full', online ? 'bg-success' : 'bg-warning')} /> {online ? <Wifi size={13} /> : <WifiOff size={13} />} {online ? 'Online' : 'Offline mode'}</span>
         </div>
-        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
+        <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {stats.map(([label, value]) => (
             <div key={label} className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 text-center">
               <div className="text-2xl font-extrabold text-accent">{Number(value).toLocaleString('bn-BD')}</div>
@@ -827,6 +892,7 @@ export default function Admin() {
           {tab === 'mock' && <SettingsEditor notify={notify} />}
           {tab === 'questions' && <QuestionBankEditor notify={notify} />}
           {tab === 'lessons' && <LessonsEditor notify={notify} />}
+          {tab === 'kana' && <KanaEditor notify={notify} />}
           {tab === 'kanji' && <KanjiEditor notify={notify} />}
           {tab === 'visibility' && <VisibilityEditor notify={notify} />}
           {tab === 'settings' && <SettingsEditor notify={notify} />}

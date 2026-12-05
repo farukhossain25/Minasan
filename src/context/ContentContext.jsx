@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { N5, N4 } from '../data/lessons';
 import { KANJI } from '../data/kanji';
+import { HIRAGANA, KATAKANA } from '../data/kana';
 import { getSupabase, supabaseEnabled } from '../lib/supabase';
 import { contentId, filterHiddenLesson, isContentHidden } from '../lib/contentVisibility';
 
@@ -51,11 +52,14 @@ export const DEFAULT_SETTINGS = {
   },
 };
 
-const DOCUMENT_KEYS = ['lessons', 'kanji', 'prefectures', 'settings', 'mock_questions', 'hidden_content'];
+const DOCUMENT_KEYS = ['lessons', 'kana', 'kanji', 'prefectures', 'settings', 'mock_questions', 'hidden_content'];
 const ContentContext = createContext(null);
+
+const DEFAULT_KANA = { h: HIRAGANA, k: KATAKANA };
 
 const bundled = {
   lessons: { N5, N4 },
+  kana: DEFAULT_KANA,
   kanji: KANJI,
   prefectures: DEFAULT_PREFECTURES,
   settings: DEFAULT_SETTINGS,
@@ -100,6 +104,26 @@ function validLessons(value) {
       d: Array.isArray(lesson.d) ? lesson.d.filter((row) => Array.isArray(row)) : [],
       q: Array.isArray(lesson.q) ? lesson.q.filter((row) => Array.isArray(row) && Array.isArray(row[1])) : [],
     }));
+  }
+  return found ? result : null;
+}
+
+export function validKana(value) {
+  if (!plainObject(value)) return null;
+  const result = {};
+  let found = false;
+  for (const script of ['h', 'k']) {
+    if (!Array.isArray(value[script])) continue;
+    found = true;
+    const seen = new Set();
+    result[script] = value[script]
+      .filter((entry) => Array.isArray(entry) && typeof entry[0] === 'string' && entry[0].trim())
+      .map((entry) => [entry[0].trim(), String(entry[1] || '').trim()])
+      .filter(([char]) => {
+        if (seen.has(char)) return false;
+        seen.add(char);
+        return true;
+      });
   }
   return found ? result : null;
 }
@@ -214,6 +238,7 @@ export function validHiddenItems(value) {
 
 function applyDocuments(documents) {
   const lessons = validLessons(documents?.lessons);
+  const kana = validKana(documents?.kana);
   const kanji = validKanji(documents?.kanji);
   const prefectures = validPrefectures(documents?.prefectures);
   const settings = validSettings(documents?.settings);
@@ -223,6 +248,10 @@ function applyDocuments(documents) {
     lessons: {
       N5: lessons?.N5 ?? N5,
       N4: lessons?.N4 ?? N4,
+    },
+    kana: {
+      h: kana?.h ?? HIRAGANA,
+      k: kana?.k ?? KATAKANA,
     },
     kanji: {
       N5: kanji?.N5 ?? KANJI.N5,
@@ -237,6 +266,7 @@ function applyDocuments(documents) {
 
 function normalizeDocument(key, value) {
   if (key === 'lessons') return validLessons(value);
+  if (key === 'kana') return validKana(value);
   if (key === 'kanji') return validKanji(value);
   if (key === 'prefectures') return validPrefectures(value);
   if (key === 'settings') return validSettings(value);

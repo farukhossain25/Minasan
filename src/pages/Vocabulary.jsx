@@ -8,6 +8,7 @@ import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { lessonKana, wordKana } from '../lib/japanese';
+import { visibleLessons } from '../lib/contentVisibility';
 import { allWords, cn, hasWordMark, legacyWordKey, wordKey } from '../lib/utils';
 
 
@@ -32,12 +33,13 @@ function letterOf(item) {
 
 export default function Vocabulary() {
   const { level: levelParam } = useParams();
-  const { lessons: data } = useContent();
-  const ALL_WORDS = useMemo(() => allWords(data).map(indexWord), [data]);
+  const { lessons: data, hiddenItems } = useContent();
+  const visibleData = useMemo(() => visibleLessons(data, hiddenItems), [data, hiddenItems]);
+  const ALL_WORDS = useMemo(() => allWords(visibleData).map(indexWord), [visibleData]);
   const LEVEL_WORDS = useMemo(() => ({
-    N5: (data.N5 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N5', lesson: lesson.n }))),
-    N4: (data.N4 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N4', lesson: lesson.n }))),
-  }), [data]);
+    N5: (visibleData.N5 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N5', lesson: lesson.n }))),
+    N4: (visibleData.N4 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N4', lesson: lesson.n }))),
+  }), [visibleData]);
   const navigate = useNavigate();
   const routeLevel = ['N5', 'N4'].includes(levelParam) ? levelParam : null;
   const { progress, setLevel: setGlobalLevel, toggleFav, toggleScript } = useProgress();
@@ -172,7 +174,7 @@ export default function Vocabulary() {
         {level !== 'all' && (
           <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
             <button onClick={() => setLesson('all')} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold', lesson === 'all' && 'pressed text-accent')}>সব লেসন</button>
-            {data[level].map((item) => (
+            {visibleData[level].map((item) => (
               <button key={item.n} onClick={() => setLesson(String(item.n))} className={cn('neu-btn shrink-0 px-3.5 py-2 text-xs font-extrabold jp', Number(lesson) === item.n && 'pressed text-accent')}>
                 {lessonKana(item.n)} <span className="subtext">({item.v.length})</span>
               </button>

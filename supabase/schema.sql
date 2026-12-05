@@ -72,7 +72,7 @@ create table if not exists public.content_documents (
 
 alter table public.content_documents drop constraint if exists content_documents_key_allowed;
 alter table public.content_documents add constraint content_documents_key_allowed
-  check (key in ('lessons', 'kanji', 'prefectures', 'settings', 'mock_questions', 'hidden_content'));
+  check (key in ('lessons', 'kana', 'kanji', 'prefectures', 'settings', 'mock_questions', 'hidden_content'));
 alter table public.content_documents drop constraint if exists content_documents_data_valid;
 alter table public.content_documents add constraint content_documents_data_valid
   check (
