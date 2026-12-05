@@ -1,5 +1,5 @@
 import { act } from 'react';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
@@ -44,7 +44,7 @@ describe('premium minimal Home and developer footer', () => {
     await renderApp('/');
     const footer = screen.getByRole('contentinfo');
     expect(within(footer).getByText('Developed by Md.Foisal Iqbal')).toBeInTheDocument();
-    const link = within(footer).getByRole('link', { name: /Md.Foisal Iqbal/ });
+    const link = within(footer).getByRole('link', { name: /^Developed by Md\.Foisal Iqbal/ });
     expect(link).toHaveAttribute('href', 'https://www.facebook.com/foysal.iqbal.359');
     expect(link).toHaveAttribute('target', '_blank');
     expect(link).toHaveAttribute('rel', expect.stringContaining('noreferrer'));

@@ -25,6 +25,8 @@ const LEVELS = [
   },
 ];
 
+const preloadLevelWords = () => import('./LevelWords');
+
 const ACCENTS = {
   red: {
     badge: 'bg-accent text-white shadow-accent/25',
@@ -51,12 +53,12 @@ export default function Home() {
 
   return (
     <div className="relative mx-auto max-w-6xl pb-2">
-      <div className="pointer-events-none absolute -left-20 top-20 -z-10 h-64 w-64 rounded-full bg-accent/10 blur-3xl" />
-      <div className="pointer-events-none absolute -right-20 top-40 -z-10 h-72 w-72 rounded-full bg-success/10 blur-3xl" />
+      <div className="home-glow-red absolute -left-20 top-20 -z-10 h-64 w-64" />
+      <div className="home-glow-teal absolute -right-20 top-40 -z-10 h-72 w-72" />
 
       <section className="neu relative overflow-hidden">
         <div className="home-grid pointer-events-none absolute inset-0 opacity-70" />
-        <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/10 blur-3xl" />
+        <div className="home-glow-red absolute -right-24 -top-24 h-72 w-72" />
         <div className="relative grid items-center gap-8 p-6 md:p-10 lg:grid-cols-[1.08fr_0.92fr] lg:p-12">
           <div className="text-center lg:text-left">
             <div className="chip mx-auto w-fit text-accent lg:mx-0">
@@ -93,7 +95,7 @@ export default function Home() {
           </div>
 
           <div className="relative mx-auto h-[280px] w-full max-w-[370px]" aria-hidden="true">
-            <div className="absolute inset-5 rounded-full bg-accent/10 blur-2xl" />
+            <div className="home-glow-red absolute inset-5" />
             <div className="neu-inset absolute inset-0 rounded-full">
               <div className="absolute inset-7 rounded-full border border-dashed border-accent/25" />
               <div className="absolute inset-0 flex items-center justify-center">
@@ -132,6 +134,9 @@ export default function Home() {
               <button
                 key={item.level}
                 type="button"
+                onPointerDown={preloadLevelWords}
+                onPointerEnter={preloadLevelWords}
+                onFocus={preloadLevelWords}
                 onClick={() => startLevel(item.level)}
                 aria-label={`${item.level} শব্দ দিয়ে শুরু করো`}
                 className={cn(

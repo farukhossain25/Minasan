@@ -1,6 +1,6 @@
 import { Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
-import { BookOpen, ClipboardCheck, Facebook, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronRight, ClipboardCheck, Facebook, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { KanjiToggle } from './KanaText';
@@ -8,15 +8,22 @@ import { cn } from '../lib/utils';
 
 const NAV = [
   { to: () => '/', match: '/', jp: 'ホーム', bn: 'হোম', icon: Home },
-  { to: (level) => `/kanji/${level}`, match: '/kanji', jp: 'かんじ', bn: 'কাঞ্জি', icon: Languages },
-  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: 'きょうかしょ', bn: 'বই', icon: BookOpen },
-  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: 'かいわ', bn: 'কথা', icon: Headphones },
-  { to: () => '/kana', match: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles },
-  { to: (level) => `/quiz/${level}`, match: '/quiz', jp: 'れんしゅう', bn: 'কুইজ', icon: ClipboardCheck },
-  { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: 'もぎ', bn: 'মক', icon: Trophy },
+  { to: (level) => `/kanji/${level}`, match: '/kanji', jp: 'かんじ', bn: 'কাঞ্জি', icon: Languages, prefetch: () => import('../pages/Kanji') },
+  { to: (level, book) => `/textbook/${level}/${book}`, match: '/textbook', jp: 'きょうかしょ', bn: 'বই', icon: BookOpen, prefetch: () => import('../pages/Textbook') },
+  { to: (level) => `/conversation/${level}`, match: '/conversation', jp: 'かいわ', bn: 'কথা', icon: Headphones, prefetch: () => import('../pages/ConversationBook') },
+  { to: () => '/kana', match: '/kana', jp: 'かな', bn: 'কানা', icon: Sparkles, prefetch: () => import('../pages/Kana') },
+  { to: (level) => `/quiz/${level}`, match: '/quiz', jp: 'れんしゅう', bn: 'কুইজ', icon: ClipboardCheck, prefetch: () => import('../pages/Quiz') },
+  { to: (level) => `/mock-test/${level}`, match: '/mock-test', jp: 'もぎ', bn: 'মক', icon: Trophy, prefetch: () => import('../pages/MockTest') },
 ];
 
 const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5], NAV[6]];
+const prefetched = new Set();
+
+function prefetchRoute(loader, key) {
+  if (!loader || prefetched.has(key)) return;
+  prefetched.add(key);
+  try { loader().catch(() => prefetched.delete(key)); } catch { prefetched.delete(key); }
+}
 
 function PageLoader() {
   return (
@@ -67,6 +74,9 @@ export default function Layout() {
                   <NavLink
                     key={item.jp}
                     to={item.to(level, book)}
+                    onPointerDown={() => prefetchRoute(item.prefetch, item.match)}
+                    onPointerEnter={() => prefetchRoute(item.prefetch, item.match)}
+                    onFocus={() => prefetchRoute(item.prefetch, item.match)}
                     className={cn(
                       'group relative flex min-w-[58px] flex-col items-center gap-1 rounded-2xl px-2 py-2 text-center transition',
                       active ? 'neu-inset text-accent' : 'subtext hover:text-accent',
@@ -120,24 +130,91 @@ export default function Layout() {
         </Suspense>
       </main>
 
-      <footer className="mx-auto max-w-7xl px-3 pb-28 pt-1 md:px-6 md:pb-10 lg:pb-8">
-        <div className="neu-sm flex flex-col items-center justify-between gap-3 px-5 py-4 text-center sm:flex-row sm:text-left">
-          <div className="flex items-center gap-2.5">
-            <span className="jp flex h-9 w-9 items-center justify-center rounded-xl bg-accent/10 text-lg font-extrabold text-accent">み</span>
-            <span>
-              <span className="block text-sm font-extrabold">Minasan <span className="jp subtext text-[10px]">みなさん</span></span>
-              <span className="subtext block text-[10px]">জাপানি শেখো সহজে ・ にほんごをまなぼう</span>
-            </span>
+      <footer className="mx-auto max-w-7xl px-3 pb-28 pt-2 md:px-6 md:pb-10 lg:pb-8">
+        <div className="neu relative overflow-hidden !rounded-[30px]">
+          <div className="absolute inset-x-10 top-0 h-[3px] rounded-b-full bg-gradient-to-r from-transparent via-accent to-transparent opacity-70" />
+          <div className="grid gap-8 p-6 md:p-8 lg:grid-cols-[1.25fr_0.75fr_0.85fr_1fr] lg:gap-7">
+            <div>
+              <NavLink to="/" className="inline-flex items-center gap-3" aria-label="ফুটার থেকে মিনাসান হোম">
+                <span className="neu-inset jp flex h-12 w-12 items-center justify-center rounded-2xl text-2xl font-extrabold text-accent">み</span>
+                <span>
+                  <span className="block text-lg font-extrabold tracking-tight">Minasan</span>
+                  <span className="jp subtext block text-[11px] font-semibold">みなさん ・ জাপানি শেখো সহজে</span>
+                </span>
+              </NavLink>
+              <p className="subtext mt-4 max-w-sm text-xs leading-6">
+                বাংলা ভাষাভাষীদের জন্য Minna no Nihongo-ভিত্তিক জাপানি শেখার সহজ পথ—শব্দ, কানা, কাঞ্জি, কথোপকথন ও অনুশীলন।
+              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="chip !py-1 text-[10px]">N5 ・ しょきゅう Ⅰ</span>
+                <span className="chip !py-1 text-[10px]">N4 ・ しょきゅう Ⅱ</span>
+              </div>
+            </div>
+
+            <nav aria-label="ফুটার শেখার লিংক">
+              <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] subtext">শেখো ・ まなぶ</h2>
+              <ul className="mt-3 space-y-1.5">
+                {[
+                  { to: '/learn/N5', bn: 'N5 শব্দ', jp: 'たんご' },
+                  { to: '/learn/N4', bn: 'N4 শব্দ', jp: 'たんご' },
+                  { to: '/kana', bn: 'হিরাগানা・কাতাকানা', jp: 'かな' },
+                ].map((item) => (
+                  <li key={item.bn}>
+                    <NavLink to={item.to} className="group flex items-center gap-1.5 py-1 text-xs font-bold subtext transition hover:text-accent">
+                      <ChevronRight size={13} className="shrink-0 transition group-hover:translate-x-0.5" />
+                      <span>{item.bn}</span>
+                      <span className="jp text-[9px] opacity-70">{item.jp}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <nav aria-label="ফুটার অনুশীলনের লিংক">
+              <h2 className="text-[11px] font-extrabold uppercase tracking-[0.16em] subtext">অনুশীলন ・ れんしゅう</h2>
+              <ul className="mt-3 space-y-1.5">
+                {[
+                  { to: `/kanji/${level}`, bn: 'কাঞ্জি', jp: 'かんじ' },
+                  { to: `/conversation/${level}`, bn: 'কথোপকথন', jp: 'かいわ' },
+                  { to: `/quiz/${level}`, bn: 'কুইজ', jp: 'クイズ' },
+                ].map((item) => (
+                  <li key={item.bn}>
+                    <NavLink to={item.to} className="group flex items-center gap-1.5 py-1 text-xs font-bold subtext transition hover:text-accent">
+                      <ChevronRight size={13} className="shrink-0 transition group-hover:translate-x-0.5" />
+                      <span>{item.bn}</span>
+                      <span className="jp text-[9px] opacity-70">{item.jp}</span>
+                    </NavLink>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            <div className="rounded-[22px] border border-[var(--line)] bg-accent/5 p-4">
+              <div className="text-[10px] font-extrabold uppercase tracking-[0.16em] subtext">ডেভেলপার ・ かいはつしゃ</div>
+              <p className="mt-2 text-sm font-extrabold">Md.Foisal Iqbal</p>
+              <p className="subtext mt-1 text-[11px] leading-5">মতামত ও যোগাযোগের জন্য Facebook-এ যুক্ত হও।</p>
+              <a
+                href="https://www.facebook.com/foysal.iqbal.359"
+                target="_blank"
+                rel="noreferrer"
+                className="neu-btn mt-3 inline-flex w-full items-center justify-center gap-2 px-4 py-2.5 text-xs font-extrabold text-accent"
+                aria-label="Md.Foisal Iqbal — Facebook"
+              >
+                <Facebook size={16} /> Facebook <ArrowUpRight size={14} />
+              </a>
+            </div>
           </div>
-          <div className="subtext text-xs font-semibold">
+
+          <div className="flex flex-col items-center justify-between gap-2 border-t border-[var(--line)] px-6 py-4 text-center sm:flex-row sm:text-left">
+            <span className="subtext text-[10px] font-semibold">© {new Date().getFullYear()} Minasan <span className="jp">みなさん</span> ・ সর্বস্বত্ব সংরক্ষিত</span>
             <a
               href="https://www.facebook.com/foysal.iqbal.359"
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-extrabold text-accent transition hover:underline"
+              className="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-accent transition hover:underline"
               aria-label="Developed by Md.Foisal Iqbal — Facebook"
             >
-              Developed by Md.Foisal Iqbal <Facebook size={15} />
+              Developed by Md.Foisal Iqbal <Facebook size={14} />
             </a>
           </div>
         </div>
@@ -167,7 +244,14 @@ export default function Layout() {
             const Icon = item.icon;
             const active = isActive(item);
             return (
-              <NavLink key={item.jp} to={item.to(level, book)} className={cn('flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-1.5', active ? 'text-accent' : 'subtext')}>
+              <NavLink
+                key={item.jp}
+                to={item.to(level, book)}
+                onPointerDown={() => prefetchRoute(item.prefetch, item.match)}
+                onPointerEnter={() => prefetchRoute(item.prefetch, item.match)}
+                onFocus={() => prefetchRoute(item.prefetch, item.match)}
+                className={cn('flex min-w-0 flex-1 flex-col items-center gap-1 rounded-2xl px-1 py-1.5', active ? 'text-accent' : 'subtext')}
+              >
                 <span className={cn('flex h-7 w-10 items-center justify-center rounded-xl transition', active && 'neu-inset')}>
                   <Icon size={18} />
                 </span>

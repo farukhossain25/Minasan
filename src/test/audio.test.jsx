@@ -52,6 +52,23 @@ describe('audio playback', () => {
     fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
     expect(window.__audioInstances.some((audio) => String(audio.src).includes('translate'))).toBe(true);
   });
+
+  it('does not let the first-tap audio unlock interrupt real narration', async () => {
+    vi.spyOn(window.speechSynthesis, 'getVoices').mockReturnValue([]);
+    await renderApp('/lesson/N5/1');
+
+    // The first touch unlocks mobile audio; the click then starts network TTS
+    // on the same element while the silent unlock promise is still resolving.
+    fireEvent.pointerDown(document);
+    fireEvent.click(screen.getAllByRole('button', { name: 'শোনো' })[0]);
+    await act(async () => { await Promise.resolve(); await Promise.resolve(); });
+
+    const narration = window.__audioInstances.find((audio) => String(audio.src).includes('translate'));
+    expect(narration).toBeTruthy();
+    expect(narration.paused).toBe(false);
+    expect(narration.muted).toBe(false);
+    expect(String(narration.src)).toContain('translate');
+  });
 });
 
 describe('voice selection', () => {

@@ -46,7 +46,7 @@ body {
   background-image:
     radial-gradient(circle at 6% 0%, var(--glow-red), transparent 32rem),
     radial-gradient(circle at 96% 12%, var(--glow-teal), transparent 30rem);
-  background-attachment: fixed;
+  background-repeat: no-repeat;
   color: var(--text);
   font-family: 'Bangladeshi', 'Ami Bangladeshi', 'Hind Siliguri', 'Noto Sans Bengali', 'Noto Sans JP', sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -169,6 +169,32 @@ button {
   word-break: break-word;
 }
 
+/* Avoid painting off-screen cards until they approach the viewport. This is
+   especially helpful for the 2,692-word vocabulary and 120-kanji grids. */
+.cv-auto {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 120px;
+}
+
+[data-seq] {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 110px;
+}
+
+.home-glow-red,
+.home-glow-teal {
+  border-radius: 999px;
+  pointer-events: none;
+}
+
+.home-glow-red {
+  background: radial-gradient(circle, rgba(234, 83, 80, 0.14) 0%, rgba(234, 83, 80, 0) 68%);
+}
+
+.home-glow-teal {
+  background: radial-gradient(circle, rgba(47, 181, 163, 0.12) 0%, rgba(47, 181, 163, 0) 68%);
+}
+
 @keyframes minasan-draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -193,10 +219,12 @@ button {
 
 .home-float {
   animation: home-float 4.8s ease-in-out infinite;
+  will-change: transform;
 }
 
 .home-float-delayed {
   animation: home-float 5.6s ease-in-out 0.7s infinite;
+  will-change: transform;
 }
 
 @media (prefers-reduced-motion: reduce) {
