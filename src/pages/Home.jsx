@@ -5,6 +5,10 @@ import {
 } from 'lucide-react';
 import { LESSON_INDEX, LEVEL_META } from '../data/lessonIndex';
 import { useProgress } from '../context/ProgressContext';
+import { useContent } from '../context/ContentContext';
+import { visibleKanji, visibleLessons } from '../lib/contentVisibility';
+import { useOnboarding } from '../context/OnboardingContext';
+import JapanScene3D from '../components/JapanScene3D';
 import { NeuButton, NeuCard, ProgressBar } from '../components/ui';
 import { cn } from '../lib/utils';
 
@@ -27,7 +31,7 @@ const QUICK_LINKS = [
   { to: (level) => `/conversation/${level}`, icon: Headphones, jp: 'かいわ', bn: 'কথোপকথন', sub: 'শুনে শুনে বলা' },
   { to: () => '/kana', icon: Sparkles, jp: 'かな', bn: 'কানা', sub: 'লেখা ও stroke order' },
   { to: (level) => `/quiz/${level}`, icon: ClipboardCheck, jp: 'れんしゅう', bn: 'লেসন কুইজ', sub: 'নিজেকে যাচাই করো' },
-  { to: (level) => `/mock-test/${level}`, icon: Trophy, jp: 'もぎしけん', bn: 'মক টেস্ট', sub: '২৫ প্রশ্নে প্রস্তুতি' },
+  { to: (level) => `/mock-test/${level}`, icon: Trophy, jp: 'もぎしけん', bn: 'মক টেস্ট', sub: 'সময় ধরে কঠিন প্রস্তুতি' },
   { to: () => '/cards', icon: Layers3, jp: 'カード', bn: 'ফ্ল্যাশকার্ড', sub: 'দ্রুত রিভিশন' },
   { to: () => '/grammar', icon: BookMarked, jp: 'ぶんぽう', bn: 'ব্যাকরণ', sub: 'সহজ বাংলা নোট' },
 ];
@@ -51,6 +55,10 @@ function levelProgress(progress, level) {
 export default function Home() {
   const navigate = useNavigate();
   const { progress, setLevel } = useProgress();
+  const { lessons: rawLessons, kanji: rawKanji, hiddenItems, settings, activePrefectures } = useContent();
+  const lessons = visibleLessons(rawLessons, hiddenItems);
+  const kanji = visibleKanji(rawKanji, hiddenItems);
+  const onboarding = useOnboarding();
   const level = progress.level || 'N5';
   const continueLesson = Math.min(25, Math.max(1, Number(progress.last?.[level]) || Number(progress.book?.[level]) || 1));
   const continueData = LESSON_INDEX[level][continueLesson - 1];
@@ -58,6 +66,11 @@ export default function Home() {
   const streak = Number(progress.streak?.count) || 0;
   const knownWords = Object.values(progress.known || {}).filter(Boolean).length;
   const learnedKanji = Object.keys(progress.kanjiLearned?.[level] || {}).length;
+  const totalWords = (lessons.N5?.length ? lessons.N5 : []).reduce((sum, lesson) => sum + (lesson.v?.length || 0), 0)
+    + (lessons.N4 || []).reduce((sum, lesson) => sum + (lesson.v?.length || 0), 0);
+  const totalKanji = (kanji.N5?.length || 0) + (kanji.N4?.length || 0);
+  const destination = activePrefectures.find((item) => item.id === onboarding.prefectureId) || activePrefectures[0];
+  const titleLines = String(settings.heroTitle || 'জাপানি শেখার\nনতুন অভিজ্ঞতা।').split('\n');
 
   const startLevel = (nextLevel) => {
     setLevel(nextLevel);
@@ -73,12 +86,12 @@ export default function Home() {
           <div>
             <div className="badge badge-accent"><Sparkles size={13} /><span className="jp">みなさん</span> ・ Minna no Nihongo</div>
             <h1 className="mt-4 text-[2rem] font-extrabold leading-[1.18] tracking-[-0.035em] sm:text-4xl md:text-[3.2rem]">
-              জাপানি শেখার
-              <span className="block text-accent">নতুন অভিজ্ঞতা।</span>
+              {titleLines[0]}
+              {titleLines.slice(1).map((line, index) => <span key={index} className="block text-accent">{line}</span>)}
             </h1>
             <p className="jp subtext mt-3 text-xs font-bold">まいにち、すこしずつ。</p>
             <p className="subtext mt-3 max-w-xl text-sm leading-7 md:text-[15px]">
-              Minna no Nihongo-র N5 ও N4—বাংলা অর্থ, কানা, কাঞ্জি, অডিও ও অনুশীলন। তোমার লেভেল বেছে নাও, আজ থেকেই শুরু করো।
+              {settings.heroSubtitle}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-3">
@@ -94,6 +107,15 @@ export default function Home() {
           </div>
 
           <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 sm:p-5">
+            {destination && (
+              <div className="mb-4">
+                <JapanScene3D scene={destination.scene} name={destination.nameBn} compact />
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs font-bold">
+                  <span className="flex items-center gap-1.5 text-accent"><Sparkles size={13} /> তোমার গন্তব্য: {destination.nameBn}</span>
+                  <span className="jp subtext">{destination.nameJp}</span>
+                </div>
+              </div>
+            )}
             <div className="flex items-center justify-between gap-3">
               <div>
                 <div className="eyebrow jp">きょうの がくしゅう</div>
@@ -105,9 +127,9 @@ export default function Home() {
             </div>
             <div className="mt-5 grid grid-cols-3 gap-2">
               {[
-                ['২,৬৯২', 'মোট শব্দ'],
-                ['৫০', 'লেসন'],
-                ['১২০', 'N5 কাঞ্জি'],
+                [totalWords.toLocaleString('bn-BD'), 'মোট শব্দ'],
+                [((lessons.N5?.length || 0) + (lessons.N4?.length || 0)).toLocaleString('bn-BD'), 'লেসন'],
+                [(kanji.N5?.length || 0).toLocaleString('bn-BD'), 'N5 কাঞ্জি'],
               ].map(([value, label]) => (
                 <div key={label} className="rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-2 py-3 text-center">
                   <div className="text-lg font-extrabold text-accent md:text-xl">{value}</div>

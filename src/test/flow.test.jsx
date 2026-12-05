@@ -2,6 +2,7 @@ import { act } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { completeOnboardingForTests } from './helpers';
 import App from '../App';
 import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
@@ -39,6 +40,7 @@ function seededRandom(seed) {
 
 beforeEach(() => {
   localStorage.clear();
+  completeOnboardingForTests();
   vi.clearAllMocks();
 });
 
@@ -120,17 +122,18 @@ describe('step-by-step learning flow', () => {
 
   it('starts the N4 mock test with mixed sections', async () => {
     await renderApp('/mock-test/N4');
-    expect(screen.getByText('মোট ২৫টি প্রশ্ন ・ সময়সীমা নেই ・ negative marking নেই')).toBeInTheDocument();
+    expect(screen.getByText(/মোট ৩০টি প্রশ্ন/)).toBeInTheDocument();
+    expect(screen.getByText(/সময় ৩০ মিনিট/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /মক টেস্ট শুরু/ }));
     expect(screen.getAllByText(/N4 মক টেস্ট/).length).toBeGreaterThan(0);
-    expect(screen.getByText(/1\/25/)).toBeInTheDocument();
+    expect(screen.getByText(/1\/30/)).toBeInTheDocument();
 
-    for (let i = 0; i < 25; i += 1) {
+    for (let i = 0; i < 30; i += 1) {
       fireEvent.click(screen.getAllByRole('button', { name: /^[A-D]\./ })[0]);
-      fireEvent.click(screen.getByRole('button', { name: i === 24 ? /ফলাফল দেখো/ : /পরের প্রশ্ন/ }));
+      fireEvent.click(screen.getByRole('button', { name: i === 29 ? /ফলাফল দেখো/ : /পরের প্রশ্ন/ }));
     }
     expect(screen.getByText(/ফলাফল/)).toBeInTheDocument();
-    expect(screen.getByText(/পাস মার্ক 60%/)).toBeInTheDocument();
+    expect(screen.getByText(/পাস মার্ক 70%/)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /নতুন প্রশ্নে আবার/ })).toBeInTheDocument();
   });
 });

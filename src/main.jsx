@@ -5,7 +5,10 @@ import App from './App';
 import ErrorBoundary from './components/ErrorBoundary';
 import { ProgressProvider } from './context/ProgressContext';
 import { SpeechProvider } from './context/SpeechContext';
+import { registerServiceWorker } from './lib/pwa';
 import './index.css';
+
+registerServiceWorker();
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

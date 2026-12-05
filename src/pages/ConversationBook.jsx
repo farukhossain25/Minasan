@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Headphones, MessagesSquare, Play, Square, Volume2, VolumeX } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
@@ -10,7 +10,6 @@ import { conversationItems } from '../lib/conversation';
 import { lessonKana } from '../lib/japanese';
 import { cn } from '../lib/utils';
 
-const data = { N5, N4 };
 
 function focusLine(el) {
   document.querySelectorAll('.reading').forEach((node) => node.classList.remove('reading'));
@@ -24,6 +23,7 @@ function focusLine(el) {
 
 export default function ConversationBook() {
   const { level: levelParam } = useParams();
+  const { lessons: data } = useContent();
   const navigate = useNavigate();
   const { progress, setLevel, setAutoRead, toggleScript } = useProgress();
   const { speak, speakSeq, stop, player } = useSpeech();

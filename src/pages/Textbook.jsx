@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Headphones, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
@@ -10,7 +10,6 @@ import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui'
 import { lessonKana } from '../lib/japanese';
 import { cn, lessonFor, speakablePairs } from '../lib/utils';
 
-const data = { N5, N4 };
 const SECTIONS = [
   ['vocab', 'たんご', 'শব্দ'],
   ['patterns', 'ぶんけい', 'বাক্যের ধরন'],
@@ -22,6 +21,7 @@ const SECTIONS = [
 
 export default function Textbook() {
   const params = useParams();
+  const { lessons: data } = useContent();
   const navigate = useNavigate();
   const { progress, setLevel, setBookLesson } = useProgress();
   const { speak, speakSeq } = useSpeech();

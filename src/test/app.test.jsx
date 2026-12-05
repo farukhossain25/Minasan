@@ -2,6 +2,7 @@ import { act } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { completeOnboardingForTests } from './helpers';
 import App from '../App';
 import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
@@ -27,6 +28,7 @@ async function renderApp(route = '/') {
 
 beforeEach(() => {
   localStorage.clear();
+  completeOnboardingForTests();
   vi.clearAllMocks();
   document.documentElement.classList.remove('dark');
 });
@@ -102,13 +104,14 @@ describe('Minasan React app', () => {
     });
   });
 
-  it('auto-reading speaks Japanese word then mane + Bangla meaning', async () => {
+  it('auto-reading speaks Japanese word then the direct Bangla meaning', async () => {
     await renderApp('/lesson/N5/1');
-    fireEvent.click(screen.getByRole('button', { name: /সব শব্দ \+ বাংলা অর্থ/ }));
+    fireEvent.click(screen.getByRole('button', { name: /সব শব্দ \+ সরাসরি বাংলা অর্থ/ }));
     await waitFor(() => {
       const texts = window.speechSynthesis.speak.mock.calls.map((call) => call[0].text);
       expect(texts).toContain('わたし');
-      expect(texts).toContain('মানে আমি');
+      expect(texts).toContain('আমি');
+      expect(texts.some((text) => text.startsWith('মানে '))).toBe(false);
     });
   });
 

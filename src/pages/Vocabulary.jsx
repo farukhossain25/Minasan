@@ -1,7 +1,7 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search, Star, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
@@ -10,7 +10,6 @@ import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui'
 import { lessonKana, wordKana } from '../lib/japanese';
 import { allWords, cn, hasWordMark, legacyWordKey, wordKey } from '../lib/utils';
 
-const data = { N5, N4 };
 
 // Pre-compute the searchable reading once per record. This avoids running
 // Rōmaji→kana alignment thousands of times on every keystroke.
@@ -25,11 +24,6 @@ function indexWord({ word, level, lesson }) {
   };
 }
 
-const ALL_WORDS = allWords(data).map(indexWord);
-const LEVEL_WORDS = {
-  N5: N5.flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N5', lesson: lesson.n }))),
-  N4: N4.flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N4', lesson: lesson.n }))),
-};
 
 function letterOf(item) {
   const letter = item.word[1].charAt(0).toUpperCase();
@@ -38,6 +32,12 @@ function letterOf(item) {
 
 export default function Vocabulary() {
   const { level: levelParam } = useParams();
+  const { lessons: data } = useContent();
+  const ALL_WORDS = useMemo(() => allWords(data).map(indexWord), [data]);
+  const LEVEL_WORDS = useMemo(() => ({
+    N5: (data.N5 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N5', lesson: lesson.n }))),
+    N4: (data.N4 || []).flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N4', lesson: lesson.n }))),
+  }), [data]);
   const navigate = useNavigate();
   const routeLevel = ['N5', 'N4'].includes(levelParam) ? levelParam : null;
   const { progress, setLevel: setGlobalLevel, toggleFav, toggleScript } = useProgress();

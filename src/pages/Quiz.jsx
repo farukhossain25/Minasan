@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, ListChecks, Play, Shuffle } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
@@ -11,12 +11,12 @@ import { buildRandomQuiz } from '../lib/quiz';
 import { lessonKana } from '../lib/japanese';
 import { cn, quizStats } from '../lib/utils';
 
-const data = { N5, N4 };
 
 export default function Quiz() {
   const { level: levelParam, mode: modeParam } = useParams();
   const navigate = useNavigate();
   const { progress, setLevel } = useProgress();
+  const { lessons: data } = useContent();
   const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
   const mode = modeParam === 'random' ? 'random' : 'lesson';
   const [session, setSession] = useState(null);
