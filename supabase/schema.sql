@@ -88,23 +88,23 @@ grant select on table public.content_documents to authenticated;
 grant insert, update, delete on table public.content_documents to authenticated;
 
 drop policy if exists "content_documents_public_read" on public.content_documents;
-create policy "content_documents_public_read"
+create policy "content_documents_public_read" on public.content_documents
   for select to anon, authenticated
   using (true);
 
 drop policy if exists "content_documents_admin_insert" on public.content_documents;
-create policy "content_documents_admin_insert"
+create policy "content_documents_admin_insert" on public.content_documents
   for insert to authenticated
   with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
 drop policy if exists "content_documents_admin_update" on public.content_documents;
-create policy "content_documents_admin_update"
+create policy "content_documents_admin_update" on public.content_documents
   for update to authenticated
   using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false))
   with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
 drop policy if exists "content_documents_admin_delete" on public.content_documents;
-create policy "content_documents_admin_delete"
+create policy "content_documents_admin_delete" on public.content_documents
   for delete to authenticated
   using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
 
