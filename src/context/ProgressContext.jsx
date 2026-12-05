@@ -4,13 +4,29 @@ import { getSupabase, supabaseEnabled } from '../lib/supabase';
 
 const ProgressContext = createContext(null);
 
+const asMap = (value) => (value && typeof value === 'object' && !Array.isArray(value) ? value : {});
+
 function mergeProgress(local, remote) {
-  if (!remote) return local;
-  const mergeMap = (a = {}, b = {}) => ({ ...a, ...b });
-  const streak = (remote.streak?.count || 0) >= (local.streak?.count || 0) ? remote.streak : local.streak;
+  if (!remote || typeof remote !== 'object' || Array.isArray(remote)) return local;
+  const mergeMap = (a = {}, b = {}) => ({ ...asMap(a), ...asMap(b) });
+  const safeStreak = (value, fallback) => ({
+    last: typeof value?.last === 'string' ? value.last : fallback.last,
+    count: Math.max(0, Math.min(100000, Math.floor(Number(value?.count)) || 0)),
+  });
+  const safeLesson = (value, fallback) => {
+    const number = Number(value);
+    return Number.isInteger(number) && number >= 1 && number <= 25 ? number : fallback;
+  };
+  const localStreak = safeStreak(local.streak, { last: null, count: 0 });
+  const remoteStreak = safeStreak(remote.streak, localStreak);
   return {
     ...local,
-    ...remote,
+    level: ['N5', 'N4'].includes(remote.level) ? remote.level : local.level,
+    script: ['romaji', 'jp'].includes(remote.script) ? remote.script : local.script,
+    theme: ['light', 'dark'].includes(remote.theme) ? remote.theme : local.theme,
+    speed: [0.7, 0.85, 1, 1.15].includes(Number(remote.speed)) ? Number(remote.speed) : local.speed,
+    autoRead: typeof remote.autoRead === 'boolean' ? remote.autoRead : local.autoRead,
+    showKanji: typeof remote.showKanji === 'boolean' ? remote.showKanji : local.showKanji,
     quiz: {
       N5: mergeMap(local.quiz?.N5, remote.quiz?.N5),
       N4: mergeMap(local.quiz?.N4, remote.quiz?.N4),
@@ -23,13 +39,21 @@ function mergeProgress(local, remote) {
       N5: mergeMap(local.visited?.N5, remote.visited?.N5),
       N4: mergeMap(local.visited?.N4, remote.visited?.N4),
     },
+    book: {
+      N5: safeLesson(remote.book?.N5, local.book?.N5 || 1),
+      N4: safeLesson(remote.book?.N4, local.book?.N4 || 1),
+    },
+    last: {
+      N5: remote.last?.N5 ? safeLesson(remote.last.N5, local.last?.N5 || 1) : (local.last?.N5 || null),
+      N4: remote.last?.N4 ? safeLesson(remote.last.N4, local.last?.N4 || 1) : (local.last?.N4 || null),
+    },
     fav: mergeMap(local.fav, remote.fav),
     known: mergeMap(local.known, remote.known),
     kanjiLearned: {
       N5: mergeMap(local.kanjiLearned?.N5, remote.kanjiLearned?.N5),
       N4: mergeMap(local.kanjiLearned?.N4, remote.kanjiLearned?.N4),
     },
-    streak,
+    streak: remoteStreak.count >= localStreak.count ? remoteStreak : localStreak,
   };
 }
 
@@ -45,7 +69,13 @@ export function ProgressProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', progress.theme === 'dark');
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', progress.theme === 'dark' ? '#202631' : '#e3e8ef');
+    let themeColor = document.querySelector('meta[name="theme-color"]');
+    if (!themeColor) {
+      themeColor = document.createElement('meta');
+      themeColor.setAttribute('name', 'theme-color');
+      document.head.appendChild(themeColor);
+    }
+    themeColor.setAttribute('content', progress.theme === 'dark' ? '#11161c' : '#f5f6f8');
     saveProgress(progress);
   }, [progress]);
 
@@ -62,6 +92,8 @@ export function ProgressProvider({ children }) {
         if (!mounted) return;
         setUser(data.session?.user || null);
         setAuthReady(true);
+      }).catch(() => {
+        if (mounted) setAuthReady(true);
       });
       const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
         setUser(session?.user || null);
@@ -96,7 +128,7 @@ export function ProgressProvider({ children }) {
         syncReady.current = true;
         return;
       }
-      if (data?.data) {
+      if (data?.data && typeof data.data === 'object' && !Array.isArray(data.data)) {
         setProgress((local) => mergeProgress(local, data.data));
         syncReady.current = true;
         setSyncStatus('synced');
@@ -171,20 +203,29 @@ export function ProgressProvider({ children }) {
     update((p) => ({ ...p, book: { ...p.book, [level]: n } }));
   }, [update]);
 
-  const toggleFav = useCallback((key) => {
+  const toggleFav = useCallback((key, legacyKey = null) => {
     update((p) => {
       const fav = { ...p.fav };
-      if (fav[key]) delete fav[key];
-      else fav[key] = true;
+      if (fav[key] || (legacyKey && fav[legacyKey])) {
+        delete fav[key];
+        if (legacyKey) delete fav[legacyKey];
+      } else {
+        fav[key] = true;
+      }
       return { ...p, fav };
     });
   }, [update]);
 
-  const setKnown = useCallback((key, value) => {
+  const setKnown = useCallback((key, value, legacyKey = null) => {
     update((p) => {
       const known = { ...p.known };
-      if (value) known[key] = true;
-      else delete known[key];
+      if (value) {
+        known[key] = true;
+        if (legacyKey) delete known[legacyKey];
+      } else {
+        delete known[key];
+        if (legacyKey) delete known[legacyKey];
+      }
       return { ...p, known };
     });
   }, [update]);
@@ -215,7 +256,7 @@ export function ProgressProvider({ children }) {
     if (!supabase) return { error: new Error('Supabase client could not load') };
     return supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: window.location.origin },
+      options: { emailRedirectTo: `${window.location.origin}/auth` },
     });
   }, []);
 

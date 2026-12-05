@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useProgress } from '../context/ProgressContext';
 import { hasKanji, kanaOf } from '../lib/japanese';
 import { cn } from '../lib/utils';
@@ -13,13 +14,13 @@ export default function KanaText({
 }) {
   const { progress } = useProgress();
   const showKanji = forcedShowKanji ?? progress.showKanji;
-  const kana = kanaOf(jp, romaji);
+  const kana = useMemo(() => kanaOf(jp, romaji), [jp, romaji]);
 
   return (
     <span className={cn('wrap-anywhere', className)}>
-      <span className={cn('jp', kanaClassName)}>{kana}</span>
+      <span lang="ja" className={cn('jp', kanaClassName)}>{kana}</span>
       {showKanji && hasKanji(jp) && (
-        <span className={cn('jp ml-1.5 text-[0.68em] font-semibold text-[var(--muted)]', kanjiClassName)}>
+        <span lang="ja" className={cn('jp ml-1.5 text-[0.68em] font-semibold text-[var(--muted)]', kanjiClassName)}>
           （{jp}）
         </span>
       )}

@@ -5,7 +5,7 @@ import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
-import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { buildMockTest } from '../lib/quiz';
 import { cn } from '../lib/utils';
 
@@ -28,6 +28,7 @@ export default function MockTest() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: `${level} মক টেস্ট` }]} />
       <SectionTitle
         jp="もぎしけん"
         bn={`${level} মক টেস্ট ・ もぎしけん`}
@@ -35,7 +36,7 @@ export default function MockTest() {
         action={(
           <div className="neu-inset flex rounded-2xl p-1">
             {['N5', 'N4'].map((lv) => (
-              <button key={lv} onClick={() => navigate(`/mock-test/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+              <button key={lv} onClick={() => navigate(`/mock-test/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
             ))}
           </div>
         )}
@@ -49,7 +50,7 @@ export default function MockTest() {
             <div className="flex flex-wrap items-center gap-4">
               <div className="neu-inset flex h-16 w-16 shrink-0 items-center justify-center rounded-[22px] text-accent"><ClipboardCheck size={30} /></div>
               <div className="min-w-0 flex-1">
-                <h3 className="text-2xl font-extrabold">প্রস্তুত? ・ じゅんびはいい？</h3>
+                <h2 className="text-2xl font-extrabold">প্রস্তুত? ・ じゅんびはいい？</h2>
                 <p className="subtext mt-1 text-sm">মোট ২৫টি প্রশ্ন ・ সময়সীমা নেই ・ negative marking নেই</p>
               </div>
             </div>
@@ -75,7 +76,7 @@ export default function MockTest() {
             </div>
 
             <div className="mt-5 flex flex-wrap gap-3">
-              <NeuButton className="!bg-accent !text-white" onClick={start}><Play size={17} /> মক টেস্ট শুরু ・ スタート</NeuButton>
+              <NeuButton className="!bg-accent-fill !text-white" onClick={start}><Play size={17} /> মক টেস্ট শুরু ・ スタート</NeuButton>
               <NeuButton onClick={() => navigate(`/quiz/${level}`)}><BookOpen size={16} /> আগে লেসন কুইজ</NeuButton>
             </div>
           </div>
