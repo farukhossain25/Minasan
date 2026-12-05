@@ -1,22 +1,24 @@
 import { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, CheckCircle2, ListChecks, Play, Shuffle } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import { buildRandomQuiz } from '../lib/quiz';
+import { visibleLessons } from '../lib/contentVisibility';
 import { lessonKana } from '../lib/japanese';
 import { cn, quizStats } from '../lib/utils';
 
-const data = { N5, N4 };
 
 export default function Quiz() {
   const { level: levelParam, mode: modeParam } = useParams();
   const navigate = useNavigate();
   const { progress, setLevel } = useProgress();
+  const { lessons: data, hiddenItems } = useContent();
+  const visibleData = visibleLessons(data, hiddenItems);
   const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
   const mode = modeParam === 'random' ? 'random' : 'lesson';
   const [session, setSession] = useState(null);
@@ -27,7 +29,7 @@ export default function Quiz() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, mode]);
 
-  const startRandom = () => setSession(buildRandomQuiz({ level, data }));
+  const startRandom = () => setSession(buildRandomQuiz({ level, data: visibleData }));
   const goMode = (nextMode) => navigate(nextMode === 'random' ? `/quiz/${level}/random` : `/quiz/${level}`);
 
   return (
@@ -63,7 +65,7 @@ export default function Quiz() {
 
       {mode === 'lesson' ? (
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {data[level].map((lesson) => {
+          {visibleData[level].map((lesson) => {
             const st = quizStats(progress, level, lesson.n, lesson.q.length);
             return (
               <NeuCard key={lesson.n} className="flex flex-col !p-5">

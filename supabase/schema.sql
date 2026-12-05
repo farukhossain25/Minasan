@@ -57,3 +57,107 @@ drop trigger if exists progress_set_updated_at on public.progress;
 create trigger progress_set_updated_at
   before update on public.progress
   for each row execute function public.set_updated_at();
+
+-- ---------------------------------------------------------------------------
+-- Minasan content management (/foisal420)
+-- Public visitors may read published content. Only an authenticated user whose
+-- Supabase app_metadata.role is "admin" may change it. Keep the service-role
+-- key out of the browser; the frontend uses the anon key + RLS only.
+-- ---------------------------------------------------------------------------
+create table if not exists public.content_documents (
+  key text primary key,
+  data jsonb not null,
+  updated_at timestamptz not null default now()
+);
+
+alter table public.content_documents drop constraint if exists content_documents_key_allowed;
+alter table public.content_documents add constraint content_documents_key_allowed
+  check (key in ('lessons', 'kana', 'kanji', 'prefectures', 'settings', 'mock_questions', 'hidden_content'));
+alter table public.content_documents drop constraint if exists content_documents_data_valid;
+alter table public.content_documents add constraint content_documents_data_valid
+  check (
+    jsonb_typeof(data) in ('object', 'array')
+    and pg_column_size(data) <= 4194304
+  );
+alter table public.content_documents enable row level security;
+
+revoke all on table public.content_documents from anon;
+revoke all on table public.content_documents from authenticated;
+grant select on table public.content_documents to anon;
+grant select on table public.content_documents to authenticated;
+grant insert, update, delete on table public.content_documents to authenticated;
+
+drop policy if exists "content_documents_public_read" on public.content_documents;
+create policy "content_documents_public_read"
+  for select to anon, authenticated
+  using (true);
+
+drop policy if exists "content_documents_admin_insert" on public.content_documents;
+create policy "content_documents_admin_insert"
+  for insert to authenticated
+  with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
+
+drop policy if exists "content_documents_admin_update" on public.content_documents;
+create policy "content_documents_admin_update"
+  for update to authenticated
+  using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false))
+  with check (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
+
+drop policy if exists "content_documents_admin_delete" on public.content_documents;
+create policy "content_documents_admin_delete"
+  for delete to authenticated
+  using (coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false));
+
+drop trigger if exists content_documents_set_updated_at on public.content_documents;
+create trigger content_documents_set_updated_at
+  before update on public.content_documents
+  for each row execute function public.set_updated_at();
+
+-- Public video bucket for admin-managed destination intros.
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'videos',
+  'videos',
+  true,
+  104857600,
+  array['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime']
+)
+on conflict (id) do update
+  set public = excluded.public,
+      file_size_limit = excluded.file_size_limit,
+      allowed_mime_types = excluded.allowed_mime_types;
+
+drop policy if exists "videos_public_read" on storage.objects;
+create policy "videos_public_read"
+  for select to anon, authenticated
+  using (bucket_id = 'videos');
+
+drop policy if exists "videos_admin_insert" on storage.objects;
+create policy "videos_admin_insert"
+  for insert to authenticated
+  with check (
+    bucket_id = 'videos'
+    and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
+  );
+
+drop policy if exists "videos_admin_update" on storage.objects;
+create policy "videos_admin_update"
+  for update to authenticated
+  using (
+    bucket_id = 'videos'
+    and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
+  );
+
+drop policy if exists "videos_admin_delete" on storage.objects;
+create policy "videos_admin_delete"
+  for delete to authenticated
+  using (
+    bucket_id = 'videos'
+    and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
+  );
+
+-- To make a Supabase user an administrator, run once with their user id:
+-- update auth.users
+--   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+--   where id = 'USER_UUID';
+-- The user must sign out/in once so their JWT receives the new app_metadata.

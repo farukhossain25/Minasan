@@ -2,8 +2,9 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft, ChevronRight, Volume2, X } from 'lucide-react';
 import { KANA_STROKES } from '../data/kanaStrokes';
-import { HIRAGANA, KATAKANA } from '../data/kana';
 import { useSpeech } from '../context/SpeechContext';
+import { useContent } from '../context/ContentContext';
+import { isContentHidden } from '../lib/contentVisibility';
 import { FlowNav } from '../components/LearningFlow';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import StrokePlayer from '../components/StrokePlayer';
@@ -15,14 +16,16 @@ export default function Kana() {
   const [selected, setSelected] = useState('あ');
   const [dialogOpen, setDialogOpen] = useState(false);
   const { speak } = useSpeech();
-  const list = mode === 'h' ? HIRAGANA : KATAKANA;
+  const { kana, hiddenItems } = useContent();
+  const sourceList = mode === 'h' ? kana.h : kana.k;
+  const list = useMemo(() => sourceList.filter(([kana]) => !isContentHidden(hiddenItems, 'ALL', 'kana', mode, kana)), [sourceList, hiddenItems, mode]);
   const romaji = useMemo(() => list.find(([k]) => k === selected)?.[1] || '', [list, selected]);
   const index = list.findIndex(([k]) => k === selected);
   const strokeData = KANA_STROKES[mode][selected];
   const triggerRef = useRef(null);
 
   useEffect(() => {
-    if (!list.some(([kana]) => kana === selected)) setSelected(mode === 'h' ? 'あ' : 'ア');
+    if (!list.some(([kana]) => kana === selected)) setSelected(list[0]?.[0] || '');
   }, [list, mode, selected]);
 
   const switchMode = (nextMode) => {
@@ -32,6 +35,7 @@ export default function Kana() {
   };
 
   const go = (delta) => {
+    if (!list.length) { setDialogOpen(false); return; }
     const safeIndex = index < 0 ? 0 : index;
     const next = (safeIndex + delta + list.length) % list.length;
     setSelected(list[next][0]);

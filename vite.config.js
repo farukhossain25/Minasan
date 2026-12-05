@@ -1,8 +1,9 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import minasanOfflinePwa from './vite-plugin-offline';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), minasanOfflinePwa()],
   server: { host: '0.0.0.0', port: 5173, allowedHosts: true },
   preview: { host: '0.0.0.0', port: 4173, allowedHosts: true },
   build: {
@@ -11,6 +12,7 @@ export default defineConfig({
         manualChunks(id) {
           if (id.includes('src/data/lessons')) return 'lessons';
           if (id.includes('@supabase')) return 'supabase';
+          if (id.includes('node_modules/three')) return 'three';
           if (id.includes('node_modules')) return 'vendor';
           return undefined;
         },

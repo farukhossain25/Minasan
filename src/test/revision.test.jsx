@@ -2,6 +2,7 @@ import { act } from 'react';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { completeOnboardingForTests } from './helpers';
 import App from '../App';
 import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
@@ -26,6 +27,7 @@ async function renderApp(route = '/') {
 
 beforeEach(() => {
   localStorage.clear();
+  completeOnboardingForTests();
   vi.clearAllMocks();
 });
 

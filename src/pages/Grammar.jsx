@@ -1,17 +1,18 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Search, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
+import { isContentHidden } from '../lib/contentVisibility';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, EmptyState, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
 
-const data = { N5, N4 };
 
 export default function Grammar() {
   const navigate = useNavigate();
+  const { lessons: data, hiddenItems } = useContent();
   const { progress, setLevel } = useProgress();
   const { speak } = useSpeech();
   const [query, setQuery] = useState('');
@@ -20,11 +21,12 @@ export default function Grammar() {
 
   const items = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return data[level].flatMap((lesson) => lesson.g.map((g, i) => ({ g, lesson, i }))).filter(({ g, lesson }) => {
+    return data[level].flatMap((lesson) => lesson.g.map((g, i) => ({ g, lesson, i }))).filter(({ g, lesson, i }) => {
+      if (isContentHidden(hiddenItems, level, lesson.n, 'grammar', i)) return false;
       if (!q) return true;
       return `${g[0]} ${g[1]} ${g[2]} ${g[4]} ${lesson.jp}`.toLowerCase().includes(q);
     });
-  }, [level, query]);
+  }, [level, query, hiddenItems, data]);
 
   useEffect(() => setVisibleCount(18), [level, query]);
   const visibleItems = items.slice(0, visibleCount);

@@ -1,20 +1,22 @@
 import { useMemo, useState } from 'react';
 import { Check, ChevronLeft, ChevronRight, RotateCcw, Shuffle, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
 import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
+import { visibleLessons } from '../lib/contentVisibility';
 import { cn, legacyWordKey, lessonList, wordKey } from '../lib/utils';
 
-const data = { N5, N4 };
 
 export default function Flashcards() {
   const { progress, setLevel, setKnown } = useProgress();
+  const { lessons: data, hiddenItems } = useContent();
+  const visibleData = useMemo(() => visibleLessons(data, hiddenItems), [data, hiddenItems]);
   const { speak } = useSpeech();
   const level = progress.level;
-  const lessons = lessonList(data, level);
+  const lessons = useMemo(() => lessonList(visibleData, level), [visibleData, level]);
   const [lessonNo, setLessonNo] = useState(0);
   const [deck, setDeck] = useState([]);
   const [idx, setIdx] = useState(0);

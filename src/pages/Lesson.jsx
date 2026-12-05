@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, ChevronLeft, ChevronRight, Headphones, Star, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
+import { filterHiddenLesson } from '../lib/contentVisibility';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
@@ -9,7 +10,6 @@ import { Breadcrumbs, NeuButton, NeuCard } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
 import { cn, hasWordMark, legacyWordKey, lessonFor, speakablePairs, wordKey } from '../lib/utils';
 
-const data = { N5, N4 };
 const TABS = [
   { id: 'vocab', jp: 'たんご', bn: 'শব্দ' },
   { id: 'patterns', jp: 'ぶんけい・れいぶん', bn: 'প্যাটার্ন' },
@@ -30,9 +30,11 @@ function focusItem(item) {
 
 export default function Lesson() {
   const { level = 'N5', n = '1' } = useParams();
+  const { lessons: data, hiddenItems } = useContent();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const lesson = lessonFor(data, level, n);
+  const rawLesson = lessonFor(data, level, n);
+  const lesson = useMemo(() => filterHiddenLesson(rawLesson, hiddenItems, level), [rawLesson, hiddenItems, level]);
   const { progress, setLevel, markVisited, touchStreak, toggleFav, saveQuiz } = useProgress();
   const { speak, speakSeq, stop } = useSpeech();
   const [tab, setTab] = useState('vocab');
@@ -184,7 +186,7 @@ export default function Lesson() {
             })}
           </div>
           <NeuButton className="mt-5 w-full !bg-accent-fill !text-white" onClick={() => speakSeq(itemsFor.vocab())}>
-            <Headphones size={17} /> সব শব্দ + বাংলা অর্থ অটো-রিডিং (watashi মানে আমি)
+            <Headphones size={17} /> সব শব্দ + সরাসরি বাংলা অর্থ অটো-রিডিং (watashi = আমি)
           </NeuButton>
         </NeuCard>
       )}

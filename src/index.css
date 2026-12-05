@@ -391,3 +391,145 @@ html.dark #boot {
     scroll-behavior: auto !important;
   }
 }
+
+/* --------------------------------------------------------------------------
+   Animated 3D destination dioramas (offline, no external 3D assets)
+   -------------------------------------------------------------------------- */
+.japan-scene {
+  --scene-rx: 0deg;
+  --scene-ry: 0deg;
+  perspective: 1100px;
+  isolation: isolate;
+}
+.japan-scene__frame {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid color-mix(in srgb, var(--line-strong) 70%, transparent);
+  border-radius: 28px;
+  background: #a9d7dc;
+  box-shadow: 0 24px 52px rgba(38, 55, 71, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+  transform: rotateX(var(--scene-rx)) rotateY(var(--scene-ry));
+  transform-style: preserve-3d;
+  transition: transform 180ms ease-out, box-shadow 220ms ease;
+  will-change: transform;
+}
+.japan-scene__frame:hover {
+  box-shadow: 0 30px 64px rgba(38, 55, 71, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+.japan-scene__frame svg { display: block; width: 100%; height: auto; }
+.japan-scene--compact .japan-scene__frame { border-radius: 20px; }
+.japan-scene__shine {
+  position: absolute;
+  inset: -40% -20%;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.24) 49%, transparent 56%);
+  transform: translateX(-65%) translateZ(20px);
+  animation: scene-shine 8s ease-in-out infinite;
+}
+.scene-cloud { animation: scene-cloud 8s ease-in-out infinite alternate; }
+.scene-cloud--two { animation-duration: 11s; animation-delay: -3s; }
+.scene-petal { animation: scene-petal 7s linear infinite; }
+.scene-train { animation: scene-train 9s linear infinite; }
+.scene-water { animation: scene-water 4s ease-in-out infinite alternate; }
+.scene-waterline { animation: scene-waterline 3.5s ease-in-out infinite alternate; }
+.scene-window { animation: scene-window 3.6s ease-in-out infinite alternate; }
+.scene-beacon { animation: scene-window 1.2s ease-in-out infinite alternate; }
+.scene-sun { transform-origin: 515px 82px; animation: scene-sun 5s ease-in-out infinite alternate; }
+.scene-sparkles { animation: scene-window 2.8s ease-in-out infinite alternate; }
+
+@keyframes scene-cloud {
+  from { translate: -7px 0; }
+  to { translate: 17px -3px; }
+}
+@keyframes scene-petal {
+  0% { translate: 0 -12px; rotate: 0deg; opacity: 0; }
+  12% { opacity: .9; }
+  88% { opacity: .75; }
+  100% { translate: 42px 102px; rotate: 285deg; opacity: 0; }
+}
+@keyframes scene-train {
+  from { transform: translateX(0); }
+  to { transform: translateX(730px); }
+}
+@keyframes scene-water {
+  from { opacity: .78; }
+  to { opacity: 1; }
+}
+@keyframes scene-waterline {
+  from { translate: -8px 0; opacity: .4; }
+  to { translate: 9px 1px; opacity: .85; }
+}
+@keyframes scene-window {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+@keyframes scene-sun {
+  from { scale: .96; opacity: .82; }
+  to { scale: 1.05; opacity: 1; }
+}
+@keyframes scene-shine {
+  0%, 58% { transform: translateX(-65%) translateZ(20px); }
+  82%, 100% { transform: translateX(65%) translateZ(20px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .japan-scene__frame { transform: none !important; transition: none; }
+  .japan-scene__shine,
+  .scene-cloud,
+  .scene-petal,
+  .scene-train,
+  .scene-water,
+  .scene-waterline,
+  .scene-window,
+  .scene-beacon,
+  .scene-sun,
+  .scene-sparkles { animation: none !important; }
+}
+.destination-scene .japan-scene__frame {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.admin-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  border: 1px solid var(--line-strong);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  padding: 10px 12px;
+  font-size: 13px;
+  line-height: 1.6;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.admin-input:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--ring);
+}
+.admin-input::placeholder { color: var(--muted); }
+textarea.admin-input { min-height: 88px; }
+select.admin-input { cursor: pointer; }
+
+/* Progressive WebGL enhancement for the destination dioramas. The inline
+   illustrated scene remains as an instant/offline/low-power fallback. */
+.japan-scene__webgl {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 700ms ease;
+}
+.japan-scene__webgl.is-ready { opacity: 1; pointer-events: auto; }
+.japan-scene__webgl canvas { display: block; width: 100%; height: 100%; }
+.japan-scene__frame { position: relative; }
+.japan-scene__frame > svg { transition: opacity 450ms ease; }
+.japan-scene:not(.japan-scene--compact) .japan-scene__frame { min-height: 300px; }
+@media (min-width: 768px) {
+  .japan-scene:not(.japan-scene--compact) .japan-scene__frame { min-height: 390px; }
+}

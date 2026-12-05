@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#b33831"/>
+  <circle cx="400" cy="110" r="48" fill="#ffb39f" opacity=".75"/>
+  <text x="256" y="330" text-anchor="middle" font-size="238" font-family="'Noto Sans JP','Yu Gothic',sans-serif" font-weight="800" fill="#fff">み</text>
+</svg>

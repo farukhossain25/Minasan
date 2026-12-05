@@ -4,12 +4,13 @@ import { createPortal } from 'react-dom';
 import {
   ArrowUpRight, BookOpen, ChevronRight, ClipboardCheck, Facebook, Headphones,
   Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun,
-  Trophy, User, Volume2, VolumeX, LibraryBig, Menu, X, Layers3, BookMarked,
+  Trophy, User, Volume2, VolumeX, LibraryBig, Menu, X, Layers3, BookMarked, WifiOff, Download,
 } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { KanjiToggle } from './KanaText';
 import { cn } from '../lib/utils';
+import { useInstallPrompt, useOnlineStatus } from '../lib/pwa';
 
 const NAV = [
   { to: (level) => `/learn/${level}/1`, match: '/learn', jp: 'たんご', bn: 'লেসন', icon: LibraryBig, prefetch: () => import('../pages/LevelWords') },
@@ -48,6 +49,8 @@ function PageLoader() {
 
 export default function Layout() {
   const { progress, user, toggleTheme, setAutoRead } = useProgress();
+  const online = useOnlineStatus();
+  const installPrompt = useInstallPrompt();
   const { player, pause, resume, next, prev, cycleSpeed, stop } = useSpeech();
   const location = useLocation();
   const level = progress.level || 'N5';
@@ -93,6 +96,11 @@ export default function Layout() {
           </NavLink>
 
           <div className="ml-auto flex shrink-0 items-center gap-1">
+            {!online && (
+              <span className="badge badge-accent !min-h-[30px] !px-2" title="ইন্টারনেট সংযোগ নেই—সংরক্ষিত কনটেন্ট দিয়ে শেখা চলবে" aria-label="অফলাইন মোড">
+                <WifiOff size={14} /> <span className="hidden md:inline">অফলাইন</span>
+              </span>
+            )}
             <KanjiToggle compact className="!hidden !h-11 !w-11 !px-0 sm:!inline-flex" />
             <button
               className={cn('icon-btn relative !hidden !h-11 !w-11 sm:!inline-flex', progress.autoRead && 'pressed text-success')}
@@ -122,6 +130,8 @@ export default function Layout() {
           isActive={isActive}
           onClose={closeMenu}
           returnFocusRef={menuButtonRef}
+          online={online}
+          installPrompt={installPrompt}
         />
       )}
 
@@ -211,7 +221,7 @@ export default function Layout() {
   );
 }
 
-function CategoryMenu({ level, book, isActive, onClose, returnFocusRef }) {
+function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, installPrompt }) {
   const { progress, setAutoRead, toggleTheme } = useProgress();
   const panelRef = useRef(null);
   const closeRef = useRef(null);
@@ -326,6 +336,23 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef }) {
         </div>
 
         <div className="shrink-0 space-y-1 border-t border-[var(--line)] p-3 safe-bottom">
+          <div className="mb-2 flex min-h-[40px] items-center gap-2 rounded-xl bg-[var(--surface-subtle)] px-3 text-xs font-bold">
+            {online ? <span className="h-2 w-2 rounded-full bg-success" /> : <WifiOff size={15} className="text-warning" />}
+            <span>{online ? 'সব কনটেন্ট অফলাইনেও পাওয়া যাবে' : 'অফলাইন—সংরক্ষিত কনটেন্ট চলছে'}</span>
+          </div>
+          {installPrompt?.canInstall && (
+            <button
+              type="button"
+              onClick={installPrompt.install}
+              className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-accent transition hover:bg-accent/10"
+            >
+              <Download size={20} />
+              <span className="min-w-0 flex-1">
+                <span className="block text-sm font-extrabold">অ্যাপ ইনস্টল করো</span>
+                <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">オフラインで つかう</span>
+              </span>
+            </button>
+          )}
           <button
             type="button"
             onClick={() => setAutoRead(!progress.autoRead)}

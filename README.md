@@ -2,7 +2,7 @@
 
 Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの日本語) 初級 Ⅰ & Ⅱ** — JLPT **N5 and N4**, Lessons **1–50**.
 
-জাপানি শেখারneumorphic অ্যাপ — Minna no Nihongo বইয়ের প্রতিটি লেসনের **সম্পূর্ণ শব্দভাণ্ডার** (২,৬৯২টি শব্দ), Romaji, বাংলা অর্থ, 文型・例文・会話, অটো-রিডিং, কানা চার্ট, ফ্ল্যাশকার্ড ও কুইজসহ।
+জাপানি শেখার neumorphic অ্যাপ — Minna no Nihongo বইয়ের প্রতিটি লেসনের **সম্পূর্ণ শব্দভাণ্ডার** (২,৬৯২টি শব্দ), Romaji, বাংলা অর্থ, 文型・例文・会話, অটো-রিডিং, কানা চার্ট, ফ্ল্যাশকার্ড ও কুইজসহ।
 
 ## Design / ডিজাইন
 
@@ -11,7 +11,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Colors** — background `#e3e8ef`, accent red `#ea5350`, success teal `#2fb5a3`
 - **Fonts** — Bangladeshi / Hind Siliguri (Bangla), Noto Sans JP (Japanese)
 - **UI language** — বাংলা + 日本語 (Hiragana / Katakana); Romaji stays as a learning aid
-- **Mobile first** — responsive layout, bottom navigation, no horizontal overflow
+- **Mobile first** — responsive left category drawer, no horizontal overflow
 
 ## Features / ফিচার
 
@@ -21,10 +21,10 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Guided kana writing** — stroke-by-stroke order player for Hiragana/Katakana plus an in-app finger/mouse writing canvas with guide toggle, undo and clear
 - **120 N5 kanji + popup learning** — tap any N5/N4 kanji for a focused popup with readings, memory hook, stroke-order animation, writing canvas and example words; mark it learned and jump straight to the next kanji
 - **Lesson-wise + random quizzes** — each lesson's saved quiz and freshly generated random question sets on every attempt
-- **Mock test** — 25 mixed kana, kanji, vocabulary and grammar questions with score and answer review
+- **Hard timed mock test** — 30 mixed kana, kanji, vocabulary and grammar questions, 30-minute countdown, automatic submission, 70% pass mark and answer review
 - **Dedicated lesson pages** — 単語 Vocabulary, 文型・例文 Patterns & Examples, 会話 Dialogue, 文法 Grammar, 練習 Quiz
 - **Minna-style textbook** — 単語 / 文型 / 例文 / 会話 / 文法 / 練習 sections, book header and page numbers
-- **Mane-meaning auto-reading** — Japanese word → `mane` → Bangla meaning, e.g. **“watashi mane ami”**, for every word
+- **Direct-meaning auto-reading** — Japanese word followed by only its Bangla meaning, e.g. **“watashi … ami”**; the spoken connector `mane` is never inserted
 - **Auto-reading player** — play/pause, previous/next, speed control, live highlighting, auto-scroll and tab switching
 - **Kana chart** — Hiragana + Katakana with tap-to-listen
 - **Flashcards** — flip, shuffle, known/again tracking
@@ -37,10 +37,14 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Distinctive minimal Home** — premium Japanese-inspired hero, focused N5/N4 study cards and a structured professional footer with study, practice and developer links
 - **Fast initial load and scrolling** — non-blocking fonts, lighter paint effects, route prefetch-on-intent, instantaneous route scrolling, and progressive 120-card vocabulary batches keep the full 2,692-word dataset searchable without mounting every card at once; route and Supabase chunks stay lazy-loaded
 - **SEO basics** — per-route title/description/canonical tags, Open Graph, JSON-LD, robots.txt, sitemap.xml and a crawlable no-script summary
+- **Offline PWA** — installable manifest, production service worker with a generated precache manifest, offline fallback, online/offline status and app-install prompt; the complete app shell and bundled lessons remain available without a connection
+- **Destination onboarding and video gate** — first-time learners pick a Japanese destination, watch the admin-configured video and enter the main app only after completion; no-video fallback remains available for unconfigured destinations
+- **Animated 3D destinations** — progressive Three.js/WebGL scenes with Tokyo/Kyoto landmarks, Mount Fuji, torii, pagoda, sakura petals, moving water/clouds, dynamic lighting, shadows and pointer parallax; an inline animated scene is the instant/reduced-power fallback
+- **Comprehensive administration** — `/foisal420` is the only admin URL. Manage site settings, mock-test timing/difficulty, destinations and videos, lessons/words/grammar/dialogues/quizzes, kanji, custom questions, and public content visibility with add/edit/remove controls plus JSON backup/restore
 
 ## Tech stack
 
-- **React 18 + Vite**
+- **React 18 + Vite + Three.js (progressive WebGL)**
 - **Tailwind CSS**
 - **React Router**
 - **Supabase** (Auth + Postgres)
@@ -73,13 +77,14 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
    VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
    ```
-4. In **Authentication → URL Configuration**, set your Site URL and add these Redirect URLs (adjust the domain):
+4. The same SQL creates `content_documents` for admin-managed lessons, kanji, destinations, settings and hidden-content lists. Video files can be hosted as direct URLs or uploaded to a public Supabase Storage bucket named `videos`.
+5. In **Authentication → URL Configuration**, set your Site URL and add these Redirect URLs (adjust the domain):
    ```text
    http://localhost:5173/auth
    https://YOUR_VERCEL_DOMAIN/auth
    ```
-5. For **Google sign-up/login**, open **Authentication → Providers → Google**, enable it, and enter your Google Cloud OAuth Client ID + Client Secret. In Google Cloud, add the provider callback shown by Supabase, normally `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, as an authorized redirect URI. The app sends users back to `/auth` after Google login.
-6. Restart `npm run dev`. Google external configuration is done in Supabase/Google Cloud; the app code is already wired.
+6. For **Google sign-up/login**, open **Authentication → Providers → Google**, enable it, and enter your Google Cloud OAuth Client ID + Client Secret. In Google Cloud, add the provider callback shown by Supabase, normally `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, as an authorized redirect URI. The app sends users back to `/auth` after Google login.
+7. Restart `npm run dev`. Google external configuration is done in Supabase/Google Cloud; the app code is already wired.
 
 No account is required: all reading, listening, writing practice and quizzes stay available in local mode.
 

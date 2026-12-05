@@ -19,6 +19,7 @@ export function spokenMeaning(value = '') {
 }
 
 export function meaningForSpeech(value = '') {
-  const meaning = spokenMeaning(value);
-  return meaning ? `মানে ${meaning}` : '';
+  // Learner audio is direct: Japanese first, then only the Bangla meaning.
+  // Do not prepend the spoken connector word "mane" (মানে).
+  return spokenMeaning(value);
 }

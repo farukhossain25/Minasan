@@ -2,6 +2,7 @@ import { act } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { completeOnboardingForTests } from './helpers';
 import App from '../App';
 import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
@@ -33,6 +34,7 @@ function speechTexts() {
 
 beforeEach(() => {
   localStorage.clear();
+  completeOnboardingForTests();
   vi.clearAllMocks();
 });
 
@@ -60,10 +62,11 @@ describe('Minna no Nihongo conversational-practice book', () => {
     fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => {
       expect(speechTexts()).toContain(N5[0].d[0][0]);
-      expect(speechTexts()).toContain(`মানে ${N5[0].d[0][2]}`);
+      expect(speechTexts()).toContain(N5[0].d[0][2]);
+      expect(speechTexts().some((text) => text.startsWith('মানে '))).toBe(false);
     });
     const texts = speechTexts();
-    expect(texts.indexOf(N5[0].d[0][0])).toBeLessThan(texts.indexOf(`মানে ${N5[0].d[0][2]}`));
+    expect(texts.indexOf(N5[0].d[0][0])).toBeLessThan(texts.indexOf(N5[0].d[0][2]));
   });
 
   it('can remove Bangla meanings from the auto-read audio', async () => {
@@ -71,7 +74,7 @@ describe('Minna no Nihongo conversational-practice book', () => {
     fireEvent.click(screen.getByRole('button', { name: /অডিওতে বাংলা অর্থ/ }));
     fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => expect(speechTexts()).toContain(N5[0].d[0][0]));
-    expect(speechTexts()).not.toContain(`মানে ${N5[0].d[0][2]}`);
+    expect(speechTexts()).not.toContain(N5[0].d[0][2]);
   });
 
   it('turns on auto-read and remembers the setting in the legacy progress key', async () => {
@@ -108,7 +111,7 @@ describe('Minna no Nihongo conversational-practice book', () => {
     expect(oneLesson).toHaveLength(9);
     expect(oneLesson[0]).toMatchObject({ lang: 'ja', lesson: 1, line: -1 });
     expect(oneLesson[1]).toMatchObject({ t: N5[0].d[0][0], lang: 'ja', lesson: 1, line: 0 });
-    expect(oneLesson[2]).toMatchObject({ t: `মানে ${N5[0].d[0][2]}`, lang: 'bn', lesson: 1, line: 0 });
+    expect(oneLesson[2]).toMatchObject({ t: N5[0].d[0][2], lang: 'bn', lesson: 1, line: 0 });
 
     const noBangla = conversationItems({ data: { N5, N4 }, level: 'N5', lessonNo: 1, withBangla: false });
     expect(noBangla).toHaveLength(5);
@@ -117,6 +120,6 @@ describe('Minna no Nihongo conversational-practice book', () => {
     const wholeBook = conversationItems({ data: { N5, N4 }, level: 'N4', all: true });
     expect(wholeBook).toHaveLength(25 * 9);
     expect(wholeBook.at(-2)).toMatchObject({ t: N4[24].d[3][0], lesson: 25, line: 3 });
-    expect(wholeBook.at(-1)).toMatchObject({ t: `মানে ${N4[24].d[3][2]}`, lang: 'bn', lesson: 25, line: 3 });
+    expect(wholeBook.at(-1)).toMatchObject({ t: N4[24].d[3][2], lang: 'bn', lesson: 25, line: 3 });
   });
 });

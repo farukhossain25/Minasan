@@ -5,8 +5,8 @@ import { meaningForSpeech } from './speechText';
 // Each lesson has four A/B dialogue lines: Japanese, Romaji and Bangla.
 export function conversationItems({ data, level, lessonNo = 1, all = false, withBangla = true }) {
   const lessons = all
-    ? data[level]
-    : [data[level][Number(lessonNo) - 1]].filter(Boolean);
+    ? (data[level] || [])
+    : [(data[level] || []).find((lesson) => Number(lesson.n) === Number(lessonNo))].filter(Boolean);
   const items = [];
 
   lessons.forEach((lesson) => {

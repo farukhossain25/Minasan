@@ -2,40 +2,41 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Search, Volume2, X } from 'lucide-react';
-import { KANJI } from '../data/kanji';
 import { KANJI_STROKES } from '../data/kanjiStrokes';
 import { memoryFor } from '../data/kanjiMemory';
 import { KANJI_EXAMPLES } from '../data/kanjiExamples';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
+import { isContentHidden, visibleLessons } from '../lib/contentVisibility';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
+import { Breadcrumbs, EmptyState, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import StrokePlayer from '../components/StrokePlayer';
 import DrawingCanvas from '../components/DrawingCanvas';
 import { lessonKana } from '../lib/japanese';
 import { cn, lessonList } from '../lib/utils';
 
-const data = { N5, N4 };
 
 export default function Kanji() {
   const { level: levelParam } = useParams();
   const navigate = useNavigate();
   const { progress, setLevel, markKanjiLearned } = useProgress();
+  const { lessons: rawData, kanji: KANJI, hiddenItems } = useContent();
+  const data = useMemo(() => visibleLessons(rawData, hiddenItems), [rawData, hiddenItems]);
   const level = ['N5', 'N4'].includes(levelParam) ? levelParam : progress.level;
-  const list = KANJI[level];
-  const [selected, setSelected] = useState(list[0].k);
+  const list = useMemo(() => (KANJI[level] || []).filter((item) => !isContentHidden(hiddenItems, level, 'kanji', 'kanji', item.k)), [KANJI, hiddenItems, level]);
+  const [selected, setSelected] = useState(list[0]?.k || '');
   const [query, setQuery] = useState('');
   const [dialogOpen, setDialogOpen] = useState(false);
   const current = list.find((x) => x.k === selected) || list[0];
-  const index = list.findIndex((x) => x.k === current.k);
-  const learned = Boolean(progress.kanjiLearned?.[level]?.[current.k]);
+  const index = current ? list.findIndex((x) => x.k === current.k) : -1;
+  const learned = Boolean(current && progress.kanjiLearned?.[level]?.[current.k]);
   const learnedCount = Object.keys(progress.kanjiLearned?.[level] || {}).length;
 
   useEffect(() => {
     if (progress.level !== level) setLevel(level);
-    setSelected(KANJI[level][0].k);
+    setSelected(KANJI[level]?.[0]?.k || '');
     setQuery('');
     setDialogOpen(false);
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -55,6 +56,7 @@ export default function Kanji() {
         if (!lessonByWord.has(word[0])) lessonByWord.set(word[0], lesson.n);
       });
     });
+    if (!current) return [];
     const curated = (KANJI_EXAMPLES[current.k] || []).map((word) => ({
       w: word,
       lesson: lessonByWord.get(word[0]) || null,
@@ -72,7 +74,7 @@ export default function Kanji() {
       seen.add(w[0]);
       return true;
     }).slice(0, 6);
-  }, [level, current]);
+  }, [data, level, current]);
 
   const go = (delta) => {
     setSelected(list[(index + delta + list.length) % list.length].k);
@@ -92,10 +94,19 @@ export default function Kanji() {
 
   const chooseLevel = (nextLevel) => {
     setLevel(nextLevel);
-    setSelected(KANJI[nextLevel][0].k);
+    setSelected(KANJI[nextLevel]?.[0]?.k || '');
     setDialogOpen(false);
     navigate(`/kanji/${nextLevel}`);
   };
+
+  if (!current) {
+    return (
+      <div className="space-y-5">
+        <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: `${level} কাঞ্জি` }]} />
+        <EmptyState text="এই লেভেলে এখনো কাঞ্জি যোগ করা হয়নি। অ্যাডমিন প্যানেল থেকে কাঞ্জি যোগ করা যাবে।" />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

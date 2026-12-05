@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BookOpen, ChevronLeft, ChevronRight, Headphones, Search, Volume2 } from 'lucide-react';
-import { N5, N4 } from '../data/lessons';
+import { useContent } from '../context/ContentContext';
+import { filterHiddenLesson } from '../lib/contentVisibility';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
@@ -10,10 +11,10 @@ import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui'
 import { lessonKana, wordKana } from '../lib/japanese';
 import { cn, speakablePairs } from '../lib/utils';
 
-const data = { N5, N4 };
 
 export default function LevelWords() {
   const params = useParams();
+  const { lessons: data, hiddenItems } = useContent();
   const navigate = useNavigate();
   const { progress, setLevel, toggleScript } = useProgress();
   const { speak, speakSeq } = useSpeech();
@@ -21,7 +22,8 @@ export default function LevelWords() {
   const lessons = data[level];
   const requested = Number(params.lesson || 1);
   const lessonNo = Number.isInteger(requested) && requested >= 1 && requested <= 25 ? requested : 1;
-  const lesson = lessons[lessonNo - 1];
+  const rawLesson = lessons[lessonNo - 1];
+  const lesson = useMemo(() => filterHiddenLesson(rawLesson, hiddenItems, level), [rawLesson, hiddenItems, level]);
   const showRomaji = progress.script === 'romaji';
   const [query, setQuery] = useState('');
 

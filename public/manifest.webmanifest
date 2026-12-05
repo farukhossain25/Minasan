@@ -1,0 +1,73 @@
+{
+  "id": "/",
+  "name": "Minasan みなさん — বাংলা থেকে জাপানি",
+  "short_name": "Minasan",
+  "description": "N5 ও N4 জাপানি শেখো বাংলায়—শব্দ, কানা, কাঞ্জি, কথোপকথন, মক টেস্ট ও হাতের লেখা। Offline-ready।",
+  "lang": "bn",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f5f6f8",
+  "theme_color": "#c24035",
+  "categories": [
+    "education",
+    "books"
+  ],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-maskable.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "N5 শব্দ",
+      "short_name": "N5",
+      "url": "/learn/N5/1"
+    },
+    {
+      "name": "কানা অনুশীলন",
+      "short_name": "কানা",
+      "url": "/kana"
+    },
+    {
+      "name": "মক টেস্ট",
+      "short_name": "মক",
+      "url": "/mock-test"
+    }
+  ]
+}
