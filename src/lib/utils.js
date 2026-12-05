@@ -17,6 +17,7 @@ export function defaultProgress() {
     speed: 1,
     autoRead: false,
     showKanji: false,
+    kanjiLearned: { N5: {}, N4: {} },
   };
 }
 
@@ -38,6 +39,7 @@ export function loadProgress() {
       fav: parsed.fav || {},
       known: parsed.known || {},
       streak: parsed.streak || { last: null, count: 0 },
+      kanjiLearned: { N5: parsed.kanjiLearned?.N5 || {}, N4: parsed.kanjiLearned?.N4 || {} },
     };
   } catch {
     return defaultProgress();

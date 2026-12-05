@@ -19,7 +19,7 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Minna no Nihongo full vocabulary** — Lessons 1–50 (N5: 1–25, N4: 26–50), 2,692 words with kanji/kana, Romaji and Bangla meaning
 - **Level vocabulary** — N5/N4 word meanings, lesson filters, search, favorites and tap-to-hear
 - **Guided kana writing** — stroke-by-stroke order player for Hiragana/Katakana plus an in-app finger/mouse writing canvas with guide toggle, undo and clear
-- **Kanji practice** — N5/N4 kanji meanings, on/kun readings, stroke order, example words and hand-writing practice
+- **Kanji popup learning** — tap any N5/N4 kanji for a focused popup with readings, memory hook, stroke-order animation, writing canvas and example words; mark it learned and jump straight to the next kanji
 - **Lesson-wise + random quizzes** — each lesson's saved quiz and freshly generated random question sets on every attempt
 - **Mock test** — 25 mixed kana, kanji, vocabulary and grammar questions with score and answer review
 - **Dedicated lesson pages** — 単語 Vocabulary, 文型・例文 Patterns & Examples, 会話 Dialogue, 文法 Grammar, 練習 Quiz
@@ -31,7 +31,8 @@ Bangla-first Japanese learning app built around **Minna no Nihongo (みんなの
 - **Favorites** — star any word and filter to favorites
 - **Daily streak & progress** — quiz answers, visited lessons, textbook position, favorites and settings
 - **Local-first storage** — `localStorage` key `minasan_progress_v1`
-- **Supabase auth + database** — optional email magic-link login and cloud progress sync
+- **Conversation-book auto-read** — all 25 Minna no Nihongo conversations per level, with auto-next through the book, whole-book playback, highlighting and optional Bangla audio
+- **Optional Supabase auth** — Google sign-up/login or email magic link plus cloud progress sync; reading and learning work without any account
 - **Tap to hear** — Japanese and Bangla speech via device speech synthesis with streamed TTS fallback
 
 ## Tech stack
@@ -69,16 +70,24 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
    VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
    VITE_SUPABASE_ANON_KEY=YOUR_ANON_KEY
    ```
-4. In **Authentication → URL Configuration**, add your local and Vercel URLs as redirect URLs.
-5. Restart `npm run dev`.
+4. In **Authentication → URL Configuration**, set your Site URL and add these Redirect URLs (adjust the domain):
+   ```text
+   http://localhost:5173/auth
+   https://YOUR_VERCEL_DOMAIN/auth
+   ```
+5. For **Google sign-up/login**, open **Authentication → Providers → Google**, enable it, and enter your Google Cloud OAuth Client ID + Client Secret. In Google Cloud, add the provider callback shown by Supabase, normally `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, as an authorized redirect URI. The app sends users back to `/auth` after Google login.
+6. Restart `npm run dev`. Google external configuration is done in Supabase/Google Cloud; the app code is already wired.
+
+No account is required: all reading, listening, writing practice and quizzes stay available in local mode.
 
 ## Deploy on Vercel
 
 1. Push this repo to GitHub.
 2. In Vercel: **Add New → Project → Import** this repository.
 3. Framework preset: **Vite** (also set in `vercel.json`).
-4. Add the two Supabase environment variables if using cloud sync.
+4. Add the two Supabase environment variables if using cloud sync/Google auth.
 5. Deploy. SPA rewrites are already configured in `vercel.json`.
+6. After the first Vercel deploy, add `https://YOUR_VERCEL_DOMAIN/auth` to Supabase Auth redirect URLs and to the Google OAuth redirect configuration through Supabase.
 
 ## Files
 
