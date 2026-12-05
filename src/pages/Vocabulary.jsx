@@ -159,9 +159,9 @@ export default function Vocabulary() {
               className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
             />
           </div>
-          <div className="neu-inset flex rounded-2xl p-1">
+          <div className="flex flex-wrap gap-1 rounded-2xl">
             {['N5', 'N4', 'all'].map((lv) => (
-              <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-3.5 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>
+              <button key={lv} onClick={() => chooseLevel(lv)} className={cn('neu-btn rounded-xl px-3.5 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>
                 {lv === 'all' ? 'সব' : lv}
               </button>
             ))}
@@ -184,7 +184,7 @@ export default function Vocabulary() {
       </NeuCard>
 
       {!query && !favOnly && letters.length > 1 && (
-        <div className="sticky top-[76px] z-30 flex flex-wrap gap-1.5 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-sm md:top-[84px]">
+        <div className="frame-flat sticky top-[76px] z-30 flex flex-wrap gap-1.5 rounded-[15px] p-2 md:top-[84px]">
           {letters.map((letter) => (
             <button
               key={letter}
@@ -210,9 +210,9 @@ export default function Vocabulary() {
               const key = favKey;
               const fav = hasWordMark(progress.fav, lv, word);
               return (
-                <article key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="cv-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-accent/35 hover:shadow-sm">
+                <article key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="cv-auto frame-flat rounded-[16px] p-4">
                   <div className="flex items-start gap-3">
-                    <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
+                    <button className="option-btn min-w-0 flex-1 px-3 py-2 text-left" onClick={() => speak(word[0])}>
                       <span className="jp block text-xl font-extrabold leading-8 jp-natural"><KanaText jp={word[0]} romaji={word[1]} /></span>
                       {showRomaji ? (
                         <span className="romaji mt-1 block">{word[1]}</span>
@@ -222,7 +222,7 @@ export default function Vocabulary() {
                       <span className="mt-2 block text-sm font-semibold leading-6 text-success wrap-anywhere">{word[3]}</span>
                     </button>
                     <div className="flex shrink-0 items-center gap-1.5">
-                      <button onClick={() => toggleFav(key, legacyFavKey)} className={cn('flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-accent/10', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
+                      <button onClick={() => toggleFav(key, legacyFavKey)} className={cn('option-btn flex h-11 w-11 items-center justify-center !p-0', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
                         <Star size={18} fill={fav ? 'currentColor' : 'none'} />
                       </button>
                       <button onClick={() => speak(word[0])} className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" aria-label="শোনো"><Volume2 size={17} /></button>

@@ -72,11 +72,11 @@ export default function Layout() {
     <div className="min-h-screen">
       <a href="#main-content" className="skip-link">মূল কনটেন্টে যাও</a>
       <header className="sticky top-0 z-40 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] backdrop-blur-xl">
-        <div className="mx-auto flex min-h-[68px] max-w-7xl items-center gap-2 px-3 md:min-h-[76px] md:px-6">
+        <div className="mx-auto flex min-h-[68px] max-w-none items-center gap-2 px-3 md:min-h-[76px] md:px-6">
           <button
             ref={menuButtonRef}
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl subtext transition hover:bg-[var(--surface-subtle)] hover:text-accent"
+            className="icon-btn !h-11 !w-11 subtext"
             onClick={() => setMenuOpen(true)}
             aria-label="ক্যাটাগরি মেনু খুলুন"
             aria-haspopup="dialog"
@@ -137,12 +137,12 @@ export default function Layout() {
         />
       )}
 
-      <main id="main-content" tabIndex={-1} className="mx-auto max-w-7xl px-3 pb-10 pt-5 outline-none md:px-6 md:pb-12 md:pt-7">
+      <main id="main-content" tabIndex={-1} className="mx-auto max-w-none px-3 pb-10 pt-5 outline-none md:px-6 md:pb-12 md:pt-7">
         <Suspense fallback={<PageLoader />}><Outlet /></Suspense>
       </main>
 
-      <footer className="mx-auto max-w-7xl px-3 pb-10 pt-2 md:px-6 md:pb-10 lg:pb-8">
-        <div className="overflow-hidden rounded-[22px] border border-[var(--line)] bg-[var(--surface)] shadow-sm">
+      <footer className="mx-auto max-w-none px-3 pb-10 pt-2 md:px-6 md:pb-10 lg:pb-8">
+        <div className="frame-flat overflow-hidden rounded-[22px]">
           <div className="grid gap-8 p-6 md:p-8 lg:grid-cols-[1.3fr_.75fr_.85fr_1fr] lg:gap-8">
             <div>
               <NavLink to="/" className="inline-flex items-center gap-3" aria-label="ফুটার থেকে মিনাসান হোম">
@@ -181,7 +181,7 @@ export default function Layout() {
               </ul>
             </nav>
 
-            <div className="rounded-2xl border border-[var(--line)] bg-[var(--surface-subtle)] p-4">
+            <div className="frame-flat rounded-2xl p-4">
               <div className="eyebrow !tracking-[0.13em] !text-[var(--muted)]">ডেভেলপার ・ かいはつしゃ</div>
               <p className="mt-2 text-sm font-extrabold">Md.Foisal Iqbal</p>
               <p className="subtext mt-1 text-[11px] leading-5">মতামত ও যোগাযোগের জন্য Facebook-এ যুক্ত হও।</p>
@@ -226,7 +226,7 @@ export default function Layout() {
 
 function LanguageSelect({ language, setLanguage, t }) {
   return (
-    <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[var(--line)] bg-[var(--surface)] subtext sm:w-auto" title={t('ভাষা')}>
+    <span className="option-btn relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl subtext sm:w-auto" title={t('ভাষা')}>
       <Globe2 size={17} className="pointer-events-none absolute left-3" aria-hidden="true" />
       <select
         value={language}
@@ -277,7 +277,7 @@ function ProfileMenu({ t }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={t('আমার প্রোফাইল')}
-        className="flex h-11 min-w-[44px] items-center gap-2 rounded-xl border border-transparent px-1 transition hover:border-[var(--line)] hover:bg-[var(--surface-subtle)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+        className="option-btn flex h-11 min-w-[44px] items-center gap-2 rounded-xl px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
       >
         <span className="relative flex h-9 w-9 shrink-0 items-center justify-center overflow-visible rounded-full bg-accent-fill text-sm font-extrabold text-white">
           {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full rounded-full object-cover" referrerPolicy="no-referrer" /> : name.charAt(0).toUpperCase()}
@@ -291,7 +291,7 @@ function ProfileMenu({ t }) {
       </button>
 
       {open && (
-        <div role="menu" aria-label={t('আমার প্রোফাইল')} className="absolute right-0 top-[calc(100%+8px)] z-[70] w-[min(calc(100vw-1.5rem),310px)] overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface)] shadow-dialog">
+        <div role="menu" aria-label={t('আমার প্রোফাইল')} className="absolute right-0 top-[calc(100%+8px)] z-[70] w-[min(calc(100vw-1.5rem),310px)] overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface-raised)] shadow-dialog">
           <div className="flex items-center gap-3 border-b border-[var(--line)] bg-[var(--surface-subtle)] p-4">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-fill font-extrabold text-white">
               {avatarUrl ? <img src={avatarUrl} alt="" className="h-full w-full object-cover" referrerPolicy="no-referrer" /> : name.charAt(0).toUpperCase()}
@@ -302,19 +302,19 @@ function ProfileMenu({ t }) {
             </span>
           </div>
           <div className="p-2">
-            <NavLink to="/profile" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+            <NavLink to="/profile" role="menuitem" onClick={() => setOpen(false)} className="option-btn mb-1 flex min-h-[46px] items-center gap-3 px-3 text-sm font-bold subtext">
               <UserRound size={18} /> {t('আমার প্রোফাইল')}
             </NavLink>
-            <NavLink to="/profile#destination" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+            <NavLink to="/profile#destination" role="menuitem" onClick={() => setOpen(false)} className="option-btn mb-1 flex min-h-[46px] items-center gap-3 px-3 text-sm font-bold subtext">
               <MapPin size={18} /> {t('গন্তব্য বদলাও')}
             </NavLink>
             <div className="my-1 border-t border-[var(--line)]" />
             {user ? (
-              <button type="button" role="menuitem" onClick={() => { setOpen(false); signOut(); }} className="flex min-h-[46px] w-full items-center gap-3 rounded-xl px-3 text-left text-sm font-bold text-[var(--danger)] transition hover:bg-[var(--surface-subtle)]">
+              <button type="button" role="menuitem" onClick={() => { setOpen(false); signOut(); }} className="option-btn flex min-h-[46px] w-full items-center gap-3 px-3 text-left text-sm font-bold text-[var(--danger)]">
                 <LogOut size={18} /> {t('লগআউট')}
               </button>
             ) : (
-              <NavLink to="/auth" role="menuitem" onClick={() => setOpen(false)} className="flex min-h-[46px] items-center gap-3 rounded-xl px-3 text-sm font-bold subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+              <NavLink to="/auth" role="menuitem" onClick={() => setOpen(false)} className="option-btn mb-1 flex min-h-[46px] items-center gap-3 px-3 text-sm font-bold subtext">
                 <LogIn size={18} /> {t('লগইন বা সাইন আপ')}
               </NavLink>
             )}
@@ -385,8 +385,8 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
         onPointerEnter={() => prefetchRoute(item.prefetch, item.match)}
         onFocus={() => prefetchRoute(item.prefetch, item.match)}
         className={cn(
-          'flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left transition',
-          active ? 'bg-accent/10 text-[var(--accent-strong)]' : 'subtext hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]',
+          'option-btn mb-1 flex min-h-[52px] w-full items-center gap-3 px-3 text-left',
+          active ? 'is-selected text-[var(--accent-strong)]' : 'subtext hover:text-[var(--text)]',
         )}
         aria-current={active ? 'page' : undefined}
       >
@@ -425,7 +425,7 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
           <button
             ref={closeRef}
             type="button"
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl subtext transition hover:bg-[var(--surface-subtle)] hover:text-accent"
+            className="icon-btn !h-11 !w-11 subtext"
             onClick={onClose}
             aria-label="মেনু বন্ধ করুন"
           >
@@ -449,7 +449,7 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
             <button
               type="button"
               onClick={installPrompt.install}
-              className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left text-accent transition hover:bg-accent/10"
+              className="option-btn mb-1 flex min-h-[52px] w-full items-center gap-3 px-3 text-left text-accent"
             >
               <Download size={20} />
               <span className="min-w-0 flex-1">
@@ -461,7 +461,7 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
           <button
             type="button"
             onClick={() => setAutoRead(!progress.autoRead)}
-            className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            className="option-btn mb-1 flex min-h-[52px] w-full items-center gap-3 px-3 text-left subtext"
             aria-pressed={progress.autoRead}
           >
             {progress.autoRead ? <Volume2 size={20} /> : <VolumeX size={20} />}
@@ -474,7 +474,7 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
           <button
             type="button"
             onClick={toggleTheme}
-            className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]"
+            className="option-btn mb-1 flex min-h-[52px] w-full items-center gap-3 px-3 text-left subtext"
           >
             {progress.theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             <span className="min-w-0 flex-1">
@@ -482,13 +482,13 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
               <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">ライト / ダーク</span>
             </span>
           </button>
-          <label className="flex min-h-[52px] w-full items-center gap-3 rounded-xl px-3 text-left subtext transition hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]">
+          <label className="option-btn mb-1 flex min-h-[52px] w-full items-center gap-3 px-3 text-left subtext">
             <Globe2 size={20} className="shrink-0" />
             <span className="min-w-0 flex-1">
               <span className="block text-sm font-extrabold">{t('ভাষা')}</span>
               <span className="jp mt-0.5 block text-[10px] font-semibold opacity-75">げんご</span>
             </span>
-            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t('ভাষা নির্বাচন করো')} className="min-h-[44px] max-w-[118px] rounded-xl border border-[var(--line)] bg-[var(--surface)] px-2 text-xs font-extrabold text-[var(--text)]">
+            <select value={language} onChange={(event) => setLanguage(event.target.value)} aria-label={t('ভাষা নির্বাচন করো')} className="neu-btn min-h-[44px] max-w-[118px] px-2 text-xs font-extrabold text-[var(--text)]">
               {LANGUAGE_OPTIONS.map((item) => <option key={item.id} value={item.id}>{item.native}</option>)}
             </select>
           </label>
@@ -503,7 +503,7 @@ function CategoryMenu({ level, book, isActive, onClose, returnFocusRef, online, 
 function FooterLink({ to, bn, jp }) {
   return (
     <li>
-      <NavLink to={to} className="group flex min-h-[44px] items-center gap-1.5 py-1 text-xs font-bold subtext transition hover:text-accent">
+      <NavLink to={to} className="option-btn group mb-1 flex min-h-[44px] items-center gap-1.5 px-2 py-1 text-xs font-bold subtext hover:text-accent">
         <ChevronRight size={13} className="shrink-0 transition group-hover:translate-x-0.5" />
         <span>{bn}</span>
         <span className="jp text-[10px]">{jp}</span>

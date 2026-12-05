@@ -65,9 +65,9 @@ export default function MockTest() {
         bn={`${level} মক টেস্ট ・ もぎしけん`}
         sub="কঠিন, JLPT-ধাঁচের মিশ্র প্রশ্ন — নির্ধারিত সময়ের মধ্যে শেষ করতে হবে।"
         action={(
-          <div className="neu-inset flex rounded-2xl p-1">
+          <div className="flex flex-wrap gap-1 rounded-2xl">
             {['N5', 'N4'].map((lv) => (
-              <button key={lv} onClick={() => navigate(`/mock-test/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+              <button key={lv} onClick={() => navigate(`/mock-test/${lv}`)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
             ))}
           </div>
         )}

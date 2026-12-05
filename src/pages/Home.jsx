@@ -78,8 +78,8 @@ export default function Home() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 pb-2">
-      <section className="relative overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] shadow-sm">
+    <div className="mx-auto max-w-none space-y-7 pb-2">
+      <section className="frame-flat relative overflow-hidden rounded-[24px]">
         <div className="home-grid pointer-events-none absolute inset-0 opacity-45" />
         <div className="home-glow-red pointer-events-none absolute -right-20 -top-28 h-80 w-80" />
         <div className="relative grid gap-7 p-5 sm:p-7 lg:grid-cols-[1.15fr_.85fr] lg:p-9">
@@ -106,7 +106,7 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="rounded-[20px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 sm:p-5">
+          <div className="frame-flat rounded-[20px] p-4 sm:p-5">
             {destination && (
               <div className="mb-4">
                 <JapanScene3D scene={destination.scene} name={destination.nameBn} compact />
@@ -131,7 +131,7 @@ export default function Home() {
                 [((lessons.N5?.length || 0) + (lessons.N4?.length || 0)).toLocaleString('bn-BD'), 'লেসন'],
                 [(kanji.N5?.length || 0).toLocaleString('bn-BD'), 'N5 কাঞ্জি'],
               ].map(([value, label]) => (
-                <div key={label} className="rounded-[14px] border border-[var(--line)] bg-[var(--surface)] px-2 py-3 text-center">
+                <div key={label} className="rounded-[14px] bg-[var(--surface-subtle)] px-2 py-3 text-center">
                   <div className="text-lg font-extrabold text-accent md:text-xl">{value}</div>
                   <div className="subtext mt-0.5 text-[10px] font-bold">{label}</div>
                 </div>
@@ -145,11 +145,11 @@ export default function Home() {
               <ProgressBar value={currentStats.percent} label={`${level} লেসন অগ্রগতি`} />
             </div>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-[14px] bg-[var(--surface)] p-3">
+              <div className="rounded-[14px] p-3">
                 <div className="flex items-center gap-2 text-success"><Target size={16} /><span className="text-lg font-extrabold">{knownWords.toLocaleString('bn-BD')}</span></div>
                 <div className="subtext mt-1 text-[10px] font-semibold">আয়ত্ত করা শব্দ</div>
               </div>
-              <div className="rounded-[14px] bg-[var(--surface)] p-3">
+              <div className="rounded-[14px] p-3">
                 <div className="flex items-center gap-2 text-accent"><Languages size={16} /><span className="text-lg font-extrabold">{learnedKanji.toLocaleString('bn-BD')}</span></div>
                 <div className="subtext mt-1 text-[10px] font-semibold">{level} কাঞ্জি শেখা</div>
               </div>
@@ -180,7 +180,7 @@ export default function Home() {
                 onFocus={() => import('./LevelWords')}
                 onClick={() => startLevel(item.level)}
                 aria-label={`${item.level} শব্দ দিয়ে শুরু করো`}
-                className={cn('group relative overflow-hidden rounded-[20px] border bg-[var(--surface)] p-5 text-left shadow-sm transition hover:-translate-y-0.5 hover:shadow-md sm:p-6', selected ? (accent ? 'border-accent ring-2 ring-accent/20' : 'border-success ring-2 ring-success/20') : 'border-[var(--line)]')}
+                className={cn('option-btn group relative overflow-hidden p-5 text-left sm:p-6', selected && (accent ? 'border-accent ring-2 ring-accent/20' : 'border-success ring-2 ring-success/20'))}
               >
                 <span className={cn('absolute inset-x-0 top-0 h-1', accent ? 'bg-accent-fill' : 'bg-success-fill')} />
                 <span className="relative flex items-start justify-between gap-3">
@@ -220,7 +220,7 @@ export default function Home() {
           {QUICK_LINKS.map((item) => {
             const Icon = item.icon;
             return (
-              <Link key={item.bn} to={typeof item.to === 'function' ? item.to(level) : item.to} className="group rounded-[17px] border border-[var(--line)] bg-[var(--surface)] p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-accent/40 hover:shadow-md">
+              <Link key={item.bn} to={typeof item.to === 'function' ? item.to(level) : item.to} className="option-btn group block p-4">
                 <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-[var(--surface-subtle)] text-accent transition group-hover:bg-accent/10"><Icon size={19} /></span>
                 <span className="mt-3 block text-sm font-extrabold">{item.bn}</span>
                 <span className="jp subtext mt-0.5 block text-[10px] font-semibold">{item.jp}</span>

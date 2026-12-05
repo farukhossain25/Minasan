@@ -109,7 +109,7 @@ export function Breadcrumbs({ items, className }) {
           <span key={`${item.label}-${index}`} className="inline-flex min-w-0 items-center gap-1">
             {index > 0 && <ChevronRight size={13} className="subtext shrink-0" aria-hidden="true" />}
             {item.to && !last ? (
-              <Link to={item.to} className="subtext inline-flex min-h-[44px] min-w-[44px] items-center justify-center truncate rounded px-2 py-2 transition hover:text-accent">{item.label}</Link>
+              <Link to={item.to} className="option-btn subtext inline-flex min-h-[44px] min-w-[44px] items-center justify-center truncate px-2 py-2 hover:text-accent">{item.label}</Link>
             ) : (
               <span className={cn('truncate px-1 py-1', last ? 'text-[var(--text)]' : 'subtext')} aria-current={last ? 'page' : undefined}>{item.label}</span>
             )}
@@ -122,14 +122,14 @@ export function Breadcrumbs({ items, className }) {
 
 export function LevelSwitch({ level, onChange, levels = ['N5', 'N4'], label = 'লেভেল' }) {
   return (
-    <div className="inline-flex rounded-[13px] border border-[var(--line)] bg-[var(--surface-subtle)] p-1" role="group" aria-label={label}>
+    <div className="flex flex-wrap gap-1" role="group" aria-label={label}>
       {levels.map((item) => (
         <button
           key={item}
           type="button"
           onClick={() => onChange(item)}
           aria-pressed={level === item}
-          className={cn('min-h-[44px] min-w-[44px] rounded-[9px] px-3.5 text-xs font-extrabold transition', level === item ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext hover:text-accent')}
+          className={cn('neu-btn min-h-[44px] min-w-[44px] px-3.5 text-xs font-extrabold', level === item && 'pressed text-accent')}
         >
           {item}
         </button>

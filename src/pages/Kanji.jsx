@@ -118,9 +118,9 @@ export default function Kanji() {
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => chooseLevel(lv)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -174,7 +174,7 @@ export default function Kanji() {
                 onClick={(event) => openKanji(x.k, event.currentTarget)}
                 aria-label={`কাঞ্জি ${x.k} ・ ${x.bn}`}
                 aria-pressed={selected === x.k}
-                className={cn('relative min-h-[58px] rounded-[13px] border px-1 py-2.5 text-center transition', selected === x.k ? 'border-accent bg-accent/10 text-accent' : 'border-[var(--line)] bg-[var(--surface)] hover:border-accent/40')}
+                className={cn('option-btn relative min-h-[58px] px-1 py-2.5 text-center', selected === x.k && 'is-selected ring-2 ring-accent/20')}
               >
                 {done && <CheckCircle2 size={12} className="absolute right-1 top-1 text-success" aria-label="শেখা হয়েছে" />}
                 <span lang="ja" className="jp block text-xl font-extrabold">{x.k}</span>
@@ -214,10 +214,10 @@ function ExampleList({ examples, level }) {
   return (
     <div className="space-y-3">
       {examples.map(({ w, lesson }, i) => (
-        <article key={`${w[0]}-${lesson}-${i}`} className="rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3.5">
+        <article key={`${w[0]}-${lesson}-${i}`} className="frame-flat rounded-[15px] p-3.5">
           <div className="kanji-example">
             <div className="kanji-example__content">
-              <button type="button" onClick={() => speak(w[0])} className="block w-full min-w-0 text-left" aria-label={`${w[1]} উচ্চারণ ও অর্থ শোনো`}>
+              <button type="button" onClick={() => speak(w[0])} className="option-btn block w-full min-w-0 px-3 py-2 text-left" aria-label={`${w[1]} উচ্চারণ ও অর্থ শোনো`}>
                 <span className="kanji-example__jp jp"><KanaText jp={w[0]} romaji={w[1]} /></span>
                 <span className="romaji kanji-example__romaji">{w[1]}</span>
                 <span className="kanji-example__meaning text-sm font-semibold leading-6 text-success">{w[3]}</span>

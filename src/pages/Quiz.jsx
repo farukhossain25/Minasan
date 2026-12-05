@@ -44,9 +44,9 @@ export default function Quiz() {
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -54,11 +54,11 @@ export default function Quiz() {
       />
 
 
-      <div className="neu-inset flex rounded-[22px] p-1.5">
-        <button onClick={() => goMode('lesson')} className={cn('flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold', mode === 'lesson' ? 'neu-btn text-accent' : 'subtext')}>
+      <div className="flex flex-wrap gap-1.5 rounded-[22px]">
+        <button onClick={() => goMode('lesson')} className={cn('neu-btn flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold', mode === 'lesson' && 'pressed text-accent')}>
           <ListChecks size={17} /> লেসন-ভিত্তিক
         </button>
-        <button onClick={() => goMode('random')} className={cn('flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold', mode === 'random' ? 'neu-btn text-accent' : 'subtext')}>
+        <button onClick={() => goMode('random')} className={cn('neu-btn flex flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-extrabold', mode === 'random' && 'pressed text-accent')}>
           <Shuffle size={17} /> র‍্যান্ডম
         </button>
       </div>

@@ -41,9 +41,9 @@ export default function Grammar() {
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => setLevel(lv)} className={`rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px] ${level === lv ? 'neu-btn text-accent' : 'subtext'}`}>{lv}</button>
+                <button key={lv} onClick={() => setLevel(lv)} className={`neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px] ${level === lv ? 'pressed text-accent' : ''}`}>{lv}</button>
               ))}
             </div>
           </div>
@@ -59,12 +59,12 @@ export default function Grammar() {
       <div className="grid gap-4 lg:grid-cols-2">
         {visibleItems.map(({ g, lesson, i }) => (
           <NeuCard key={`${lesson.n}-${i}`} className="!p-5">
-            <button className="inline-flex min-h-[44px] items-center text-left text-xs font-bold text-accent jp" onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>{lessonKana(lesson.n)} ・ <KanaText jp={lesson.jp} romaji={lesson.jr} /> ›</button>
+            <button className="option-btn inline-flex min-h-[44px] items-center px-3 text-left text-xs font-bold text-accent jp" onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>{lessonKana(lesson.n)} ・ <KanaText jp={lesson.jp} romaji={lesson.jr} /> ›</button>
             <div className="mt-2 text-lg font-extrabold"><KanaText jp={g[0]} romaji={g[4]} /></div>
             <div className="romaji mt-1">{g[4]}</div>
             <div className="neu-inset mt-3 rounded-2xl p-3 text-sm leading-7">💡 {g[1]}</div>
             <div className="neu-sm mt-3 p-3">
-              <button className="min-h-[44px] text-left text-sm font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
+              <button className="option-btn min-h-[44px] px-3 text-left text-sm font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
               <div className="romaji mt-1">{g[5]}</div>
               <p className="subtext mt-1 text-sm">{g[3]}</p>
             </div>

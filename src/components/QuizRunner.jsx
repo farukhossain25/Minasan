@@ -118,11 +118,11 @@ export default function QuizRunner({
 
         {showReview && (
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3">
+            <div className="frame-flat flex flex-wrap items-center justify-between gap-3 rounded-[15px] p-3">
               <div className="text-sm font-extrabold">উত্তর পর্যালোচনা ・ かいとう</div>
-              <div className="flex rounded-xl bg-[var(--surface-subtle)] p-1" role="group" aria-label="পর্যালোচনার ফিল্টার">
-                <button type="button" onClick={() => setReviewFilter('all')} aria-pressed={reviewFilter === 'all'} className={cn('min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'all' ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>সব</button>
-                <button type="button" onClick={() => setReviewFilter('wrong')} aria-pressed={reviewFilter === 'wrong'} className={cn('min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'wrong' ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>শুধু ভুল</button>
+              <div className="flex gap-1" role="group" aria-label="পর্যালোচনার ফিল্টার">
+                <button type="button" onClick={() => setReviewFilter('all')} aria-pressed={reviewFilter === 'all'} className={cn('neu-btn min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'all' && 'pressed text-accent')}>সব</button>
+                <button type="button" onClick={() => setReviewFilter('wrong')} aria-pressed={reviewFilter === 'wrong'} className={cn('neu-btn min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'wrong' && 'pressed text-accent')}>শুধু ভুল</button>
               </div>
             </div>
             {questions.map((q, i) => {
@@ -176,7 +176,7 @@ export default function QuizRunner({
         <div className="subtext mt-2 flex justify-between text-[11px]"><span>উত্তর: {answeredCount}/{questions.length}</span><span>স্কোর: {score}</span></div>
       </div>
 
-      <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-[var(--surface-subtle)] p-5 md:p-7">
+      <div className="frame-flat mt-5 rounded-[18px] p-5 md:p-7">
         <div className="subtext text-[11px]">{question.source}</div>
         <h4 className="mt-2 text-xl font-extrabold leading-8 wrap-anywhere">{question.prompt}</h4>
       </div>
@@ -192,13 +192,13 @@ export default function QuizRunner({
               onClick={() => choose(optionIndex)}
               aria-pressed={isPicked}
               className={cn(
-                'min-h-[52px] rounded-[14px] border px-4 py-3.5 text-left text-sm font-semibold transition wrap-anywhere',
-                !answered && 'border-[var(--line)] bg-[var(--surface)] hover:border-accent hover:bg-accent/5',
+                'option-btn min-h-[52px] px-4 py-3.5 text-left text-sm font-semibold wrap-anywhere',
+                !answered && 'hover:border-accent hover:bg-accent/5',
                 revealAnswers && answered && correct && 'border-success bg-success/10 text-success ring-1 ring-success',
                 revealAnswers && answered && isPicked && !correct && 'border-accent bg-accent/10 text-accent ring-1 ring-accent',
-                revealAnswers && answered && !correct && !isPicked && 'border-[var(--line)] bg-[var(--surface-subtle)] subtext',
+                revealAnswers && answered && !correct && !isPicked && 'bg-[var(--surface-subtle)] subtext',
                 !revealAnswers && isPicked && 'border-accent bg-accent/10 text-accent ring-1 ring-accent',
-                !revealAnswers && answered && !isPicked && 'border-[var(--line)] bg-[var(--surface-subtle)]',
+                !revealAnswers && answered && !isPicked && 'bg-[var(--surface-subtle)]',
               )}
             >
               <span className="mr-2 font-extrabold">{String.fromCharCode(65 + optionIndex)}.</span>{option}
@@ -216,7 +216,7 @@ export default function QuizRunner({
         </div>
       )}
       {answered && !revealAnswers && (
-        <div className="mt-4 rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 text-sm leading-7" role="status" aria-live="polite">
+        <div className="frame-flat mt-4 rounded-[16px] p-4 text-sm leading-7" role="status" aria-live="polite">
           <b>উত্তর সংরক্ষিত হয়েছে।</b>
           <p className="subtext mt-1">মক টেস্টের পরীক্ষক মোডে সঠিক উত্তর ও ব্যাখ্যা ফলাফল পাতায় দেখানো হবে।</p>
         </div>

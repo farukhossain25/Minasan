@@ -91,7 +91,7 @@ export default function Profile() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6">
+    <div className="mx-auto max-w-none space-y-6">
       <Breadcrumbs items={[{ label: t('হোম'), to: '/' }, { label: t('প্রোফাইল') }]} />
       <SectionTitle
         jp="プロフィール"
@@ -113,7 +113,7 @@ export default function Profile() {
               <button
                 type="button"
                 onClick={() => fileRef.current?.click()}
-                className="absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center rounded-full border border-[var(--line)] bg-[var(--surface)] text-accent shadow-sm transition hover:bg-accent-fill hover:text-white"
+                className="option-btn absolute -bottom-1 -right-1 flex h-11 w-11 items-center justify-center !rounded-full !p-0 text-accent transition hover:bg-accent-fill hover:text-white"
                 aria-label={t('ছবি বদলাও')}
                 title={t('ছবি বদলাও')}
               >
@@ -167,7 +167,7 @@ export default function Profile() {
               </div>
             </div>
             {current && (
-              <div className="mt-4 overflow-hidden rounded-[18px] border border-[var(--line)] bg-[var(--surface-subtle)]">
+              <div className="frame-flat mt-4 overflow-hidden rounded-[18px]">
                 <JapanScene3D scene={current.scene} name={current.nameBn} compact />
                 <div className="p-4">
                   <div className="flex items-center justify-between gap-3">
@@ -189,7 +189,7 @@ export default function Profile() {
                     type="button"
                     onClick={() => setDestinationId(prefecture.id)}
                     aria-pressed={selected}
-                    className={cn('flex min-h-[58px] items-center gap-3 rounded-[14px] border p-3 text-left transition', selected ? 'border-accent bg-accent/10 text-accent ring-2 ring-accent/15' : 'border-[var(--line)] bg-[var(--surface-subtle)] hover:border-accent/50')}
+                    className={cn('option-btn flex min-h-[58px] items-center gap-3 p-3 text-left', selected && 'is-selected ring-2 ring-accent/15')}
                   >
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-accent/10"><MapPin size={17} /></span>
                     <span className="min-w-0 flex-1">
@@ -221,7 +221,7 @@ export default function Profile() {
                   type="button"
                   onClick={() => { setLanguage(item.id); setNotice(null); }}
                   aria-pressed={language === item.id}
-                  className={cn('min-h-[72px] rounded-[15px] border p-3 text-left transition', language === item.id ? 'border-accent bg-accent/10 ring-2 ring-accent/15' : 'border-[var(--line)] bg-[var(--surface-subtle)] hover:border-accent/50')}
+                  className={cn('option-btn min-h-[72px] p-3 text-left', language === item.id && 'is-selected ring-2 ring-accent/15')}
                 >
                   <span className="flex items-center justify-between gap-2">
                     <span className="font-extrabold">{item.native}</span>
