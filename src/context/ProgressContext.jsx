@@ -1,6 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { defaultProgress, loadProgress, saveProgress } from '../lib/utils';
-import { supabase, supabaseEnabled } from '../lib/supabase';
+import { getSupabase, supabaseEnabled } from '../lib/supabase';
 
 const ProgressContext = createContext(null);
 
@@ -52,18 +52,26 @@ export function ProgressProvider({ children }) {
   useEffect(() => {
     if (!supabaseEnabled) return undefined;
     let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setUser(data.session?.user || null);
-      setAuthReady(true);
-    });
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
-      setUser(session?.user || null);
-      syncReady.current = false;
+    let subscription = null;
+    getSupabase().then((supabase) => {
+      if (!supabase || !mounted) {
+        if (mounted) setAuthReady(true);
+        return;
+      }
+      supabase.auth.getSession().then(({ data }) => {
+        if (!mounted) return;
+        setUser(data.session?.user || null);
+        setAuthReady(true);
+      });
+      const { data: listener } = supabase.auth.onAuthStateChange((_event, session) => {
+        setUser(session?.user || null);
+        syncReady.current = false;
+      });
+      subscription = listener.subscription;
     });
     return () => {
       mounted = false;
-      listener.subscription.unsubscribe();
+      subscription?.unsubscribe();
     };
   }, []);
 
@@ -75,6 +83,8 @@ export function ProgressProvider({ children }) {
     let cancelled = false;
     setSyncStatus('syncing');
     (async () => {
+      const supabase = await getSupabase();
+      if (!supabase || cancelled) return;
       const { data, error } = await supabase
         .from('progress')
         .select('data')
@@ -108,6 +118,8 @@ export function ProgressProvider({ children }) {
     if (!supabaseEnabled || !user || !syncReady.current) return undefined;
     clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(async () => {
+      const supabase = await getSupabase();
+      if (!supabase) return;
       setSyncStatus('syncing');
       const { error } = await supabase.from('progress').upsert({
         user_id: user.id,
@@ -199,6 +211,8 @@ export function ProgressProvider({ children }) {
 
   const signInWithEmail = useCallback(async (email) => {
     if (!supabaseEnabled) return { error: new Error('Supabase is not configured') };
+    const supabase = await getSupabase();
+    if (!supabase) return { error: new Error('Supabase client could not load') };
     return supabase.auth.signInWithOtp({
       email,
       options: { emailRedirectTo: window.location.origin },
@@ -207,6 +221,8 @@ export function ProgressProvider({ children }) {
 
   const signInWithGoogle = useCallback(async () => {
     if (!supabaseEnabled) return { error: new Error('Supabase is not configured') };
+    const supabase = await getSupabase();
+    if (!supabase) return { error: new Error('Supabase client could not load') };
     return supabase.auth.signInWithOAuth({
       provider: 'google',
       options: { redirectTo: `${window.location.origin}/auth` },
@@ -214,7 +230,10 @@ export function ProgressProvider({ children }) {
   }, []);
 
   const signOut = useCallback(async () => {
-    if (supabaseEnabled) await supabase.auth.signOut();
+    if (supabaseEnabled) {
+      const supabase = await getSupabase();
+      if (supabase) await supabase.auth.signOut();
+    }
     setUser(null);
   }, []);
 

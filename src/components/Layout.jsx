@@ -1,3 +1,4 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { BookOpen, ClipboardCheck, Headphones, Home, Languages, Moon, Pause, Play, SkipBack, SkipForward, Sparkles, Sun, Trophy, User, Volume2, VolumeX } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
@@ -16,6 +17,17 @@ const NAV = [
 ];
 
 const MOBILE_NAV = [NAV[0], NAV[1], NAV[2], NAV[3], NAV[5], NAV[6]];
+
+function PageLoader() {
+  return (
+    <div className="flex min-h-[55vh] items-center justify-center" role="status" aria-live="polite">
+      <div className="text-center">
+        <div className="neu-inset mx-auto flex h-16 w-16 animate-pulse items-center justify-center rounded-[22px] text-2xl font-extrabold text-accent jp">み</div>
+        <p className="subtext mt-4 text-sm font-semibold">পৃষ্ঠা লোড হচ্ছে… ・ よみこみちゅう</p>
+      </div>
+    </div>
+  );
+}
 
 export default function Layout() {
   const { progress, user, toggleTheme, setAutoRead } = useProgress();
@@ -103,7 +115,9 @@ export default function Layout() {
       </header>
 
       <main className="mx-auto max-w-7xl px-3 pb-32 pt-5 md:px-6 md:pb-16 md:pt-7">
-        <Outlet />
+        <Suspense fallback={<PageLoader />}>
+          <Outlet />
+        </Suspense>
       </main>
 
       {player.visible && (

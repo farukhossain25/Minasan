@@ -1,3 +1,4 @@
+import { act } from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -8,8 +9,8 @@ import { N5, N4 } from '../data/lessons';
 import { conversationItems } from '../lib/conversation';
 import { kanaOf } from '../lib/japanese';
 
-function renderApp(route = '/conversation/N5') {
-  return render(
+async function renderApp(route = '/conversation/N5') {
+  const view = render(
     <MemoryRouter initialEntries={[route]}>
       <ProgressProvider>
         <SpeechProvider>
@@ -18,6 +19,12 @@ function renderApp(route = '/conversation/N5') {
       </ProgressProvider>
     </MemoryRouter>,
   );
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  await waitFor(() => {
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('heading').length).toBeGreaterThan(0);
+  });
+  return view;
 }
 
 function speechTexts() {
@@ -30,8 +37,8 @@ beforeEach(() => {
 });
 
 describe('Minna no Nihongo conversational-practice book', () => {
-  it('opens all 25 conversations with Japanese, Romaji and Bangla', () => {
-    renderApp('/conversation/N5');
+  it('opens all 25 conversations with Japanese, Romaji and Bangla', async () => {
+    await renderApp('/conversation/N5');
     expect(screen.getByText('কথোপকথনের বই ・ かいわ')).toBeInTheDocument();
     expect(screen.getByText('Minna no Nihongo-র しょきゅうⅠ ・ ২৫টি かいわ ・ かな + Romaji + বাংলা')).toBeInTheDocument();
     expect(screen.getAllByText('だい1か').length).toBeGreaterThan(0);
@@ -41,15 +48,15 @@ describe('Minna no Nihongo conversational-practice book', () => {
     expect(screen.getByText('লেসন বাছো ・ かをえらぼう')).toBeInTheDocument();
   });
 
-  it('switches to N4 conversation lessons', () => {
-    renderApp('/conversation/N4');
+  it('switches to N4 conversation lessons', async () => {
+    await renderApp('/conversation/N4');
     expect(screen.getByText('Minna no Nihongo-র しょきゅうⅡ ・ ২৫টি かいわ ・ かな + Romaji + বাংলা')).toBeInTheDocument();
     expect(screen.getAllByText(kanaOf(N4[0].d[0][0], N4[0].d[0][1])).length).toBeGreaterThan(0);
     expect(screen.getAllByText('だい25か').length).toBeGreaterThan(0);
   });
 
   it('plays Japanese then Bangla meaning for the current conversation', async () => {
-    renderApp('/conversation/N5');
+    await renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => {
       expect(speechTexts()).toContain(N5[0].d[0][0]);
@@ -60,7 +67,7 @@ describe('Minna no Nihongo conversational-practice book', () => {
   });
 
   it('can remove Bangla meanings from the auto-read audio', async () => {
-    renderApp('/conversation/N5');
+    await renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: /অডিওতে বাংলা অর্থ/ }));
     fireEvent.click(screen.getByRole('button', { name: 'এই かいわ শোনো' }));
     await waitFor(() => expect(speechTexts()).toContain(N5[0].d[0][0]));
@@ -68,7 +75,7 @@ describe('Minna no Nihongo conversational-practice book', () => {
   });
 
   it('turns on auto-read and remembers the setting in the legacy progress key', async () => {
-    renderApp('/conversation/N5');
+    await renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: /Auto-read বন্ধ আছে/ }));
     expect(screen.getByRole('button', { name: /Auto-read চালু আছে/ })).toBeInTheDocument();
     await waitFor(() => {
@@ -80,23 +87,23 @@ describe('Minna no Nihongo conversational-practice book', () => {
 
   it('auto-reads a conversation when opened with auto-read already enabled', async () => {
     localStorage.setItem('minasan_progress_v1', JSON.stringify({ autoRead: true, level: 'N5' }));
-    renderApp('/conversation/N4');
+    await renderApp('/conversation/N4');
     await waitFor(() => expect(speechTexts()).toContain(N4[0].d[0][0]), { timeout: 3000 });
   });
 
-  it('starts continuous listening for the whole book', () => {
-    renderApp('/conversation/N5');
+  it('starts continuous listening for the whole book', async () => {
+    await renderApp('/conversation/N5');
     fireEvent.click(screen.getByRole('button', { name: /পুরো N5 বই/ }));
     expect(screen.getByText('পুরো বই চলছে ・ れんぞくさいせいちゅう')).toBeInTheDocument();
   });
 
   it('links the textbook conversation section to the listening book', async () => {
-    renderApp('/textbook/N5/1');
+    await renderApp('/textbook/N5/1');
     fireEvent.click(screen.getByRole('button', { name: /かいのれんしゅうちょう/ }));
     expect(await screen.findByText('কথোপকথনের বই ・ かいわ')).toBeInTheDocument();
   });
 
-  it('builds the correct 25-lesson auto-read queue', () => {
+  it('builds the correct 25-lesson auto-read queue', async () => {
     const oneLesson = conversationItems({ data: { N5, N4 }, level: 'N5', lessonNo: 1 });
     expect(oneLesson).toHaveLength(9);
     expect(oneLesson[0]).toMatchObject({ lang: 'ja', lesson: 1, line: -1 });

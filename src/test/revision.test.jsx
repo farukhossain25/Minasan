@@ -1,12 +1,13 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act } from 'react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import App from '../App';
 import { ProgressProvider } from '../context/ProgressContext';
 import { SpeechProvider } from '../context/SpeechContext';
 
-function renderApp(route = '/') {
-  return render(
+async function renderApp(route = '/') {
+  const view = render(
     <MemoryRouter initialEntries={[route]}>
       <ProgressProvider>
         <SpeechProvider>
@@ -15,6 +16,12 @@ function renderApp(route = '/') {
       </ProgressProvider>
     </MemoryRouter>,
   );
+  await act(async () => { await new Promise((resolve) => setTimeout(resolve, 0)); });
+  await waitFor(() => {
+    expect(screen.queryByRole('status')).not.toBeInTheDocument();
+    expect(screen.queryAllByRole('heading').length).toBeGreaterThan(0);
+  });
+  return view;
 }
 
 beforeEach(() => {
@@ -23,8 +30,8 @@ beforeEach(() => {
 });
 
 describe('kana-first navigation revision', () => {
-  it('removes the old Word/Shobdo menu item and keeps Kanji in the top navigation', () => {
-    renderApp('/');
+  it('removes the old Word/Shobdo menu item and keeps Kanji in the top navigation', async () => {
+    await renderApp('/');
     const header = document.querySelector('header');
     expect(within(header).queryByText('শব্দ')).not.toBeInTheDocument();
     expect(within(header).queryByText('単語')).not.toBeInTheDocument();
@@ -34,10 +41,10 @@ describe('kana-first navigation revision', () => {
     expect(screen.queryByText(/AI system/i)).not.toBeInTheDocument();
   });
 
-  it('opens N5 as a dedicated lesson-by-lesson vocabulary page', () => {
-    renderApp('/');
+  it('opens N5 as a dedicated lesson-by-lesson vocabulary page', async () => {
+    await renderApp('/');
     fireEvent.click(screen.getByRole('button', { name: /N5 শব্দ দিয়ে শুরু/ }));
-    expect(screen.getByText('N5 ・ লেসন অনুযায়ী শব্দ')).toBeInTheDocument();
+    expect(await screen.findByText('N5 ・ লেসন অনুযায়ী শব্দ')).toBeInTheDocument();
     expect(screen.getByText(/N5-এর 1,204টি শব্দ/)).toBeInTheDocument();
     expect(screen.getByText('শব্দ ও বাংলা অর্থ')).toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: /だい1か/ }).length).toBeGreaterThan(0);
@@ -47,8 +54,8 @@ describe('kana-first navigation revision', () => {
     expect(screen.getByText('これ')).toBeInTheDocument();
   });
 
-  it('shows kana first and can reveal the optional Kanji spelling', () => {
-    renderApp('/lesson/N5/1');
+  it('shows kana first and can reveal the optional Kanji spelling', async () => {
+    await renderApp('/lesson/N5/1');
     expect(screen.getAllByText('せんせい').length).toBeGreaterThan(0);
     expect(screen.queryByText(/先生/)).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'かな' }));
@@ -57,8 +64,8 @@ describe('kana-first navigation revision', () => {
     expect(screen.queryByText(/先生/)).not.toBeInTheDocument();
   });
 
-  it('uses hiragana/katakana for instructional labels', () => {
-    renderApp('/textbook/N5/1');
+  it('uses hiragana/katakana for instructional labels', async () => {
+    await renderApp('/textbook/N5/1');
     const text = document.body.textContent;
     expect(text).toContain('きょうかしょ');
     expect(text).toContain('ぶんけい');
@@ -68,8 +75,8 @@ describe('kana-first navigation revision', () => {
     expect(text).not.toContain('例文');
   });
 
-  it('teaches kanji with a memory hook, stroke order and writing steps', () => {
-    renderApp('/kanji/N5');
+  it('teaches kanji with a memory hook, stroke order and writing steps', async () => {
+    await renderApp('/kanji/N5');
     expect(screen.getByText(/কাঞ্জি ・ かんじのかきかた/)).toBeInTheDocument();
     expect(screen.getByText(/কাঞ্জি মাথায় ঢোকানোর ৪ ধাপ/)).toBeInTheDocument();
     expect(screen.getByText(/মনে রাখার কৌশল/)).toBeInTheDocument();
