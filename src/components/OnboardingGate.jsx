@@ -26,7 +26,7 @@ function Step({ number, label, active, done }) {
 
 function Selection({ prefectures, onPick }) {
   return (
-    <div className="mx-auto max-w-6xl">
+    <div className="mx-auto max-w-none">
       <div className="text-center">
         <div className="badge badge-accent"><Sparkles size={14} /> <span className="jp">ようこそ、みなさん</span></div>
         <h1 className="mt-4 text-3xl font-extrabold tracking-tight md:text-[2.7rem]">জাপানে তোমার গন্তব্য বাছো</h1>
@@ -41,7 +41,7 @@ function Selection({ prefectures, onPick }) {
             key={prefecture.id}
             type="button"
             onClick={() => onPick(prefecture.id)}
-            className="group overflow-hidden rounded-[24px] border border-[var(--line)] bg-[var(--surface)] text-left shadow-sm transition duration-300 hover:-translate-y-1 hover:border-accent hover:shadow-dialog focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)]"
+            className="option-btn group overflow-hidden rounded-[24px] p-0 text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[var(--ring)]"
             aria-label={`${prefecture.nameBn} গন্তব্য নির্বাচন করো`}
           >
             <JapanScene3D
@@ -74,7 +74,7 @@ function Selection({ prefectures, onPick }) {
       </div>
 
       {!prefectures.length && (
-        <div className="mx-auto mt-7 max-w-xl rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-6 text-center">
+        <div className="frame-flat mx-auto mt-7 max-w-xl rounded-[20px] p-6 text-center">
           <p className="font-extrabold">এখনো কোনো গন্তব্য যুক্ত করা হয়নি</p>
           <p className="subtext mt-2 text-sm">অ্যাডমিন প্যানেল থেকে prefecture ও ভিডিও যোগ করার পর এখানে দেখা যাবে।</p>
         </div>
@@ -87,8 +87,8 @@ function Selection({ prefectures, onPick }) {
 
 function VideoStep({ prefecture, onBack, onComplete }) {
   return (
-    <div className="mx-auto max-w-5xl">
-      <button type="button" onClick={onBack} className="mb-4 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-2 text-sm font-bold subtext transition hover:text-accent">
+    <div className="mx-auto max-w-none">
+      <button type="button" onClick={onBack} className="neu-btn mb-4 inline-flex min-h-[44px] items-center gap-2 px-3 text-sm font-bold subtext">
         <ArrowLeft size={17} /> অন্য গন্তব্য বাছো
       </button>
       <div className="grid gap-5 lg:grid-cols-[.82fr_1.18fr] lg:items-center">
@@ -99,7 +99,7 @@ function VideoStep({ prefecture, onBack, onComplete }) {
             {prefecture.nameJp && <span className="jp mt-1 block text-2xl text-accent">{prefecture.nameJp}</span>}
           </h1>
           <p className="subtext mt-3 text-sm leading-7">{prefecture.descriptionBn}</p>
-          <div className="mt-4 rounded-[18px] border border-[var(--line)] bg-[var(--surface)] p-4">
+          <div className="frame-flat mt-4 rounded-[18px] p-4">
             <div className="flex items-center gap-3">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent/10 text-accent"><Play size={19} /></span>
               <div>
@@ -125,7 +125,7 @@ function VideoStep({ prefecture, onBack, onComplete }) {
 function OnboardingLanguage() {
   const { language, setLanguage, t } = useLanguage();
   return (
-    <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3 text-xs font-extrabold text-[var(--text)] shadow-sm">
+    <label className="option-btn flex min-h-[44px] items-center gap-2 rounded-xl px-3 text-xs font-extrabold text-[var(--text)]">
       <Globe2 size={16} className="text-accent" aria-hidden="true" />
       <span className="sr-only">{t('ভাষা')}</span>
       <select
@@ -165,10 +165,10 @@ export default function OnboardingGate({ children }) {
 
   return (
     <main className="min-h-screen overflow-x-clip bg-[var(--bg)] px-3 py-5 md:px-6 md:py-7" id="main-content">
-      <div className="mx-auto mb-3 flex max-w-5xl justify-end">
+      <div className="mx-auto mb-3 flex max-w-none justify-end">
         <OnboardingLanguage />
       </div>
-      <div className="mx-auto mb-6 max-w-5xl rounded-[20px] border border-[var(--line)] bg-[var(--surface)] p-3 shadow-sm">
+      <div className="frame-flat mx-auto mb-6 max-w-none rounded-[20px] p-3">
         <div className="grid grid-cols-3 gap-2">
           <Step number="1" label="গন্তব্য" active={choosing} done={!choosing} />
           <Step number="2" label="ভিডিও" active={!choosing} done={onboarding.complete} />

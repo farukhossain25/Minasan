@@ -65,7 +65,7 @@ export default function Auth() {
         <div>
           <div className="font-extrabold">লগইন একদম ঐচ্ছিক ・ ログインはにんいです</div>
           <p className="subtext mt-1 text-sm leading-6">সাইন আপ না করলেও শব্দ, বই, কানা, কাঞ্জি, Auto-read ও কুইজ ব্যবহার করা যাবে। লগইন করলে প্রগ্রেস ক্লাউডে sync হয়।</p>
-          <Link to="/" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-accent">লগইন ছাড়াই পড়ি <ArrowRight size={15} /></Link>
+          <Link to="/" className="neu-btn mt-2 inline-flex min-h-[44px] items-center gap-1.5 px-3 text-sm font-extrabold text-accent">লগইন ছাড়াই পড়ি <ArrowRight size={15} /></Link>
         </div>
       </NeuCard>
 

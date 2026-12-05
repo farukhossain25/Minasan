@@ -147,9 +147,9 @@ export default function ConversationBook() {
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
             <NeuButton onClick={() => navigate(`/textbook/${level}/${lessonNo}`)}><BookOpen size={16} /> きょうかしょ</NeuButton>
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => changeLevel(lv)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -158,7 +158,7 @@ export default function ConversationBook() {
 
       <NeuCard className="!p-4">
         <div className="grid gap-3 lg:grid-cols-[1.2fr_1fr]">
-          <button onClick={toggleAutoRead} className="neu-sm flex items-center gap-4 p-4 text-left">
+          <button onClick={toggleAutoRead} className="option-btn flex items-center gap-4 p-4 text-left">
             <span className={cn('neu-inset flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl', progress.autoRead ? 'text-success' : 'text-accent')}>
               {progress.autoRead ? <Volume2 size={23} /> : <VolumeX size={23} />}
             </span>
@@ -218,7 +218,7 @@ export default function ConversationBook() {
         </NeuCard>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <NeuCard className="!p-4">
           <h2 className="mb-3 font-extrabold">লেসন বাছো ・ かをえらぼう</h2>
           <div className="no-scrollbar grid grid-cols-5 gap-2 lg:max-h-[680px] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
@@ -227,11 +227,11 @@ export default function ConversationBook() {
                 key={item.n}
                 onClick={() => chooseLesson(item.n)}
                 className={cn(
-                  'min-h-[44px] rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold transition lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
-                  item.n === lessonNo ? 'neu-inset text-accent' : 'neu-btn',
+                  'neu-btn min-w-0 min-h-[44px] rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
+                  item.n === lessonNo && 'pressed text-accent',
                 )}
               >
-                <span className="jp shrink-0">{lessonKana(item.n)}</span>
+                <span className="jp min-w-0 max-w-full truncate">{lessonKana(item.n)}</span>
                 <span className="hidden truncate lg:block">{item.jp}</span>
               </button>
             ))}
@@ -258,7 +258,7 @@ export default function ConversationBook() {
                 <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', index % 2 === 0 ? 'bg-accent-fill' : 'bg-success-fill')}>
                   {index % 2 === 0 ? 'A' : 'B'}
                 </span>
-                <button className="min-w-0 flex-1 text-left" onClick={() => speak(line[0])}>
+                <button className="option-btn min-w-0 flex-1 px-3 py-2 text-left" onClick={() => speak(line[0])}>
                   <span className="block text-lg font-extrabold leading-8 wrap-anywhere"><KanaText jp={line[0]} romaji={line[1]} /></span>
                   {showRomaji && <span className="romaji mt-1 block">{line[1]}</span>}
                   {showBangla && <span className="mt-1.5 block text-sm font-semibold text-success wrap-anywhere">{line[2]}</span>}

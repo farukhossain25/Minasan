@@ -27,7 +27,9 @@
   --warning: #94530d;
   --warning-soft: #fff7e7;
   --danger: #c53c35;
-  --line: #e2e6ec;
+  /* Frameless layout: structural outlines disappear; interactive controls
+     keep their stronger --line-strong border. */
+  --line: transparent;
   --line-strong: #cfd5de;
   --ring: rgba(217, 75, 61, 0.28);
   --shadow-sm: 0 1px 2px rgba(24, 32, 44, 0.04), 0 2px 8px rgba(24, 32, 44, 0.035);
@@ -65,7 +67,7 @@
   --warning: #e6ad5e;
   --warning-soft: rgba(230, 173, 94, 0.11);
   --danger: #ff8b82;
-  --line: #2a3441;
+  --line: transparent;
   --line-strong: #3a4655;
   --ring: rgba(255, 120, 105, 0.32);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.2);
@@ -532,4 +534,78 @@ select.admin-input { cursor: pointer; }
 .japan-scene:not(.japan-scene--compact) .japan-scene__frame { min-height: 300px; }
 @media (min-width: 768px) {
   .japan-scene:not(.japan-scene--compact) .japan-scene__frame { min-height: 390px; }
+}
+
+
+/* --------------------------------------------------------------------------
+   Frameless, screen-fitting interface
+   Static content sits directly on the page. Anything that can be chosen or
+   activated keeps a clear button surface, border and touch target.
+   -------------------------------------------------------------------------- */
+.neu,
+.card {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.neu-sm,
+.card-compact {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.neu-inset,
+.surface-inset {
+  border-color: transparent;
+  box-shadow: none;
+}
+.frame-flat {
+  background: transparent !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+@layer components {
+  .option-btn {
+    min-height: 44px;
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+    transition: border-color 160ms ease, background 160ms ease, color 160ms ease,
+      transform 160ms ease, box-shadow 160ms ease;
+  }
+  .option-btn:where(:hover) {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-md);
+    transform: translateY(-1px);
+  }
+  .option-btn:active {
+    box-shadow: none;
+    transform: translateY(0);
+  }
+  .option-btn.is-selected {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+    color: var(--accent-strong);
+  }
+}
+/* Utility shadows belonged to the old card frames. Buttons and dialogs use
+   their own shadows, so removing these does not make controls ambiguous. */
+.shadow-sm,
+.shadow-md,
+.shadow-lg {
+  box-shadow: none;
+}
+.hover\:shadow-md:hover {
+  box-shadow: none;
+}
+.card-hover:hover {
+  transform: none;
+  border-color: transparent;
+  box-shadow: none;
+}
+.japan-scene__frame,
+.japan-scene__frame:hover {
+  border: 0;
+  box-shadow: none;
 }

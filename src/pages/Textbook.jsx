@@ -65,9 +65,9 @@ export default function Textbook() {
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => navigate(`/textbook/${lv}/${lv === level ? lesson.n : 1}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => navigate(`/textbook/${lv}/${lv === level ? lesson.n : 1}`)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -81,7 +81,7 @@ export default function Textbook() {
         ))}
       </div>
 
-      <nav className="no-scrollbar flex gap-2 overflow-x-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-2" aria-label="বইয়ের অংশ">
+      <nav className="frame-flat no-scrollbar flex gap-2 overflow-x-auto rounded-[16px] p-2" aria-label="বইয়ের অংশ">
         {SECTIONS.map(([id, jp, bn]) => (
           <a key={id} href={`#${id}`} className="neu-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3.5 text-xs font-extrabold">
             <span className="jp">{jp}</span><span className="subtext font-semibold">{bn}</span>
@@ -106,7 +106,7 @@ export default function Textbook() {
             <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">1</span><span className="jp">たんご</span><span className="subtext text-xs font-normal">・ {lesson.v.length} শব্দ</span></h2>
             <div className="neu-inset rounded-[22px] p-2">
               {lesson.v.map((w, i) => (
-                <button key={i} data-seq={`v${i}`} onClick={() => speak(w[0])} className="flex w-full items-baseline gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-accent/5">
+                <button key={i} data-seq={`v${i}`} onClick={() => speak(w[0])} className="option-btn flex w-full items-baseline gap-3 px-3 py-2.5 text-left hover:bg-accent/5">
                   <span className="w-6 shrink-0 text-[11px] font-bold text-accent">{i + 1}</span>
                   <span className="min-w-0 flex-1">
                     <span className={cn('block font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? w[1] : <KanaText jp={w[0]} romaji={w[1]} />}</span>
@@ -138,7 +138,7 @@ export default function Textbook() {
               <div className="space-y-3">
                 {lesson.s.map((s, i) => (
                   <div key={i} data-seq={`e${i}`} className="neu-sm p-4">
-                    <button className="flex min-h-[44px] items-center text-left font-bold wrap-anywhere" onClick={() => speak(s[0])}>▶ <KanaText jp={s[0]} romaji={s[3]} /></button>
+                    <button className="option-btn flex min-h-[44px] items-center px-3 text-left font-bold wrap-anywhere" onClick={() => speak(s[0])}>▶ <KanaText jp={s[0]} romaji={s[3]} /></button>
                     <div className="romaji mt-1">{s[3]}</div>
                     <p className="mt-1 text-sm">{s[2]}</p>
                   </div>

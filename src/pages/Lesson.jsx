@@ -143,12 +143,12 @@ export default function Lesson() {
         </div>
       </NeuCard>
 
-      <div className="sticky top-[76px] z-30 flex gap-1 overflow-x-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm no-scrollbar md:top-[84px]">
+      <div className="frame-flat sticky top-[76px] z-30 flex gap-1 overflow-x-auto rounded-[16px] p-1.5 no-scrollbar md:top-[84px]">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => { stop(); setTab(t.id); }}
-            className={cn('min-h-[44px] min-w-fit flex-1 rounded-2xl px-3 py-2 text-center transition', tab === t.id ? 'neu-btn text-accent' : 'subtext')}
+            className={cn('neu-btn min-h-[44px] min-w-fit flex-1 rounded-2xl px-3 py-2 text-center', tab === t.id && 'pressed text-accent')}
           >
             <span className="jp block text-[11px] font-bold">{t.jp}</span>
             <span className="block text-xs font-semibold">{t.bn}</span>
@@ -165,8 +165,8 @@ export default function Lesson() {
               const legacyKey = legacyWordKey(level, w);
               const fav = hasWordMark(progress.fav, level, w);
               return (
-                <article key={`${w[1]}-${i}`} data-seq={`v${i}`} className="flex items-center gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-accent/35">
-                  <button className="min-w-0 flex-1 text-left" onClick={() => speak(w[0])}>
+                <article key={`${w[1]}-${i}`} data-seq={`v${i}`} className="frame-flat flex items-center gap-3 rounded-[16px] p-4">
+                  <button className="option-btn min-w-0 flex-1 px-3 py-2 text-left" onClick={() => speak(w[0])}>
                     <span className="jp block text-xl font-extrabold leading-8 jp-natural"><KanaText jp={w[0]} romaji={w[1]} /></span>
                     {showRomaji ? (
                       <span className="romaji mt-1 block">{w[1]}</span>
@@ -175,7 +175,7 @@ export default function Lesson() {
                     )}
                     <span className="mt-1.5 block text-sm font-semibold leading-6 text-success wrap-anywhere">{w[3]}</span>
                   </button>
-                  <button onClick={() => toggleFav(key, legacyKey)} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition hover:bg-accent/10', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
+                  <button onClick={() => toggleFav(key, legacyKey)} className={cn('option-btn flex h-11 w-11 shrink-0 items-center justify-center !p-0', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
                     <Star size={19} fill={fav ? 'currentColor' : 'none'} />
                   </button>
                   <button onClick={() => speak(w[0])} className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" aria-label="শোনো">
@@ -256,7 +256,7 @@ export default function Lesson() {
               <div className="romaji mt-1">{g[4]}</div>
               <div className="neu-inset mt-3 rounded-2xl p-4 text-sm leading-7">💡 <b>সহজ করে বুঝো:</b> {g[1]}</div>
               <div className="neu-sm mt-3 p-4">
-                <button className="flex min-h-[44px] items-center text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
+                <button className="option-btn flex min-h-[44px] items-center px-3 text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
                 <div className="romaji mt-1">{g[5]}</div>
                 <p className="subtext mt-1 text-sm">{g[3]}</p>
               </div>

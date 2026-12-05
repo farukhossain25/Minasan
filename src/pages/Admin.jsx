@@ -82,7 +82,7 @@ function SelectField({ label, value, onChange, options, hint }) {
 
 function CheckField({ label, checked, onChange, hint }) {
   return (
-    <label className="flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)] p-3">
+    <label className="frame-flat flex min-h-[48px] cursor-pointer items-start gap-3 rounded-[14px] p-3">
       <input type="checkbox" checked={Boolean(checked)} onChange={(event) => onChange(event.target.checked)} className="mt-1 h-5 w-5 shrink-0 accent-[var(--accent)]" />
       <span className="min-w-0">
         <span className="block text-sm font-extrabold">{label}</span>
@@ -186,7 +186,7 @@ function VisibilityEditor({ notify }) {
 
 function VisibilityRow({ item, hidden, onToggle }) {
   return (
-    <div className="flex min-w-0 items-center gap-3 rounded-[14px] border border-[var(--line)] bg-[var(--surface-subtle)] p-3">
+    <div className="frame-flat flex min-w-0 items-center gap-3 rounded-[14px] p-3">
       <div className="min-w-0 flex-1">
         <div className={cn('truncate text-sm font-extrabold', hidden && 'line-through opacity-60')}>{item.title || 'শিরোনামহীন'}</div>
         {item.sub && <div className="subtext mt-0.5 line-clamp-2 text-[11px]">{item.sub}</div>}
@@ -382,7 +382,7 @@ function PrefectureEditor({ notify }) {
             <TextArea label="বাংলা বিবরণ" value={prefecture.descriptionBn} onChange={(value) => update(index, 'descriptionBn', value)} rows={2} />
           </div>
 
-          <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4">
+          <div className="frame-flat mt-5 rounded-[18px] p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h4 className="flex items-center gap-2 font-extrabold"><Film size={17} /> যুক্ত ভিডিও</h4>
@@ -392,7 +392,7 @@ function PrefectureEditor({ notify }) {
             </div>
             <div className="mt-3 space-y-3">
               {(prefecture.videos || []).map((video, videoIndex) => (
-                <div key={video.id} className="rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3">
+                <div key={video.id} className="frame-flat rounded-[15px] p-3">
                   <div className="grid gap-3 lg:grid-cols-[.7fr_1.5fr_auto]">
                     <TextField label={`ভিডিও ${videoIndex + 1}-এর নাম`} value={video.title} onChange={(value) => updateVideo(index, videoIndex, 'title', value)} />
                     <TextField label="ভিডিও URL" type="url" value={video.url} onChange={(value) => updateVideo(index, videoIndex, 'url', value)} placeholder="https://…/intro.mp4" />
@@ -410,7 +410,7 @@ function PrefectureEditor({ notify }) {
             </div>
           </div>
 
-          <details className="mt-4 rounded-[16px] border border-[var(--line)] p-3">
+          <details className="frame-flat mt-4 rounded-[16px] p-3">
             <summary className="cursor-pointer min-h-[44px] py-2 text-sm font-extrabold">3D দৃশ্য প্রিভিউ</summary>
             <JapanScene3D scene={prefecture.scene} name={prefecture.nameBn} compact className="mt-2 max-w-md" />
           </details>
@@ -667,7 +667,7 @@ function KanaEditor({ notify }) {
       <NeuCard>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {list.map(([char, romaji], index) => (
-            <div key={`${script}-${index}`} className="flex min-w-0 items-end gap-2 rounded-[15px] border border-[var(--line)] bg-[var(--surface-subtle)] p-3">
+            <div key={`${script}-${index}`} className="frame-flat flex min-w-0 items-end gap-2 rounded-[15px] p-3">
               <div className="jp flex h-[48px] w-[48px] shrink-0 items-center justify-center rounded-[13px] bg-accent/10 text-2xl font-extrabold text-accent">{char || '?'}</div>
               <TextField label="অক্ষর" value={char} onChange={(value) => update(index, 0, value)} />
               <TextField label="Romaji" value={romaji} onChange={(value) => update(index, 1, value)} />
@@ -844,7 +844,7 @@ function Overview({ setTab }) {
         </div>
         <div className="mt-5 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
           {stats.map(([label, value]) => (
-            <div key={label} className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 text-center">
+            <div key={label} className="frame-flat rounded-[16px] p-4 text-center">
               <div className="text-2xl font-extrabold text-accent">{Number(value).toLocaleString('bn-BD')}</div>
               <div className="subtext mt-1 text-xs font-bold">{label}</div>
             </div>
@@ -855,7 +855,7 @@ function Overview({ setTab }) {
         {TABS.filter((tab) => !['overview', 'data'].includes(tab.id)).map((tab) => {
           const Icon = tab.icon;
           return (
-            <button key={tab.id} type="button" onClick={() => setTab(tab.id)} className="neu flex min-h-[100px] items-center gap-4 p-5 text-left card-hover">
+            <button key={tab.id} type="button" onClick={() => setTab(tab.id)} className="option-btn flex min-h-[100px] items-center gap-4 p-5 text-left">
               <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-[15px] bg-accent/10 text-accent"><Icon size={22} /></span>
               <span><span className="block font-extrabold">{tab.label}</span><span className="jp subtext mt-1 block text-xs">{tab.jp}</span></span>
             </button>
@@ -946,7 +946,7 @@ export default function Admin() {
                 type="button"
                 onClick={() => setTab(item.id)}
                 aria-pressed={tab === item.id}
-                className={cn('flex min-h-[48px] shrink-0 items-center gap-3 rounded-[13px] px-3 text-left text-sm font-extrabold transition lg:w-full', tab === item.id ? 'bg-accent/10 text-accent' : 'subtext hover:bg-[var(--surface-subtle)] hover:text-[var(--text)]')}
+                className={cn('option-btn mb-1 flex min-h-[48px] shrink-0 items-center gap-3 px-3 text-left text-sm font-extrabold lg:w-full', tab === item.id ? 'is-selected text-accent' : 'subtext')}
               >
                 <Icon size={18} className="shrink-0" />
                 <span className="whitespace-nowrap">{item.label}</span>

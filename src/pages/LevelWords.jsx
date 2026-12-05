@@ -69,9 +69,9 @@ export default function LevelWords() {
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
             <NeuButton onClick={toggleScript}>{showRomaji ? 'あ かな' : 'Aa Romaji'}</NeuButton>
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => changeLevel(lv)} className={cn('neu-btn rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -99,7 +99,7 @@ export default function LevelWords() {
         </div>
       </NeuCard>
 
-      <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
+      <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <NeuCard className="!p-4">
           <div className="mb-3 flex items-center justify-between gap-2">
             <h3 className="font-extrabold">লেসন বাছো</h3>
@@ -111,11 +111,11 @@ export default function LevelWords() {
                 key={item.n}
                 onClick={() => goLesson(item.n)}
                 className={cn(
-                  'min-h-[44px] rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold transition lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
-                  item.n === lessonNo ? 'neu-inset text-accent' : 'neu-btn',
+                  'neu-btn min-w-0 min-h-[44px] rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
+                  item.n === lessonNo && 'pressed text-accent',
                 )}
               >
-                <span className="jp shrink-0">{lessonKana(item.n)}</span>
+                <span className="jp min-w-0 max-w-full truncate">{lessonKana(item.n)}</span>
                 <span className="hidden truncate lg:block"><KanaText jp={item.jp} romaji={item.jr} /></span>
               </button>
             ))}
@@ -149,9 +149,9 @@ export default function LevelWords() {
 
           <div className="mt-4 space-y-3">
             {words.map((word, index) => (
-              <article key={`${word[1]}-${index}`} data-seq={`w${index}`} className="flex items-center gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-accent/35">
+              <article key={`${word[1]}-${index}`} data-seq={`w${index}`} className="frame-flat flex items-center gap-3 rounded-[16px] p-4">
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[var(--accent-soft)] text-xs font-extrabold text-[var(--accent-strong)]">{index + 1}</span>
-                <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
+                <button className="option-btn min-w-0 flex-1 px-3 py-2 text-left" onClick={() => speak(word[0])}>
                   <span className="jp block text-xl font-extrabold leading-8 jp-natural"><KanaText jp={word[0]} romaji={word[1]} /></span>
                   {showRomaji ? (
                     <span className="romaji mt-1 block">{word[1]}</span>

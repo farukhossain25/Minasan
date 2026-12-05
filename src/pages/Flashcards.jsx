@@ -71,9 +71,9 @@ export default function Flashcards() {
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
-            <div className="neu-inset flex rounded-2xl p-1">
+            <div className="flex flex-wrap gap-1 rounded-2xl">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('min-h-[44px] min-w-[44px] rounded-xl px-4 text-xs font-extrabold', level === lv ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('neu-btn min-h-[44px] min-w-[44px] rounded-xl px-4 text-xs font-extrabold', level === lv && 'pressed text-accent')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -116,7 +116,7 @@ export default function Flashcards() {
               onClick={() => setFlipped((value) => !value)}
               aria-pressed={flipped}
               aria-label={flipped ? 'উত্তর দেখা যাচ্ছে। আবার জাপানি দেখতে চাপুন।' : 'কার্ড উল্টে বাংলা অর্থ দেখুন'}
-              className={cn('flashcard h-[330px] w-full rounded-[22px] border border-[var(--line)] bg-[var(--surface)] shadow-sm', flipped && 'is-flipped')}
+              className={cn('option-btn flashcard h-[330px] w-full rounded-[22px]', flipped && 'is-flipped')}
             >
               <span className="flashcard__face p-7 text-center" aria-hidden={flipped}>
                 <span className="badge badge-accent mb-5">ট্যাপ করো ・ タップ</span>

@@ -55,9 +55,9 @@ export default function Kana() {
         bn="হিরাগানা / কাতাকানা ・ かきかた"
         sub="যে অক্ষর শিখবে সেটিতে চাপো — stroke order, নিজে লেখা ও মিলের হিসাব popup-এ খুলবে।"
         action={(
-          <div className="neu-inset flex rounded-2xl p-1">
-            <button onClick={() => switchMode('h')} className={cn('rounded-xl px-4 py-2 text-sm font-extrabold jp', mode === 'h' ? 'neu-btn text-accent' : 'subtext')}>ひらがな</button>
-            <button onClick={() => switchMode('k')} className={cn('rounded-xl px-4 py-2 text-sm font-extrabold jp', mode === 'k' ? 'neu-btn text-accent' : 'subtext')}>カタカナ</button>
+          <div className="flex flex-wrap gap-1 rounded-2xl">
+            <button onClick={() => switchMode('h')} className={cn('neu-btn rounded-xl px-4 py-2 text-sm font-extrabold jp', mode === 'h' && 'pressed text-accent')}>ひらがな</button>
+            <button onClick={() => switchMode('k')} className={cn('neu-btn rounded-xl px-4 py-2 text-sm font-extrabold jp', mode === 'k' && 'pressed text-accent')}>カタカナ</button>
           </div>
         )}
       />
@@ -90,7 +90,7 @@ export default function Kana() {
               aria-pressed={selected === kana}
               aria-haspopup="dialog"
               aria-label={`${kana} ・ ${ro}`}
-              className={cn('min-h-[54px] rounded-[13px] border px-1 py-2 text-center transition', selected === kana ? 'border-accent bg-accent/10 text-accent shadow-sm' : 'border-[var(--line)] bg-[var(--surface)] hover:border-accent/40')}
+              className={cn('option-btn min-h-[54px] px-1 py-2 text-center', selected === kana && 'is-selected ring-2 ring-accent/20')}
             >
               <span lang="ja" className="jp block text-xl font-extrabold">{kana}</span>
               <span className="subtext block text-[10px] font-bold">{ro}</span>
