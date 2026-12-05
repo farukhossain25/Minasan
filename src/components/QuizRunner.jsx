@@ -14,12 +14,14 @@ export default function QuizRunner({
   const [answers, setAnswers] = useState([]);
   const [finished, setFinished] = useState(false);
   const [showReview, setShowReview] = useState(false);
+  const [reviewFilter, setReviewFilter] = useState('all');
 
   useEffect(() => {
     setCurrent(0);
     setAnswers([]);
     setFinished(false);
     setShowReview(false);
+    setReviewFilter('all');
   }, [questions]);
 
   const score = useMemo(
@@ -59,6 +61,7 @@ export default function QuizRunner({
     setAnswers([]);
     setFinished(false);
     setShowReview(false);
+    setReviewFilter('all');
     onRestart?.();
   };
 
@@ -77,16 +80,24 @@ export default function QuizRunner({
           <p className="mt-3 text-sm font-bold">{percent}% সঠিক ・ せいかいりつ {percent}%</p>
           <p className="subtext mt-1 text-xs">পাস মার্ক {passMark}% ・ {passed ? 'পাস করেছো' : 'আরেকটু অনুশীলন দরকার'}</p>
           <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <NeuButton className="!bg-accent !text-white" onClick={restart}><RotateCcw size={16} /> নতুন প্রশ্নে আবার</NeuButton>
+            <NeuButton className="!bg-accent-fill !text-white" onClick={restart}><RotateCcw size={16} /> নতুন প্রশ্নে আবার</NeuButton>
             <NeuButton onClick={() => setShowReview((value) => !value)}><Eye size={16} /> {showReview ? 'উত্তর লুকাও' : 'উত্তর দেখো'}</NeuButton>
           </div>
         </NeuCard>
 
         {showReview && (
           <div className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3">
+              <div className="text-sm font-extrabold">উত্তর পর্যালোচনা ・ かいとう</div>
+              <div className="flex rounded-xl bg-[var(--surface-subtle)] p-1" role="group" aria-label="পর্যালোচনার ফিল্টার">
+                <button type="button" onClick={() => setReviewFilter('all')} aria-pressed={reviewFilter === 'all'} className={cn('min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'all' ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>সব</button>
+                <button type="button" onClick={() => setReviewFilter('wrong')} aria-pressed={reviewFilter === 'wrong'} className={cn('min-h-[44px] min-w-[44px] rounded-lg px-3 text-xs font-bold', reviewFilter === 'wrong' ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>শুধু ভুল</button>
+              </div>
+            </div>
             {questions.map((q, i) => {
               const chosen = answers[i];
               const right = chosen === q.answer;
+              if (reviewFilter === 'wrong' && right) return null;
               return (
                 <NeuCard key={q.id} className="!p-4">
                   <div className="flex items-start gap-3">
@@ -123,7 +134,7 @@ export default function QuizRunner({
         <div className="subtext mt-2 flex justify-between text-[11px]"><span>উত্তর: {answeredCount}/{questions.length}</span><span>স্কোর: {score}</span></div>
       </div>
 
-      <div className="neu-inset mt-5 rounded-[24px] p-5 md:p-7">
+      <div className="mt-5 rounded-[18px] border border-[var(--line)] bg-[var(--surface-subtle)] p-5 md:p-7">
         <div className="subtext text-[11px]">{question.source}</div>
         <h4 className="mt-2 text-xl font-extrabold leading-8 wrap-anywhere">{question.prompt}</h4>
       </div>
@@ -137,22 +148,25 @@ export default function QuizRunner({
               key={`${question.id}-${optionIndex}`}
               disabled={answered}
               onClick={() => choose(optionIndex)}
+              aria-pressed={isPicked}
               className={cn(
-                'rounded-2xl px-4 py-3.5 text-left text-sm font-semibold transition wrap-anywhere',
-                !answered && 'neu-btn hover:-translate-y-0.5',
-                answered && correct && 'bg-success/20 text-success ring-2 ring-success',
-                answered && isPicked && !correct && 'bg-accent/15 text-accent ring-2 ring-accent',
-                answered && !correct && !isPicked && 'neu-inset subtext',
+                'min-h-[52px] rounded-[14px] border px-4 py-3.5 text-left text-sm font-semibold transition wrap-anywhere',
+                !answered && 'border-[var(--line)] bg-[var(--surface)] hover:border-accent hover:bg-accent/5',
+                answered && correct && 'border-success bg-success/10 text-success ring-1 ring-success',
+                answered && isPicked && !correct && 'border-accent bg-accent/10 text-accent ring-1 ring-accent',
+                answered && !correct && !isPicked && 'border-[var(--line)] bg-[var(--surface-subtle)] subtext',
               )}
             >
               <span className="mr-2 font-extrabold">{String.fromCharCode(65 + optionIndex)}.</span>{option}
+              {answered && correct && <CheckCircle2 size={16} className="ml-2 inline" aria-label="সঠিক উত্তর" />}
+              {answered && isPicked && !correct && <XCircle size={16} className="ml-2 inline" aria-label="তোমার ভুল উত্তর" />}
             </button>
           );
         })}
       </div>
 
       {answered && (
-        <div className={cn('mt-4 rounded-[22px] p-4 text-sm leading-7', picked === question.answer ? 'bg-success/15' : 'bg-accent/10')}>
+        <div className={cn('mt-4 rounded-[16px] border p-4 text-sm leading-7', picked === question.answer ? 'border-success/25 bg-success/10' : 'border-accent/20 bg-accent/10')} role="status" aria-live="polite">
           <b>{picked === question.answer ? '✅ সঠিক! ・ せいかい' : '❌ সঠিক উত্তর: ' + question.options[question.answer]}</b>
           <p className="mt-1">{question.explanation}</p>
         </div>
@@ -160,7 +174,7 @@ export default function QuizRunner({
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
         <span className="subtext text-xs">প্রশ্নে চাপ দাও, তারপর পরের ধাপে যাও</span>
-        <NeuButton className="!bg-accent !text-white" onClick={goNext} disabled={!answered}>
+        <NeuButton className="!bg-accent-fill !text-white" onClick={goNext} disabled={!answered}>
           {current === questions.length - 1 ? 'ফলাফল দেখো' : 'পরের প্রশ্ন'} <ArrowRight size={16} />
         </NeuButton>
       </div>

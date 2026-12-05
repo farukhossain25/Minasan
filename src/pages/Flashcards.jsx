@@ -4,9 +4,9 @@ import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
-import { cn, lessonList, wordKey } from '../lib/utils';
+import { cn, legacyWordKey, lessonList, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
 
@@ -24,7 +24,7 @@ export default function Flashcards() {
 
   const build = (shuffle = false, selected = lessonNo) => {
     let words = [];
-    if (Number(selected) === 0) lessons.forEach((l) => { words = words.concat(l.v); });
+    if (Number(selected) === 0) lessons.forEach((lesson) => { words = words.concat(lesson.v); });
     else words = [...lessons[Number(selected) - 1].v];
     if (shuffle) {
       for (let i = words.length - 1; i > 0; i -= 1) {
@@ -41,17 +41,14 @@ export default function Flashcards() {
 
   const current = deck[idx];
   const showRomaji = progress.script === 'romaji';
+  const deckName = useMemo(() => (Number(lessonNo) === 0 ? `সব ${level} শব্দ` : lessonKana(Number(lessonNo))), [lessonNo, level]);
 
   const mark = (isKnown) => {
     if (!current) return;
     const key = wordKey(level, current);
-    if (isKnown) {
-      setKnown(key, true);
-      setKnownCount((n) => n + 1);
-    } else {
-      setKnown(key, false);
-      setAgain((n) => n + 1);
-    }
+    setKnown(key, isKnown, legacyWordKey(level, current));
+    if (isKnown) setKnownCount((n) => n + 1);
+    else setAgain((n) => n + 1);
     setIdx((i) => (i + 1) % deck.length);
     setFlipped(false);
   };
@@ -64,16 +61,17 @@ export default function Flashcards() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'ফ্ল্যাশকার্ড' }]} />
       <SectionTitle
         jp="カード"
         bn="ফ্ল্যাশকার্ড ・ たんごカード"
-        sub="কার্ড উল্টে অর্থ দেখো, তারপর ‘পারি’ বা ‘আবার’ চাপো"
+        sub="কার্ডে চাপ দিয়ে অর্থ দেখো, তারপর ‘পারি’ বা ‘আবার’ বেছে নাও।"
         action={(
           <div className="flex flex-wrap gap-2">
             <KanjiToggle />
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => { setLevel(lv); setDeck([]); }} className={cn('min-h-[44px] min-w-[44px] rounded-xl px-4 text-xs font-extrabold', level === lv ? 'bg-[var(--surface)] text-accent shadow-sm' : 'subtext')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -81,42 +79,59 @@ export default function Flashcards() {
       />
 
       <NeuCard className="flex flex-wrap items-center gap-3 !p-4">
+        <label className="sr-only" htmlFor="flashcard-lesson">ফ্ল্যাশকার্ডের লেসন</label>
         <select
+          id="flashcard-lesson"
           value={lessonNo}
           onChange={(e) => { setLessonNo(Number(e.target.value)); setDeck([]); }}
-          className="neu-btn min-w-0 flex-1 bg-transparent px-4 py-3 text-sm font-semibold outline-none"
+          className="neu-btn min-h-[44px] w-full min-w-0 bg-[var(--surface)] px-4 py-3 text-sm font-semibold outline-none sm:w-auto sm:min-w-[240px] sm:flex-1"
         >
           <option value={0}>সব শব্দ ({level}) ・ ぜんぶ</option>
-          {lessons.map((l) => <option key={l.n} value={l.n}>{lessonKana(l.n)} ・ {l.jp} ({l.v.length})</option>)}
+          {lessons.map((lesson) => <option key={lesson.n} value={lesson.n}>{lessonKana(lesson.n)} ・ {lesson.jp} ({lesson.v.length})</option>)}
         </select>
         <NeuButton onClick={() => build(false)}>デッキをつくる ・ বানাও</NeuButton>
         <NeuButton onClick={() => build(true)}><Shuffle size={16} /> এলোমেলো</NeuButton>
       </NeuCard>
 
-      {!deck.length && <NeuCard className="text-center subtext">লেসন বেছে «বানাও» চাপো ・ デッキをつくってください</NeuCard>}
+      {!deck.length && <NeuCard className="py-10 text-center subtext">লেসন বেছে «বানাও» চাপো ・ デッキをつくってください</NeuCard>}
 
       {current && (
         <div className="mx-auto max-w-xl">
-          <ProgressBar value={(idx / deck.length) * 100} />
-          <div className="subtext mt-2 text-center text-xs">কার্ড {idx + 1} / {deck.length} ・ ✅ পারি: {known} ・ 🔁 আবার: {again}</div>
-          <button
-            onClick={() => { setFlipped((f) => !f); if (!flipped) speak(current[0]); }}
-            className="neu mt-4 flex min-h-[320px] w-full flex-col items-center justify-center gap-4 p-8 text-center"
-          >
-            {!flipped ? (
-              <>
-                <span className={cn('text-4xl font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? current[1] : <KanaText jp={current[0]} romaji={current[1]} />}</span>
-                <span className="subtext text-sm">{showRomaji ? <KanaText jp={current[0]} romaji={current[1]} /> : current[1]} ・ চাপ = উল্টাও 🔄</span>
-              </>
-            ) : (
-              <>
-                <span className="romaji text-xl">{current[1]}</span>
-                <span className="text-2xl font-extrabold"><KanaText jp={current[0]} romaji={current[1]} /></span>
-                <span className="text-lg font-bold text-success">{current[3]}</span>
-                <span className="neu-btn flex h-11 w-11 items-center justify-center text-accent" onClick={(e) => { e.stopPropagation(); speak(current[0]); }}><Volume2 size={19} /></span>
-              </>
-            )}
-          </button>
+          <div className="mb-2 flex items-center justify-between gap-3 text-xs font-bold">
+            <span className="subtext">{deckName}</span>
+            <span className="text-accent">কার্ড {idx + 1} / {deck.length}</span>
+          </div>
+          <ProgressBar value={((idx + 1) / deck.length) * 100} label="ফ্ল্যাশকার্ড অগ্রগতি" />
+          <div className="subtext mt-2 flex justify-between text-[11px]"><span>✅ পারি: {known}</span><span>🔁 আবার: {again}</span></div>
+
+          <div className="mt-4 flex justify-end">
+            <NeuButton className="!px-3" onClick={() => speak(current[0])} aria-label="বর্তমান শব্দের উচ্চারণ"><Volume2 size={17} /> শোনো</NeuButton>
+          </div>
+
+          <div className="flashcard-scene mt-2">
+            <button
+              type="button"
+              onClick={() => setFlipped((value) => !value)}
+              aria-pressed={flipped}
+              aria-label={flipped ? 'উত্তর দেখা যাচ্ছে। আবার জাপানি দেখতে চাপুন।' : 'কার্ড উল্টে বাংলা অর্থ দেখুন'}
+              className={cn('flashcard h-[330px] w-full rounded-[22px] border border-[var(--line)] bg-[var(--surface)] shadow-sm', flipped && 'is-flipped')}
+            >
+              <span className="flashcard__face p-7 text-center" aria-hidden={flipped}>
+                <span className="badge badge-accent mb-5">ট্যাপ করো ・ タップ</span>
+                <span className={cn('text-4xl font-extrabold leading-relaxed wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? current[1] : <KanaText jp={current[0]} romaji={current[1]} />}</span>
+                <span className="jp subtext mt-3 text-base">{showRomaji ? <KanaText jp={current[0]} romaji={current[1]} /> : current[1]}</span>
+                <span className="subtext mt-6 text-xs">চাপ = অর্থ দেখো 🔄</span>
+              </span>
+              <span className="flashcard__face flashcard__back p-7 text-center" aria-hidden={!flipped}>
+                <span className="badge badge-success mb-4">いみ ・ অর্থ</span>
+                <span className="romaji text-lg">{current[1]}</span>
+                <span className="jp mt-2 text-2xl font-extrabold"><KanaText jp={current[0]} romaji={current[1]} /></span>
+                <span className="mt-3 text-xl font-extrabold leading-8 text-success wrap-anywhere">{current[3]}</span>
+                <span className="subtext mt-5 text-xs">চাপ = জাপানি দেখো 🔄</span>
+              </span>
+            </button>
+          </div>
+
           <div className="mt-4 grid grid-cols-2 gap-3">
             <NeuButton onClick={() => mark(false)}><RotateCcw size={17} /> আবার</NeuButton>
             <NeuButton className="!text-success" onClick={() => mark(true)}><Check size={17} /> পারি</NeuButton>

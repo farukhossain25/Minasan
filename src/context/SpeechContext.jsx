@@ -53,6 +53,7 @@ export function SpeechProvider({ children }) {
   const rateRef = useRef(progress.speed || 1);
   const generationRef = useRef(0);
   const streamCancelRef = useRef(null);
+  const activeAudioRef = useRef(null);
   const unlockedRef = useRef(false);
 
   useEffect(() => { rateRef.current = progress.speed || 1; }, [progress.speed]);
@@ -155,6 +156,7 @@ export function SpeechProvider({ children }) {
         audio.onended = () => finish(true);
         audio.onerror = next;
         audio.onplaying = () => { if (timer) clearTimeout(timer); };
+        activeAudioRef.current = audio;
         audio.preload = 'auto';
         audio.muted = false;
         audio.volume = 1;
@@ -164,7 +166,7 @@ export function SpeechProvider({ children }) {
         const play = audio.play();
         if (play?.catch) play.catch(next);
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => { if (audio.paused) next(); }, 3000);
+        timer = setTimeout(() => { if (audio.paused) next(); }, 2000);
       } catch {
         next();
       }
@@ -215,6 +217,7 @@ export function SpeechProvider({ children }) {
       // silence. If no voice is selected, the browser uses its own default.
       voice = voice || currentVoice();
       synthStarted = true;
+      activeAudioRef.current = null;
       try {
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
@@ -226,10 +229,12 @@ export function SpeechProvider({ children }) {
           started = true;
           if (fallbackTimer) clearTimeout(fallbackTimer);
         };
-        utterance.onend = () => { if (isCurrent()) finish(); };
+        utterance.onend = () => {
+          if (isCurrent() && !streamStarted) finish();
+        };
         utterance.onerror = () => {
-          if (!isCurrent()) return;
-          if (!streamStarted) startStream();
+          if (!isCurrent() || streamStarted) return;
+          if (!started) startStream();
           else finish();
         };
         // Keep the first call inside the click/tap task: iOS and several mobile
@@ -297,6 +302,7 @@ export function SpeechProvider({ children }) {
     const s = sessionRef.current;
     generationRef.current += 1;
     s.token += 1;
+    activeAudioRef.current = null;
     if (s.timer) clearTimeout(s.timer);
     s.timer = null;
     s.playing = false;
@@ -360,6 +366,7 @@ export function SpeechProvider({ children }) {
     generationRef.current += 1;
     s.token += 1;
     const token = s.token;
+    activeAudioRef.current = null;
     try { window.speechSynthesis?.cancel(); } catch { /* ignore */ }
     streamCancelRef.current?.();
     streamCancelRef.current = null;
@@ -377,7 +384,7 @@ export function SpeechProvider({ children }) {
     if (!s.playing || s.paused) return;
     s.paused = true;
     try { window.speechSynthesis?.pause(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.pause(); } catch { /* ignore */ } } });
+    if (activeAudioRef.current) { try { activeAudioRef.current.pause(); } catch { /* ignore */ } }
     updatePlayer();
   }, [updatePlayer]);
 
@@ -386,7 +393,7 @@ export function SpeechProvider({ children }) {
     if (!s.playing || !s.paused) return;
     s.paused = false;
     try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
-    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.play(); } catch { /* ignore */ } } });
+    if (activeAudioRef.current) { try { activeAudioRef.current.play()?.catch?.(() => {}); } catch { /* ignore */ } }
     updatePlayer();
   }, [updatePlayer]);
 
@@ -410,7 +417,7 @@ export function SpeechProvider({ children }) {
     const nextRate = rates[(i + 1) % rates.length];
     rateRef.current = nextRate;
     setSpeed(nextRate);
-    [audioJaRef.current, audioBnRef.current].forEach((audio) => { if (audio) { try { audio.playbackRate = nextRate; } catch { /* ignore */ } } });
+    if (activeAudioRef.current) { try { activeAudioRef.current.playbackRate = nextRate; } catch { /* ignore */ } }
   }, [setSpeed]);
 
   const value = useMemo(() => ({

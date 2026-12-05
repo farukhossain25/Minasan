@@ -5,7 +5,7 @@ import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { conversationItems } from '../lib/conversation';
 import { lessonKana } from '../lib/japanese';
 import { cn } from '../lib/utils';
@@ -135,6 +135,7 @@ export default function ConversationBook() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'কথোপকথন', to: `/conversation/${level}` }, { label: `${level} ・ ${lessonKana(lessonNo)}` }]} />
       <SectionTitle
         jp="かいのれんしゅうちょう"
         bn="কথোপকথনের বই ・ かいわ"
@@ -145,7 +146,7 @@ export default function ConversationBook() {
             <NeuButton onClick={() => navigate(`/textbook/${level}/${lessonNo}`)}><BookOpen size={16} /> きょうかしょ</NeuButton>
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => changeLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -170,7 +171,7 @@ export default function ConversationBook() {
           </button>
 
           <div className="neu-sm flex flex-wrap items-center gap-2 p-4">
-            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Play size={16} /> এই かいわ শোনো</NeuButton>
+            <NeuButton className="!bg-accent-fill !text-white" onClick={() => start(false)}><Play size={16} /> এই かいわ শোনো</NeuButton>
             <NeuButton onClick={() => start(true)}><Headphones size={16} /> পুরো {level} বই</NeuButton>
             <NeuButton onClick={stopListening}><Square size={15} /> থামাও</NeuButton>
           </div>
@@ -200,13 +201,13 @@ export default function ConversationBook() {
             <div className="font-extrabold">{level} কথোপকথনের বইয়ের Auto-read শেষ 🎉</div>
             <p className="subtext text-xs">২৫টি かいわ শোনা হয়েছে। এখন shadowing করো অথবা কুইজ দিয়ে নিজেকে যাচাই করো।</p>
           </div>
-          <NeuButton className="!bg-accent !text-white" onClick={() => navigate(`/quiz/${level}`)}>クイズへ ・ কুইজ</NeuButton>
+          <NeuButton className="!bg-accent-fill !text-white" onClick={() => navigate(`/quiz/${level}`)}>クイズへ ・ কুইজ</NeuButton>
         </NeuCard>
       )}
 
       {player.visible && (
         <NeuCard className="flex flex-wrap items-center gap-3 !p-4">
-          <span className="neu-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-success"><Volume2 size={18} /></span>
+          <span className="neu-inset flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-success"><Volume2 size={18} /></span>
           <div className="min-w-0 flex-1">
             <div className="text-xs font-extrabold text-accent">এখন শোনা যাচ্ছে ・ さいせいちゅう {player.index + 1}/{player.total}</div>
             <div className="truncate text-sm font-bold">{player.text}</div>
@@ -216,14 +217,14 @@ export default function ConversationBook() {
 
       <div className="grid gap-5 lg:grid-cols-[280px_1fr]">
         <NeuCard className="!p-4">
-          <h3 className="mb-3 font-extrabold">লেসন বাছো ・ かをえらぼう</h3>
+          <h2 className="mb-3 font-extrabold">লেসন বাছো ・ かをえらぼう</h2>
           <div className="no-scrollbar grid grid-cols-5 gap-2 lg:max-h-[680px] lg:grid-cols-1 lg:overflow-y-auto lg:pr-1">
             {lessonItems.map((item) => (
               <button
                 key={item.n}
                 onClick={() => chooseLesson(item.n)}
                 className={cn(
-                  'rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold transition lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
+                  'min-h-[44px] rounded-2xl px-2 py-2.5 text-center text-xs font-extrabold transition lg:flex lg:items-center lg:gap-3 lg:px-3 lg:text-left',
                   item.n === lessonNo ? 'neu-inset text-accent' : 'neu-btn',
                 )}
               >
@@ -250,7 +251,7 @@ export default function ConversationBook() {
           <div className="mt-5 space-y-3">
             {lesson.d.map((line, index) => (
               <div key={index} data-seq={`d${index}`} className="neu-sm flex items-start gap-3 p-4 transition">
-                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', index % 2 === 0 ? 'bg-accent' : 'bg-success')}>
+                <span className={cn('flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', index % 2 === 0 ? 'bg-accent-fill' : 'bg-success-fill')}>
                   {index % 2 === 0 ? 'A' : 'B'}
                 </span>
                 <button className="min-w-0 flex-1 text-left" onClick={() => speak(line[0])}>
@@ -258,7 +259,7 @@ export default function ConversationBook() {
                   {showRomaji && <span className="romaji mt-1 block">{line[1]}</span>}
                   {showBangla && <span className="mt-1.5 block text-sm font-semibold text-success wrap-anywhere">{line[2]}</span>}
                 </button>
-                <button className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" onClick={() => speak(line[0])} aria-label="শোনো">
+                <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" onClick={() => speak(line[0])} aria-label="শোনো">
                   <Volume2 size={17} />
                 </button>
               </div>
@@ -267,7 +268,7 @@ export default function ConversationBook() {
 
           <div className="mt-5 flex flex-wrap justify-between gap-3 border-t border-[var(--line)] pt-5">
             <NeuButton onClick={() => chooseLesson(lessonNo - 1)} disabled={lessonNo <= 1}><ChevronLeft size={17} /> আগের かいわ</NeuButton>
-            <NeuButton className="!bg-accent !text-white" onClick={() => start(false)}><Headphones size={16} /> আবার শোনো</NeuButton>
+            <NeuButton className="!bg-accent-fill !text-white" onClick={() => start(false)}><Headphones size={16} /> আবার শোনো</NeuButton>
             <NeuButton onClick={() => chooseLesson(lessonNo + 1)} disabled={lessonNo >= 25}>পরের かいわ <ChevronRight size={17} /></NeuButton>
           </div>
         </NeuCard>

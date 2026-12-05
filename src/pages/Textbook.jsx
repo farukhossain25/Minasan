@@ -6,11 +6,19 @@ import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
 import { cn, lessonFor, speakablePairs } from '../lib/utils';
 
 const data = { N5, N4 };
+const SECTIONS = [
+  ['vocab', 'たんご', 'শব্দ'],
+  ['patterns', 'ぶんけい', 'বাক্যের ধরন'],
+  ['examples', 'れいぶん', 'উদাহরণ'],
+  ['dialogue', 'かいわ', 'কথোপকথন'],
+  ['grammar', 'ぶんぽう', 'ব্যাকরণ'],
+  ['practice', 'れんしゅう', 'অনুশীলন'],
+];
 
 export default function Textbook() {
   const params = useParams();
@@ -47,6 +55,7 @@ export default function Textbook() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'টেক্সটবুক', to: '/textbook' }, { label: `${level} ・ ${lessonKana(lesson.n)}` }]} />
       <SectionTitle
         jp="きょうかしょ"
         bn="টেক্সটবুক ・ きょうかしょ"
@@ -56,7 +65,7 @@ export default function Textbook() {
             <KanjiToggle />
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => navigate(`/textbook/${lv}/${lv === level ? lesson.n : 1}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => navigate(`/textbook/${lv}/${lv === level ? lesson.n : 1}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -70,6 +79,14 @@ export default function Textbook() {
         ))}
       </div>
 
+      <nav className="no-scrollbar flex gap-2 overflow-x-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-2" aria-label="বইয়ের অংশ">
+        {SECTIONS.map(([id, jp, bn]) => (
+          <a key={id} href={`#${id}`} className="neu-btn inline-flex min-h-[44px] shrink-0 items-center gap-1.5 px-3.5 text-xs font-extrabold">
+            <span className="jp">{jp}</span><span className="subtext font-semibold">{bn}</span>
+          </a>
+        ))}
+      </nav>
+
       <NeuCard className="!p-5 md:!p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] pb-4">
           <span className="jp text-sm font-bold">{bookName}</span>
@@ -77,14 +94,14 @@ export default function Textbook() {
         </div>
         <div className="py-6 text-center">
           <div className="subtext text-xs jp">{lessonKana(lesson.n)}</div>
-          <h1 className="mt-1 text-2xl font-extrabold md:text-3xl"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h1>
+          <h2 className="mt-1 text-2xl font-extrabold md:text-3xl"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h2>
           <div className="romaji mt-1">{lesson.jr}</div>
           <p className="subtext mt-2 text-sm">{lesson.tb}</p>
         </div>
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <section>
-            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">1</span><span className="jp">たんご</span><span className="subtext text-xs font-normal">・ {lesson.v.length} শব্দ</span></h2>
+          <section id="vocab" className="scroll-mt-28">
+            <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">1</span><span className="jp">たんご</span><span className="subtext text-xs font-normal">・ {lesson.v.length} শব্দ</span></h2>
             <div className="neu-inset rounded-[22px] p-2">
               {lesson.v.map((w, i) => (
                 <button key={i} data-seq={`v${i}`} onClick={() => speak(w[0])} className="flex w-full items-baseline gap-3 rounded-2xl px-3 py-2.5 text-left transition hover:bg-accent/5">
@@ -101,8 +118,8 @@ export default function Textbook() {
           </section>
 
           <div className="space-y-6">
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">2</span><span className="jp">ぶんけい</span><span className="subtext text-xs font-normal">・ বাক্যের ধরন</span></h2>
+            <section id="patterns" className="scroll-mt-28">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">2</span><span className="jp">ぶんけい</span><span className="subtext text-xs font-normal">・ বাক্যের ধরন</span></h2>
               <div className="space-y-3">
                 {lesson.g.map((g, i) => (
                   <div key={i} data-seq={`p${i}`} className="neu-sm p-4">
@@ -114,12 +131,12 @@ export default function Textbook() {
               </div>
             </section>
 
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">3</span><span className="jp">れいぶん</span><span className="subtext text-xs font-normal">・ উদাহরণ</span></h2>
+            <section id="examples" className="scroll-mt-28">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">3</span><span className="jp">れいぶん</span><span className="subtext text-xs font-normal">・ উদাহরণ</span></h2>
               <div className="space-y-3">
                 {lesson.s.map((s, i) => (
                   <div key={i} data-seq={`e${i}`} className="neu-sm p-4">
-                    <button className="text-left font-bold wrap-anywhere" onClick={() => speak(s[0])}>▶ <KanaText jp={s[0]} romaji={s[3]} /></button>
+                    <button className="flex min-h-[44px] items-center text-left font-bold wrap-anywhere" onClick={() => speak(s[0])}>▶ <KanaText jp={s[0]} romaji={s[3]} /></button>
                     <div className="romaji mt-1">{s[3]}</div>
                     <p className="mt-1 text-sm">{s[2]}</p>
                   </div>
@@ -127,18 +144,18 @@ export default function Textbook() {
               </div>
             </section>
 
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">4</span><span className="jp">かいわ</span><span className="subtext text-xs font-normal">・ কথোপকথন</span></h2>
+            <section id="dialogue" className="scroll-mt-28">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">4</span><span className="jp">かいわ</span><span className="subtext text-xs font-normal">・ কথোপকথন</span></h2>
               <div className="space-y-3">
                 {lesson.d.map((d, i) => (
                   <div key={i} data-seq={`d${i}`} className="neu-sm flex items-start gap-3 p-4">
-                    <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white', i % 2 === 0 ? 'bg-accent' : 'bg-success')}>{i % 2 === 0 ? 'A' : 'B'}</span>
+                    <span className={cn('flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-extrabold text-white', i % 2 === 0 ? 'bg-accent-fill' : 'bg-success-fill')}>{i % 2 === 0 ? 'A' : 'B'}</span>
                     <div className="min-w-0 flex-1">
                       <div className="font-bold wrap-anywhere"><KanaText jp={d[0]} romaji={d[1]} /></div>
                       <div className="romaji mt-1">{d[1]}</div>
                       <p className="mt-1 text-sm">{d[2]}</p>
                     </div>
-                    <button className="neu-btn flex h-9 w-9 shrink-0 items-center justify-center text-accent" onClick={() => speak(d[0])} aria-label="শোনো"><Volume2 size={15} /></button>
+                    <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" onClick={() => speak(d[0])} aria-label="শোনো"><Volume2 size={15} /></button>
                   </div>
                 ))}
               </div>
@@ -148,8 +165,8 @@ export default function Textbook() {
               </div>
             </section>
 
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">5</span><span className="jp">ぶんぽう</span><span className="subtext text-xs font-normal">・ ব্যাকরণ</span></h2>
+            <section id="grammar" className="scroll-mt-28">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">5</span><span className="jp">ぶんぽう</span><span className="subtext text-xs font-normal">・ ব্যাকরণ</span></h2>
               <div className="space-y-3">
                 {lesson.g.map((g, i) => (
                   <div key={i} data-seq={`g${i}`} className="neu-sm p-4 text-sm leading-7"><b><KanaText jp={g[0]} romaji={g[4]} /></b> — {g[1]}</div>
@@ -157,8 +174,8 @@ export default function Textbook() {
               </div>
             </section>
 
-            <section>
-              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent text-sm text-white">6</span><span className="jp">れんしゅう</span><span className="subtext text-xs font-normal">・ অনুশীলন</span></h2>
+            <section id="practice" className="scroll-mt-28">
+              <h2 className="mb-3 flex items-center gap-2 text-lg font-extrabold"><span className="flex h-8 w-8 items-center justify-center rounded-full bg-accent-fill text-sm text-white">6</span><span className="jp">れんしゅう</span><span className="subtext text-xs font-normal">・ অনুশীলন</span></h2>
               <NeuCard className="!p-4">
                 <p className="subtext text-sm">এই লেসনের れんしゅう (Quiz) দিয়ে নিজেকে যাচাই করো। ৮০%+ পেলে পরের লেসনে যাও।</p>
                 <NeuButton className="mt-3" onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>れんしゅうへ ・ কুইজ দাও</NeuButton>
@@ -168,7 +185,7 @@ export default function Textbook() {
         </div>
 
         <div className="mt-6 flex flex-wrap justify-center gap-3 border-t border-[var(--line)] pt-5">
-          <NeuButton className="!bg-accent !text-white" onClick={() => speakSeq(items)}><Headphones size={17} /> পুরো পাতা অটো-রিডিং</NeuButton>
+          <NeuButton className="!bg-accent-fill !text-white" onClick={() => speakSeq(items)}><Headphones size={17} /> পুরো পাতা অটো-রিডিং</NeuButton>
           <NeuButton onClick={() => navigate(`/lesson/${level}/${lesson.n}`)}>れんしゅう (Quiz) ›</NeuButton>
         </div>
         <div className="subtext mt-4 flex items-center justify-between text-[11px]">

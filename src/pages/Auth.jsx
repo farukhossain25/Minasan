@@ -3,7 +3,17 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Cloud, LogIn, LogOut, Mail, ShieldCheck, User, UserCheck } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { supabaseConfigError } from '../lib/supabase';
-import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
+
+function friendlyAuthError(error, provider = 'email') {
+  const message = String(error?.message || '').toLowerCase();
+  if (message.includes('rate') || message.includes('429') || message.includes('too many')) return 'অনেকবার চেষ্টা করা হয়েছে। কিছুক্ষণ পরে আবার চেষ্টা করো।';
+  if (message.includes('invalid') && message.includes('email')) return 'ইমেইল ঠিকানাটি সঠিক নয়। আবার দেখে নাও।';
+  if (message.includes('network') || message.includes('fetch') || message.includes('failed to fetch')) return 'ইন্টারনেট সংযোগ যাচাই করে আবার চেষ্টা করো।';
+  return provider === 'google'
+    ? 'Google লগইন শুরু করা যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।'
+    : 'লগইন লিংক পাঠানো যায়নি। কিছুক্ষণ পরে আবার চেষ্টা করো।';
+}
 
 export default function Auth() {
   const { user, authReady, supabaseEnabled, syncStatus, signInWithEmail, signInWithGoogle, signOut } = useProgress();
@@ -11,8 +21,11 @@ export default function Auth() {
   const [message, setMessage] = useState('');
   const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
-  const avatar = user?.user_metadata?.avatar_url;
-  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0];
+  const rawAvatar = user?.user_metadata?.avatar_url;
+  const avatar = typeof rawAvatar === 'string' && /^https:\/\//i.test(rawAvatar) ? rawAvatar : null;
+  const rawName = user?.user_metadata?.full_name || user?.user_metadata?.name;
+  const accountEmail = typeof user?.email === 'string' ? user.email : '';
+  const displayName = (typeof rawName === 'string' && rawName.trim()) || accountEmail.split('@')[0] || 'শিক্ষার্থী';
 
   const submit = async (e) => {
     e.preventDefault();
@@ -23,7 +36,7 @@ export default function Auth() {
     const { error: authError } = await signInWithEmail(email.trim());
     setBusy(false);
     setError(Boolean(authError));
-    setMessage(authError ? `সমস্যা: ${authError.message}` : 'ইমেইলে লগইন লিংক পাঠানো হয়েছে। ইনবক্স দেখো।');
+    setMessage(authError ? friendlyAuthError(authError) : 'ইমেইলে লগইন লিংক পাঠানো হয়েছে। ইনবক্স দেখো।');
   };
 
   const google = async () => {
@@ -34,7 +47,7 @@ export default function Auth() {
     if (authError) {
       setBusy(false);
       setError(true);
-      setMessage(`Google লগইন শুরু করা যায়নি: ${authError.message}`);
+      setMessage(friendlyAuthError(authError, 'google'));
     } else {
       setMessage('Google-এ নিয়ে যাওয়া হচ্ছে… ・ グーグルへいどう');
     }
@@ -42,6 +55,7 @@ export default function Auth() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'অ্যাকাউন্ট' }]} />
       <SectionTitle jp="アカウント" bn="অ্যাকাউন্ট ・ ログイン" sub="Google দিয়ে সাইন আপ বা লগইন — আর লগইন ছাড়াই সব পড়া ও শেখা যাবে" />
 
       <NeuCard className="flex items-start gap-3 !p-4">
@@ -49,7 +63,7 @@ export default function Auth() {
         <div>
           <div className="font-extrabold">লগইন একদম ঐচ্ছিক ・ ログインはにんいです</div>
           <p className="subtext mt-1 text-sm leading-6">সাইন আপ না করলেও শব্দ, বই, কানা, কাঞ্জি, Auto-read ও কুইজ ব্যবহার করা যাবে। লগইন করলে প্রগ্রেস ক্লাউডে sync হয়।</p>
-          <Link to="/" className="mt-2 inline-flex items-center gap-1.5 text-sm font-extrabold text-accent">লগইন ছাড়াই পড়ি <ArrowRight size={15} /></Link>
+          <Link to="/" className="mt-2 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-extrabold text-accent">লগইন ছাড়াই পড়ি <ArrowRight size={15} /></Link>
         </div>
       </NeuCard>
 
@@ -80,7 +94,7 @@ export default function Auth() {
               <div className="min-w-0">
                 <div className="font-extrabold">ログインちゅう ・ লগইন করা আছে</div>
                 <div className="truncate font-semibold">{displayName}</div>
-                <div className="subtext truncate text-xs">{user.email}</div>
+                <div className="subtext truncate text-xs">{accountEmail}</div>
               </div>
             </div>
             <div className="chip"><ShieldCheck size={14} className="text-success" /> {syncStatus === 'synced' ? 'সিঙ্ক হয়েছে' : syncStatus === 'syncing' ? 'সিঙ্ক হচ্ছে…' : syncStatus === 'error' ? 'সিঙ্ক সমস্যা' : 'লোকাল'}</div>
@@ -107,14 +121,25 @@ export default function Auth() {
 
             <form onSubmit={submit} className="space-y-4">
               <p className="subtext text-sm leading-7">ইমেইল দাও — পাসওয়ার্ড ছাড়াই magic link পাঠাবো। লগইন করলে তোমার প্রগ্রেস database-এ সেভ হবে।</p>
-              <div className="neu-inset flex items-center gap-2 rounded-2xl px-4 py-3">
+              <div className="neu-inset flex items-center gap-2 rounded-2xl px-4 py-1">
                 <Mail size={18} className="subtext" />
-                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tomar@email.com" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
+                <input
+                  type="email"
+                  required
+                  autoComplete="email"
+                  inputMode="email"
+                  maxLength={254}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="tomar@email.com"
+                  aria-label="ইমেইল ঠিকানা"
+                  className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
+                />
               </div>
-              <NeuButton type="submit" disabled={busy || !supabaseEnabled} className="w-full !bg-accent !text-white"><LogIn size={17} /> {busy ? 'পাঠানো হচ্ছে…' : 'লগইন লিংক পাঠাও'}</NeuButton>
+              <NeuButton type="submit" disabled={busy || !supabaseEnabled} className="w-full !bg-accent-fill !text-white"><LogIn size={17} /> {busy ? 'পাঠানো হচ্ছে…' : 'লগইন লিংক পাঠাও'}</NeuButton>
             </form>
 
-            {message && <p className={`text-sm font-semibold ${error ? 'text-accent' : 'text-success'}`}>{message}</p>}
+            {message && <p role={error ? 'alert' : 'status'} className={`rounded-xl border p-3 text-sm font-semibold ${error ? 'border-accent/25 bg-accent/10 text-accent' : 'border-success/25 bg-success/10 text-success'}`}>{message}</p>}
           </div>
         )}
       </NeuCard>

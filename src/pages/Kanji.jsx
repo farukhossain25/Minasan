@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Check, CheckCircle2, ChevronLeft, ChevronRight, Search, Volume2, X } from 'lucide-react';
@@ -11,7 +11,7 @@ import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import StrokePlayer from '../components/StrokePlayer';
 import DrawingCanvas from '../components/DrawingCanvas';
 import { lessonKana } from '../lib/japanese';
@@ -51,17 +51,30 @@ export default function Kanji() {
   }, [list, query]);
 
   const examples = useMemo(() => {
+    const lessons = lessonList(data, level);
+    const lessonByWord = new Map();
+    lessons.forEach((lesson) => {
+      lesson.v.forEach((word) => {
+        if (!lessonByWord.has(word[0])) lessonByWord.set(word[0], lesson.n);
+      });
+    });
     const curated = (KANJI_EXAMPLES[current.k] || []).map((word) => ({
       w: word,
-      lesson: ['西', '南'].includes(current.k) ? 3 : 1,
+      lesson: lessonByWord.get(word[0]) || null,
     }));
     const fromLessons = [];
-    lessonList(data, level).forEach((lesson) => {
+    lessons.forEach((lesson) => {
       lesson.v.forEach((w) => {
         if (w[0].includes(current.k) && fromLessons.length < 6) fromLessons.push({ w, lesson: lesson.n });
       });
     });
-    return [...curated, ...fromLessons].slice(0, 6);
+    // A curated word can also occur in the textbook. Show it once only.
+    const seen = new Set();
+    return [...curated, ...fromLessons].filter(({ w }) => {
+      if (seen.has(w[0])) return false;
+      seen.add(w[0]);
+      return true;
+    }).slice(0, 6);
   }, [level, current]);
 
   const go = (delta) => {
@@ -69,7 +82,9 @@ export default function Kanji() {
     setSelected(list[(index + delta + list.length) % list.length].k);
   };
 
-  const openKanji = (kanji) => {
+  const dialogTriggerRef = useRef(null);
+  const openKanji = (kanji, trigger) => {
+    if (trigger) dialogTriggerRef.current = trigger;
     setSelected(kanji);
     setMemoryMode(false);
     setDialogOpen(true);
@@ -89,6 +104,7 @@ export default function Kanji() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: `${level} কাঞ্জি` }]} />
       <SectionTitle
         jp="かんじ"
         bn="কাঞ্জি ・ かんじのかきかた"
@@ -98,7 +114,7 @@ export default function Kanji() {
             <KanjiToggle />
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -108,7 +124,7 @@ export default function Kanji() {
       <NeuCard className="!p-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="font-extrabold">কাঞ্জি মাথায় ঢোকানোর ৪ ধাপ ・ おぼえかた</h3>
+            <h2 className="font-extrabold">কাঞ্জি মাথায় ঢোকানোর ৪ ধাপ ・ おぼえかた</h2>
             <p className="subtext mt-1 text-xs">একটি কাঞ্জি চাপলেই popup-এ লেখা, অনুশীলন ও উদাহরণ পাবেন।</p>
           </div>
           <div className="min-w-[160px] flex-1 sm:max-w-[230px]">
@@ -127,7 +143,7 @@ export default function Kanji() {
             ['৪', 'না দেখে লেখো', 'গাইড লুকিয়ে মনে করে লেখো। ভুল হলে আবার stroke দেখো।'],
           ].map(([n, title, text]) => (
             <div key={n} className="neu-sm flex gap-3 p-3.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-sm font-extrabold text-white">{n}</span>
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-fill text-sm font-extrabold text-white">{n}</span>
               <span><span className="block text-sm font-extrabold">{title}</span><span className="subtext mt-0.5 block text-xs leading-5">{text}</span></span>
             </div>
           ))}
@@ -137,9 +153,9 @@ export default function Kanji() {
 
       <NeuCard className="!p-4">
         <div className="mb-3 flex flex-wrap items-center gap-3">
-          <div className="neu-inset flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-4 py-3">
+          <div className="neu-inset flex min-w-0 flex-1 items-center gap-2 rounded-2xl px-4 py-1">
             <Search size={18} className="subtext" />
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="かんじ, বাংলা অর্থ বা পড়া দিয়ে খোঁজো…" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
+            <input type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="かんじ, বাংলা অর্থ বা পড়া দিয়ে খোঁজো…" aria-label="কাঞ্জি খুঁজুন" autoComplete="off" className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
           </div>
           <span className="subtext text-xs">{filtered.length}টি কাঞ্জি</span>
         </div>
@@ -149,12 +165,13 @@ export default function Kanji() {
             return (
               <button
                 key={x.k}
-                onClick={() => openKanji(x.k)}
+                onClick={(event) => openKanji(x.k, event.currentTarget)}
                 aria-label={`কাঞ্জি ${x.k} ・ ${x.bn}`}
-                className={cn('relative rounded-2xl px-1 py-2.5 text-center transition', selected === x.k ? 'neu-inset text-accent' : 'neu-btn')}
+                aria-pressed={selected === x.k}
+                className={cn('relative min-h-[58px] rounded-[13px] border px-1 py-2.5 text-center transition', selected === x.k ? 'border-accent bg-accent/10 text-accent' : 'border-[var(--line)] bg-[var(--surface)] hover:border-accent/40')}
               >
                 {done && <CheckCircle2 size={12} className="absolute right-1 top-1 text-success" aria-label="শেখা হয়েছে" />}
-                <span className="jp block text-xl font-extrabold">{x.k}</span>
+                <span lang="ja" className="jp block text-xl font-extrabold">{x.k}</span>
                 <span className="subtext block text-[9px] leading-tight">{x.stroke}かく</span>
               </button>
             );
@@ -175,9 +192,9 @@ export default function Kanji() {
               </div>
             </div>
             <div className="flex gap-2">
-              <NeuButton className="!px-3" onClick={() => go(-1)} aria-label="আগের কাঞ্জি"><ChevronLeft size={16} /></NeuButton>
+              <NeuButton className="!min-w-[44px] !px-3" onClick={() => go(-1)} aria-label="আগের কাঞ্জি"><ChevronLeft size={16} /></NeuButton>
               <button className="neu-btn flex h-11 w-11 items-center justify-center text-accent" onClick={() => speak(current.k)} aria-label="শোনো"><Volume2 size={18} /></button>
-              <NeuButton className="!px-3" onClick={() => go(1)} aria-label="পরের কাঞ্জি"><ChevronRight size={16} /></NeuButton>
+              <NeuButton className="!min-w-[44px] !px-3" onClick={() => go(1)} aria-label="পরের কাঞ্জি"><ChevronRight size={16} /></NeuButton>
             </div>
           </div>
           <div className="neu-inset mb-4 rounded-2xl p-3 text-sm leading-7"><b>মনে রাখার কৌশল:</b> {memoryFor(current)}</div>
@@ -224,6 +241,7 @@ export default function Kanji() {
           onPrev={() => go(-1)}
           onNext={() => go(1)}
           onLearnNext={learnAndNext}
+          returnFocusRef={dialogTriggerRef}
         />
       )}
     </div>
@@ -234,43 +252,113 @@ function ExampleList({ examples, level }) {
   const { speak } = useSpeech();
   if (!examples.length) return <p className="subtext text-sm">এই লেভেলে এই কাঞ্জির শব্দ নেই।</p>;
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       {examples.map(({ w, lesson }, i) => (
-        <button key={`${w[0]}-${lesson}-${i}`} onClick={() => speak(w[0])} className="neu-sm flex w-full items-center gap-3 p-3 text-left">
-          <span className="font-extrabold"><KanaText jp={w[0]} romaji={w[1]} /></span>
-          <span className="min-w-0 flex-1">
-            <span className="romaji block">{w[1]}</span>
-            <span className="block text-sm font-semibold text-success">{w[3]}</span>
-          </span>
-          <span className="subtext shrink-0 text-[11px]">{level} ・ {lessonKana(lesson)}か</span>
-        </button>
+        <article key={`${w[0]}-${lesson}-${i}`} className="rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-3.5">
+          <div className="kanji-example">
+            <div className="kanji-example__content">
+              <button type="button" onClick={() => speak(w[0])} className="block w-full min-w-0 text-left" aria-label={`${w[1]} উচ্চারণ ও অর্থ শোনো`}>
+                <span className="kanji-example__jp jp"><KanaText jp={w[0]} romaji={w[1]} /></span>
+                <span className="romaji kanji-example__romaji">{w[1]}</span>
+                <span className="kanji-example__meaning text-sm font-semibold leading-6 text-success">{w[3]}</span>
+              </button>
+              <div className="kanji-example__meta">
+                <span className="badge badge-accent !min-h-[24px] !px-2.5 !py-0 text-[10px]">{level}</span>
+                {lesson ? (
+                  <span className="badge !min-h-[24px] !px-2.5 !py-0 text-[10px] jp">{lessonKana(lesson)}か</span>
+                ) : (
+                  <span className="badge !min-h-[24px] !px-2.5 !py-0 text-[10px] jp">れい ・ উদাহরণ</span>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              className="icon-btn !h-11 !w-11 text-accent"
+              onClick={() => speak(w[0])}
+              aria-label={`${w[1]} শোনো`}
+            >
+              <Volume2 size={18} />
+            </button>
+          </div>
+        </article>
       ))}
     </div>
   );
 }
 
-function KanjiDialog({ current, index, total, level, examples, learned, onClose, onPrev, onNext, onLearnNext }) {
+function KanjiDialog({ current, index, total, level, examples, learned, onClose, onPrev, onNext, onLearnNext, returnFocusRef }) {
   const { speak } = useSpeech();
   const [memoryMode, setMemoryMode] = useState(false);
+  const dialogRef = useRef(null);
+  const closeRef = useRef(null);
+  const handlersRef = useRef({ onClose, onPrev, onNext });
+  handlersRef.current = { onClose, onPrev, onNext };
 
   useEffect(() => {
     setMemoryMode(false);
   }, [current.k]);
 
   useEffect(() => {
-    const previous = document.body.style.overflow;
+    const previousOverflow = document.body.style.overflow;
+    const previouslyFocused = document.activeElement;
+    const appRoot = document.getElementById('root');
+    const previousInert = appRoot?.inert;
+    if (appRoot) appRoot.inert = true;
     document.body.style.overflow = 'hidden';
-    const onKey = (event) => {
-      if (event.key === 'Escape') onClose();
-      if (event.key === 'ArrowRight') onNext();
-      if (event.key === 'ArrowLeft') onPrev();
+    closeRef.current?.focus();
+
+    const focusableElements = () => {
+      const candidates = [...(dialogRef.current?.querySelectorAll(
+        'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ) || [])];
+      const layoutAvailable = document.body.getClientRects().length > 0;
+      return candidates.filter((node) => {
+        if (node.getAttribute('aria-hidden') === 'true' || node.closest('[hidden]')) return false;
+        const style = window.getComputedStyle(node);
+        if (style.display === 'none' || style.visibility === 'hidden') return false;
+        return !layoutAvailable || node.getClientRects().length > 0;
+      });
     };
+
+    const onKey = (event) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        handlersRef.current.onClose();
+        return;
+      }
+      if (event.key === 'Tab') {
+        const focusable = focusableElements();
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        const active = document.activeElement;
+        if (event.shiftKey && (active === first || !dialogRef.current?.contains(active))) {
+          event.preventDefault();
+          last.focus();
+        } else if (!event.shiftKey && (active === last || !dialogRef.current?.contains(active))) {
+          event.preventDefault();
+          first.focus();
+        }
+        return;
+      }
+      const tag = event.target?.tagName;
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) return;
+      if (event.key === 'ArrowRight') handlersRef.current.onNext();
+      if (event.key === 'ArrowLeft') handlersRef.current.onPrev();
+    };
+
     window.addEventListener('keydown', onKey);
     return () => {
-      document.body.style.overflow = previous;
+      document.body.style.overflow = previousOverflow;
+      if (appRoot) appRoot.inert = Boolean(previousInert);
       window.removeEventListener('keydown', onKey);
+      const restoreTarget = returnFocusRef?.current || previouslyFocused;
+      if (restoreTarget instanceof HTMLElement && document.contains(restoreTarget)) restoreTarget.focus();
     };
-  }, [onClose, onNext, onPrev]);
+    // The dialog owns a single trap for its lifetime; navigation handlers stay
+    // current through handlersRef and the active kanji is not a dependency.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return createPortal(
     <div
@@ -278,23 +366,25 @@ function KanjiDialog({ current, index, total, level, examples, learned, onClose,
       onMouseDown={(event) => { if (event.target === event.currentTarget) onClose(); }}
     >
       <section
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby="kanji-dialog-title"
-        className="neu flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden !rounded-none sm:h-auto sm:max-h-[94vh] sm:!rounded-[28px]"
+        aria-describedby="kanji-dialog-description"
+        className="flex h-[100dvh] w-full max-w-5xl flex-col overflow-hidden bg-[var(--surface)] sm:h-auto sm:max-h-[94dvh] sm:rounded-[22px] sm:border sm:border-[var(--line)] sm:shadow-dialog"
       >
-        <header className="flex shrink-0 items-center gap-3 border-b border-[var(--line)] px-4 py-3 md:px-6">
-          <span className="jp text-4xl font-extrabold text-accent md:text-5xl">{current.k}</span>
+        <div className="flex shrink-0 items-center gap-3 border-b border-[var(--line)] px-4 py-3 md:px-6">
+          <span lang="ja" className="jp text-4xl font-extrabold text-accent md:text-5xl">{current.k}</span>
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="kanji-dialog-title" className="text-xl font-extrabold md:text-2xl">{current.bn}</h2>
               {learned && <span className="chip !px-2.5 !py-1 text-[10px] text-success"><CheckCircle2 size={12} /> শেখা হয়েছে</span>}
             </div>
-            <p className="subtext text-[11px] md:text-xs">{level} ・ {index + 1}/{total} ・ {current.stroke}টি stroke ・ <span className="jp">かんじカード</span></p>
+            <p id="kanji-dialog-description" className="subtext text-[11px] md:text-xs">{level} ・ {index + 1}/{total} ・ {current.stroke}টি stroke ・ <span className="jp">かんじカード</span></p>
           </div>
           <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" onClick={() => speak(current.k)} aria-label="কাঞ্জির উচ্চারণ শোনো"><Volume2 size={19} /></button>
-          <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center" onClick={onClose} aria-label="বন্ধ করো"><X size={20} /></button>
-        </header>
+          <button ref={closeRef} className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center" onClick={onClose} aria-label="বন্ধ করো"><X size={20} /></button>
+        </div>
 
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 py-4 md:px-6 md:py-5">
           <div className="neu-inset rounded-2xl p-4 text-sm leading-7">
@@ -348,16 +438,16 @@ function KanjiDialog({ current, index, total, level, examples, learned, onClose,
           </section>
         </div>
 
-        <footer className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 safe-bottom md:px-6">
-          <div className="flex flex-wrap items-center gap-2">
+        <div className="shrink-0 border-t border-[var(--line)] bg-[var(--surface)] px-4 py-3 safe-bottom md:px-6">
+          <div className="grid grid-cols-2 items-center gap-2 sm:flex">
             <NeuButton onClick={onPrev} aria-label="আগের কাঞ্জি"><ChevronLeft size={17} /> আগের</NeuButton>
             <NeuButton onClick={onNext} aria-label="পরের কাঞ্জি">পরের <ChevronRight size={17} /></NeuButton>
-            <NeuButton className="ml-auto !bg-accent !px-5 !text-white" onClick={onLearnNext}>
+            <NeuButton className="col-span-2 !bg-accent-fill !px-5 !text-white sm:col-span-1 sm:ml-auto" onClick={onLearnNext}>
               {learned ? <Check size={17} /> : <CheckCircle2 size={17} />} {learned ? 'পরের কাঞ্জি' : 'শিখে পরের কাঞ্জি'} <ChevronRight size={17} />
             </NeuButton>
           </div>
           <p className="subtext mt-2 text-center text-[10px]">কীবোর্ড: ← আগের ・ → পরের ・ Esc বন্ধ</p>
-        </footer>
+        </div>
       </section>
     </div>,
     document.body,

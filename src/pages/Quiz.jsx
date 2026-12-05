@@ -6,7 +6,7 @@ import { useProgress } from '../context/ProgressContext';
 import { FlowNav } from '../components/LearningFlow';
 import QuizRunner from '../components/QuizRunner';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, ProgressBar, SectionTitle } from '../components/ui';
 import { buildRandomQuiz } from '../lib/quiz';
 import { lessonKana } from '../lib/japanese';
 import { cn, quizStats } from '../lib/utils';
@@ -32,6 +32,7 @@ export default function Quiz() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: `${level} কুইজ` }]} />
       <SectionTitle
         jp={mode === 'random' ? 'ランダム' : 'れんしゅう'}
         bn={mode === 'random' ? 'র‍্যান্ডম কুইজ ・ ランダムクイズ' : 'লেসন-ভিত্তিক কুইজ ・ れんしゅう'}
@@ -43,7 +44,7 @@ export default function Quiz() {
             <KanjiToggle />
             <div className="neu-inset flex rounded-2xl p-1">
               {['N5', 'N4'].map((lv) => (
-                <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
+                <button key={lv} onClick={() => navigate(mode === 'random' ? `/quiz/${lv}/random` : `/quiz/${lv}`)} className={cn('rounded-xl px-4 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>{lv}</button>
               ))}
             </div>
           </div>
@@ -70,7 +71,7 @@ export default function Quiz() {
                   <span className="chip text-accent jp">{lessonKana(lesson.n)}か</span>
                   {st?.complete && <CheckCircle2 size={20} className="text-success" />}
                 </div>
-                <h3 className="mt-3 text-lg font-extrabold"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h3>
+                <h2 className="mt-3 text-lg font-extrabold"><KanaText jp={lesson.jp} romaji={lesson.jr} /></h2>
                 <p className="subtext mt-1 line-clamp-2 flex-1 text-xs leading-5">{lesson.tb}</p>
                 <div className="mt-3 flex flex-wrap gap-2 text-[11px]">
                   <span className="chip">れんしゅう {lesson.q.length}টি প্রশ্ন</span>
@@ -89,7 +90,7 @@ export default function Quiz() {
           {!session ? (
             <NeuCard className="text-center">
               <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 text-accent"><Shuffle size={36} /></div>
-              <h3 className="mt-4 text-2xl font-extrabold">নতুন র‍্যান্ডম কুইজ বানাও</h3>
+              <h2 className="mt-4 text-2xl font-extrabold">নতুন র‍্যান্ডম কুইজ বানাও</h2>
               <p className="subtext mx-auto mt-2 max-w-lg text-sm leading-7">
                 {level}-এর সব লেসন থেকে ৮টি শব্দ ও ৪টি grammar প্রশ্ন — মোট ১২টি। «শুরু করো» চাপলেই প্রশ্ন, অপশন ও ক্রম নতুন করে তৈরি হবে।
               </p>
@@ -98,7 +99,7 @@ export default function Quiz() {
                 <span className="chip">ぶんぽう ৪টি</span>
                 <span className="chip">প্রতিবার নতুন</span>
               </div>
-              <NeuButton className="mt-6 !bg-accent !text-white" onClick={startRandom}><Play size={17} /> শুরু করো ・ スタート</NeuButton>
+              <NeuButton className="mt-6 !bg-accent-fill !text-white" onClick={startRandom}><Play size={17} /> শুরু করো ・ スタート</NeuButton>
             </NeuCard>
           ) : (
             <QuizRunner

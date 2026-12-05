@@ -5,9 +5,9 @@ import { N5, N4 } from '../data/lessons';
 import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard } from '../components/ui';
 import { lessonKana } from '../lib/japanese';
-import { cn, lessonFor, speakablePairs, wordKey } from '../lib/utils';
+import { cn, hasWordMark, legacyWordKey, lessonFor, speakablePairs, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
 const TABS = [
@@ -49,7 +49,6 @@ export default function Lesson() {
     const requestedTab = searchParams.get('tab');
     setTab(TABS.some((item) => item.id === requestedTab) ? requestedTab : 'vocab');
     stop();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level, n, searchParams]);
 
@@ -110,6 +109,7 @@ export default function Lesson() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'লেসন', to: `/learn/${level}` }, { label: `${level} ・ ${lessonKana(lesson.n)}` }]} />
       <div className="flex items-center gap-3">
         <NeuButton className="!px-3" onClick={() => navigate('/')}><ArrowLeft size={17} /> সব লেসন</NeuButton>
         <span className="subtext text-sm jp">{level} ・ {lessonKana(lesson.n)}</span>
@@ -134,19 +134,19 @@ export default function Lesson() {
           <span className="chip">れんしゅう {lesson.q.length}টি প্রশ্ন</span>
         </div>
         <div className="mt-5 flex flex-wrap gap-3">
-          <NeuButton className="!bg-accent !text-white" onClick={autoReadLesson}><Headphones size={17} /> পুরো লেসন অটো-রিডিং</NeuButton>
+          <NeuButton className="!bg-accent-fill !text-white" onClick={autoReadLesson}><Headphones size={17} /> পুরো লেসন অটো-রিডিং</NeuButton>
           <KanjiToggle />
           <NeuButton onClick={() => navigate(`/textbook/${level}/${lesson.n}`)}><BookOpen size={17} /> きょうかしょ পাতা</NeuButton>
           <NeuButton onClick={() => navigate(`/conversation/${level}`)}><Headphones size={17} /> কথোপকথনের বই</NeuButton>
         </div>
       </NeuCard>
 
-      <div className="neu-inset sticky top-[92px] z-30 flex gap-1 overflow-x-auto rounded-[22px] p-1.5 no-scrollbar md:top-[104px]">
+      <div className="sticky top-[76px] z-30 flex gap-1 overflow-x-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-1.5 shadow-sm no-scrollbar md:top-[84px]">
         {TABS.map((t) => (
           <button
             key={t.id}
             onClick={() => { stop(); setTab(t.id); }}
-            className={cn('min-w-fit flex-1 rounded-2xl px-3 py-2 text-center transition', tab === t.id ? 'neu-btn text-accent' : 'subtext')}
+            className={cn('min-h-[44px] min-w-fit flex-1 rounded-2xl px-3 py-2 text-center transition', tab === t.id ? 'neu-btn text-accent' : 'subtext')}
           >
             <span className="jp block text-[11px] font-bold">{t.jp}</span>
             <span className="block text-xs font-semibold">{t.bn}</span>
@@ -160,25 +160,30 @@ export default function Lesson() {
           <div className="grid gap-3 md:grid-cols-2">
             {lesson.v.map((w, i) => {
               const key = wordKey(level, w);
-              const fav = Boolean(progress.fav[key]);
+              const legacyKey = legacyWordKey(level, w);
+              const fav = hasWordMark(progress.fav, level, w);
               return (
-                <div key={`${w[1]}-${i}`} data-seq={`v${i}`} className="neu-sm flex items-center gap-3 p-3.5">
+                <article key={`${w[1]}-${i}`} data-seq={`v${i}`} className="flex items-center gap-3 rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-accent/35">
                   <button className="min-w-0 flex-1 text-left" onClick={() => speak(w[0])}>
-                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? w[1] : <KanaText jp={w[0]} romaji={w[1]} />}</div>
-                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <KanaText jp={w[0]} romaji={w[1]} /> : w[1]}</div>
-                    <div className="mt-1 text-sm font-semibold text-success wrap-anywhere">{w[3]}</div>
+                    <span className="jp block text-xl font-extrabold leading-8 jp-natural"><KanaText jp={w[0]} romaji={w[1]} /></span>
+                    {showRomaji ? (
+                      <span className="romaji mt-1 block">{w[1]}</span>
+                    ) : (
+                      <span className="jp subtext mt-1 block text-xs">{w[0]}</span>
+                    )}
+                    <span className="mt-1.5 block text-sm font-semibold leading-6 text-success wrap-anywhere">{w[3]}</span>
                   </button>
-                  <button onClick={() => toggleFav(key)} className={cn('shrink-0', fav ? 'text-accent' : 'subtext')} aria-label="প্রিয়">
+                  <button onClick={() => toggleFav(key, legacyKey)} className={cn('flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition hover:bg-accent/10', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
                     <Star size={19} fill={fav ? 'currentColor' : 'none'} />
                   </button>
-                  <button onClick={() => speak(w[0])} className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" aria-label="শোনো">
+                  <button onClick={() => speak(w[0])} className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" aria-label="শোনো">
                     <Volume2 size={17} />
                   </button>
-                </div>
+                </article>
               );
             })}
           </div>
-          <NeuButton className="mt-5 w-full !bg-accent !text-white" onClick={() => speakSeq(itemsFor.vocab())}>
+          <NeuButton className="mt-5 w-full !bg-accent-fill !text-white" onClick={() => speakSeq(itemsFor.vocab())}>
             <Headphones size={17} /> সব শব্দ + বাংলা অর্থ অটো-রিডিং (watashi মানে আমি)
           </NeuButton>
         </NeuCard>
@@ -208,7 +213,7 @@ export default function Lesson() {
                     <div className="romaji mt-1">{s[3]}</div>
                     <p className="mt-1 text-sm wrap-anywhere">{s[2]}</p>
                   </div>
-                  <button className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" onClick={() => speak(s[0])} aria-label="শোনো"><Volume2 size={17} /></button>
+                  <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" onClick={() => speak(s[0])} aria-label="শোনো"><Volume2 size={17} /></button>
                 </div>
               ))}
             </div>
@@ -224,13 +229,13 @@ export default function Lesson() {
           <div className="mt-4 space-y-3">
             {lesson.d.map((d, i) => (
               <div key={i} data-seq={`d${i}`} className="neu-sm flex items-start gap-3 p-4">
-                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', i % 2 === 0 ? 'bg-accent' : 'bg-success')}>{i % 2 === 0 ? 'A' : 'B'}</span>
+                <span className={cn('flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-extrabold text-white', i % 2 === 0 ? 'bg-accent-fill' : 'bg-success-fill')}>{i % 2 === 0 ? 'A' : 'B'}</span>
                 <div className="min-w-0 flex-1">
                   <div className="font-bold wrap-anywhere"><KanaText jp={d[0]} romaji={d[1]} /></div>
                   <div className="romaji mt-1">{d[1]}</div>
                   <p className="mt-1 text-sm wrap-anywhere">{d[2]}</p>
                 </div>
-                <button className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" onClick={() => speak(d[0])} aria-label="শোনো"><Volume2 size={17} /></button>
+                <button className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" onClick={() => speak(d[0])} aria-label="শোনো"><Volume2 size={17} /></button>
               </div>
             ))}
           </div>
@@ -249,7 +254,7 @@ export default function Lesson() {
               <div className="romaji mt-1">{g[4]}</div>
               <div className="neu-inset mt-3 rounded-2xl p-4 text-sm leading-7">💡 <b>সহজ করে বুঝো:</b> {g[1]}</div>
               <div className="neu-sm mt-3 p-4">
-                <button className="text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
+                <button className="flex min-h-[44px] items-center text-left font-bold wrap-anywhere" onClick={() => speak(g[2])}>▶ 🔊 <KanaText jp={g[2]} romaji={g[5]} /></button>
                 <div className="romaji mt-1">{g[5]}</div>
                 <p className="subtext mt-1 text-sm">{g[3]}</p>
               </div>
@@ -270,7 +275,7 @@ export default function Lesson() {
               const picked = picks[qi];
               return (
                 <div key={qi} className="neu-sm p-4">
-                  <h4 className="font-bold">Q{qi + 1}. {q[0]}</h4>
+                  <h2 className="font-bold">Q{qi + 1}. {q[0]}</h2>
                   <div className="mt-3 grid gap-2 sm:grid-cols-2">
                     {q[1].map((opt, oi) => {
                       const correct = oi === q[2];

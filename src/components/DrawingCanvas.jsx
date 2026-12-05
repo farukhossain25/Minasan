@@ -22,7 +22,14 @@ export default function DrawingCanvas({ guide, className, initialShowGuide = tru
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     strokes.current.forEach((stroke) => {
-      if (stroke.length < 2) return;
+      if (!stroke.length) return;
+      if (stroke.length === 1) {
+        ctx.beginPath();
+        ctx.fillStyle = ctx.strokeStyle;
+        ctx.arc(stroke[0].x, stroke[0].y, ctx.lineWidth / 2, 0, Math.PI * 2);
+        ctx.fill();
+        return;
+      }
       ctx.beginPath();
       ctx.moveTo(stroke[0].x, stroke[0].y);
       stroke.slice(1).forEach((p) => ctx.lineTo(p.x, p.y));
@@ -75,7 +82,7 @@ export default function DrawingCanvas({ guide, className, initialShowGuide = tru
   const end = () => {
     if (!drawing.current) return;
     drawing.current = false;
-    if (current.current.length > 1) {
+    if (current.current.length > 0) {
       strokes.current.push(current.current);
       setHasInk(true);
     }
@@ -117,6 +124,7 @@ export default function DrawingCanvas({ guide, className, initialShowGuide = tru
           onPointerUp={end}
           onPointerCancel={end}
           onPointerLeave={end}
+          role="img"
           aria-label="হাতে লেখার জায়গা"
         />
       </div>

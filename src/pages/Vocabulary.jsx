@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Search, Star, Volume2 } from 'lucide-react';
 import { N5, N4 } from '../data/lessons';
@@ -6,15 +6,29 @@ import { useProgress } from '../context/ProgressContext';
 import { useSpeech } from '../context/SpeechContext';
 import { FlowNav } from '../components/LearningFlow';
 import KanaText, { KanjiToggle } from '../components/KanaText';
-import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
+import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
 import { lessonKana, wordKana } from '../lib/japanese';
-import { allWords, cn, wordKey } from '../lib/utils';
+import { allWords, cn, hasWordMark, legacyWordKey, wordKey } from '../lib/utils';
 
 const data = { N5, N4 };
-const ALL_WORDS = allWords(data);
+
+// Pre-compute the searchable reading once per record. This avoids running
+// Rōmaji→kana alignment thousands of times on every keystroke.
+function indexWord({ word, level, lesson }) {
+  return {
+    word,
+    level,
+    lesson,
+    favKey: wordKey(level, word),
+    legacyFavKey: legacyWordKey(level, word),
+    search: `${word.join(' ')} ${wordKana(word)}`.toLowerCase(),
+  };
+}
+
+const ALL_WORDS = allWords(data).map(indexWord);
 const LEVEL_WORDS = {
-  N5: N5.flatMap((lesson) => lesson.v.map((word) => ({ word, level: 'N5', lesson: lesson.n }))),
-  N4: N4.flatMap((lesson) => lesson.v.map((word) => ({ word, level: 'N4', lesson: lesson.n }))),
+  N5: N5.flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N5', lesson: lesson.n }))),
+  N4: N4.flatMap((lesson) => lesson.v.map((word) => indexWord({ word, level: 'N4', lesson: lesson.n }))),
 };
 
 function letterOf(item) {
@@ -29,6 +43,7 @@ export default function Vocabulary() {
   const { progress, setLevel: setGlobalLevel, toggleFav, toggleScript } = useProgress();
   const { speak } = useSpeech();
   const [query, setQuery] = useState('');
+  const deferredQuery = useDeferredValue(query);
   const [favOnly, setFavOnly] = useState(false);
   const [level, setLevel] = useState(routeLevel || progress.level || 'N5');
   const [lesson, setLesson] = useState('all');
@@ -46,14 +61,14 @@ export default function Vocabulary() {
 
   const sourceWords = level === 'all' ? ALL_WORDS : LEVEL_WORDS[level];
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return sourceWords.filter(({ word, level: lv, lesson: lessonNo }) => {
-      if (lesson !== 'all' && lessonNo !== Number(lesson)) return false;
-      if (favOnly && !progress.fav[wordKey(lv, word)]) return false;
+    const q = deferredQuery.trim().toLowerCase();
+    return sourceWords.filter((item) => {
+      if (lesson !== 'all' && item.lesson !== Number(lesson)) return false;
+      if (favOnly && !hasWordMark(progress.fav, item.level, item.word)) return false;
       if (!q) return true;
-      return `${word.join(' ')} ${wordKana(word)}`.toLowerCase().includes(q);
+      return item.search.includes(q);
     });
-  }, [sourceWords, query, favOnly, lesson, progress.fav]);
+  }, [sourceWords, deferredQuery, favOnly, lesson, progress.fav]);
 
   useEffect(() => {
     setVisibleCount(120);
@@ -111,11 +126,12 @@ export default function Vocabulary() {
 
   return (
     <div className="space-y-5">
+      <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: level === 'all' ? 'সব শব্দ' : `${level} শব্দ` }]} />
       <SectionTitle
         jp="たんご"
         bn={level === 'all' ? 'সব শব্দভান্ডার ・ たんごちょう' : `${level} শব্দের অর্থ ・ たんごちょう`}
         sub={level === 'all'
-          ? `মোট ${ALL_WORDS.length.toLocaleString()}টি অনন্য শব্দ ・ けんさく / খোঁজো`
+          ? `মোট ${ALL_WORDS.length.toLocaleString()}টি শব্দ ・ けんさく / খোঁজো`
           : `${level}-এর ${LEVEL_WORDS[level].length.toLocaleString()}টি শব্দ ・ レッスンべつにまなぼう`}
         action={(
           <div className="flex flex-wrap gap-2">
@@ -129,18 +145,21 @@ export default function Vocabulary() {
 
       <NeuCard className="!p-4">
         <div className="flex flex-wrap items-center gap-3">
-          <div className="neu-inset flex min-w-0 flex-1 basis-full items-center gap-2 rounded-2xl px-4 py-3 sm:basis-auto">
+          <div className="neu-inset flex min-w-0 flex-1 basis-full items-center gap-2 rounded-2xl px-4 py-1 sm:basis-auto">
             <Search size={18} className="subtext shrink-0" />
             <input
+              type="search"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="শব্দ, Romaji বা বাংলা অর্থ লেখো…"
-              className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
+              aria-label="শব্দভান্ডারে খোঁজো"
+              autoComplete="off"
+              className="min-h-[44px] min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]"
             />
           </div>
           <div className="neu-inset flex rounded-2xl p-1">
             {['N5', 'N4', 'all'].map((lv) => (
-              <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-3.5 py-2 text-xs font-extrabold', level === lv ? 'neu-btn text-accent' : 'subtext')}>
+              <button key={lv} onClick={() => chooseLevel(lv)} className={cn('rounded-xl px-3.5 py-2 text-xs font-extrabold min-h-[44px] min-w-[44px]', level === lv ? 'neu-btn text-accent' : 'subtext')}>
                 {lv === 'all' ? 'সব' : lv}
               </button>
             ))}
@@ -163,12 +182,12 @@ export default function Vocabulary() {
       </NeuCard>
 
       {!query && !favOnly && letters.length > 1 && (
-        <div className="neu-sm sticky top-[92px] z-30 flex flex-wrap gap-1.5 p-2 md:top-[104px]">
+        <div className="sticky top-[76px] z-30 flex flex-wrap gap-1.5 rounded-[15px] border border-[var(--line)] bg-[var(--surface)] p-2 shadow-sm md:top-[84px]">
           {letters.map((letter) => (
             <button
               key={letter}
               onClick={() => jumpToLetter(letter)}
-              className="neu-btn flex h-9 w-9 items-center justify-center text-xs font-extrabold"
+              className="neu-btn flex h-11 w-11 items-center justify-center text-xs font-extrabold"
             >
               {letter}
             </button>
@@ -181,26 +200,37 @@ export default function Vocabulary() {
       {groups.map(([letter, items]) => (
         <section key={letter} id={`letter-${letter}`} className="scroll-mt-40">
           <div className="mb-3 flex items-baseline gap-2">
-            <h3 className="text-xl font-extrabold text-accent">{letter}</h3>
+            <h2 className="text-xl font-extrabold text-accent">{letter}</h2>
             <span className="subtext text-xs">{items.length} শব্দ</span>
           </div>
           <div className="grid gap-3 md:grid-cols-2">
-            {items.map(({ word, level: lv, lesson: lessonNo }, index) => {
-              const key = wordKey(lv, word);
-              const fav = Boolean(progress.fav[key]);
+            {items.map(({ word, level: lv, lesson: lessonNo, favKey, legacyFavKey }, index) => {
+              const key = favKey;
+              const fav = hasWordMark(progress.fav, lv, word);
               return (
-                <div key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="neu-sm cv-auto flex items-center gap-3 p-3.5">
-                  <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
-                    <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? word[1] : <KanaText jp={word[0]} romaji={word[1]} />}</div>
-                    <div className="subtext text-xs wrap-anywhere">{showRomaji ? <KanaText jp={word[0]} romaji={word[1]} /> : word[1]}</div>
-                    <div className="mt-1 text-sm font-semibold text-success wrap-anywhere">{word[3]}</div>
-                    <div className="subtext mt-0.5 text-[11px]">{lv} ・ {lessonKana(lessonNo)}</div>
-                  </button>
-                  <button onClick={() => toggleFav(key)} className={cn('shrink-0', fav ? 'text-accent' : 'subtext')} aria-label="প্রিয়">
-                    <Star size={18} fill={fav ? 'currentColor' : 'none'} />
-                  </button>
-                  <button onClick={() => speak(word[0])} className="neu-btn flex h-10 w-10 shrink-0 items-center justify-center text-accent" aria-label="শোনো"><Volume2 size={17} /></button>
-                </div>
+                <article key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="cv-auto rounded-[16px] border border-[var(--line)] bg-[var(--surface)] p-4 transition hover:border-accent/35 hover:shadow-sm">
+                  <div className="flex items-start gap-3">
+                    <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
+                      <span className="jp block text-xl font-extrabold leading-8 jp-natural"><KanaText jp={word[0]} romaji={word[1]} /></span>
+                      {showRomaji ? (
+                        <span className="romaji mt-1 block">{word[1]}</span>
+                      ) : (
+                        <span className="jp subtext mt-1 block text-xs">{word[0]}</span>
+                      )}
+                      <span className="mt-2 block text-sm font-semibold leading-6 text-success wrap-anywhere">{word[3]}</span>
+                    </button>
+                    <div className="flex shrink-0 items-center gap-1.5">
+                      <button onClick={() => toggleFav(key, legacyFavKey)} className={cn('flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-accent/10', fav ? 'text-accent' : 'subtext')} aria-label={fav ? 'প্রিয় থেকে সরাও' : 'প্রিয়তে যোগ করো'} aria-pressed={fav}>
+                        <Star size={18} fill={fav ? 'currentColor' : 'none'} />
+                      </button>
+                      <button onClick={() => speak(word[0])} className="neu-btn flex h-11 w-11 shrink-0 items-center justify-center text-accent" aria-label="শোনো"><Volume2 size={17} /></button>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap items-center gap-1.5 border-t border-[var(--line)] pt-2.5">
+                    <span className="badge badge-accent !min-h-[23px] !px-2 !py-0 text-[9px]">{lv}</span>
+                    <span className="badge !min-h-[23px] !px-2 !py-0 text-[9px] jp">{lessonKana(lessonNo)}か</span>
+                  </div>
+                </article>
               );
             })}
           </div>
@@ -217,7 +247,7 @@ export default function Vocabulary() {
             <NeuButton onClick={() => setVisibleCount((count) => Math.min(filtered.length, count + 240))}>
               আরও {Math.min(240, filtered.length - visibleWords.length).toLocaleString('bn-BD')}টি
             </NeuButton>
-            <NeuButton className="!bg-accent !text-white" onClick={() => setVisibleCount(filtered.length)}>সব দেখাও</NeuButton>
+            <NeuButton className="!bg-accent-fill !text-white" onClick={() => setVisibleCount(filtered.length)}>সব দেখাও</NeuButton>
           </div>
         </NeuCard>
       )}
