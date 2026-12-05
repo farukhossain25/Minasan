@@ -156,8 +156,9 @@ create policy "videos_admin_delete" on storage.objects
     and coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false)
   );
 
--- To make a Supabase user an administrator, run once with their user id:
+-- To make a Supabase user an administrator, first sign in once at /auth, then
+-- run with that account's email:
 -- update auth.users
 --   set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
---   where id = 'USER_UUID';
+--   where email = 'admin@example.com';
 -- The user must sign out/in once so their JWT receives the new app_metadata.

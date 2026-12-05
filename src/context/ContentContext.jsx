@@ -321,7 +321,15 @@ function persistLocalOverrides(overrides) {
   }
 }
 
-export function primaryVideo(prefecture) {
+export function cloudWriteWarning(error) {
+  const message = String(error?.message || 'Unknown Supabase error');
+  if (/permission denied|row-level security/i.test(message)) {
+    return 'Saved on this device; cloud sync needs a signed-in Supabase admin (app_metadata.role = admin).';
+  }
+  return `Saved on this device; cloud sync failed: ${message}`;
+}
+
+function primaryVideo(prefecture) {
   if (!prefecture) return '';
   return prefecture.videos?.[0]?.url || safeUrl(prefecture.videoUrl);
 }
@@ -393,7 +401,7 @@ export function ContentProvider({ children }) {
     if (!supabase) return { ok: true, source: 'local', warning: 'Saved on this device; Supabase is unavailable' };
     const rows = Object.entries(normalizedUpdates).map(([key, data]) => ({ key, data, updated_at: new Date().toISOString() }));
     const { error } = await supabase.from('content_documents').upsert(rows);
-    if (error) return { ok: true, source: 'local', warning: `Saved on this device; cloud sync failed: ${error.message}` };
+    if (error) return { ok: true, source: 'local', warning: cloudWriteWarning(error) };
     const nextRemote = { ...remoteDocs, ...normalizedUpdates };
     setRemoteDocs(nextRemote);
     try { localStorage.setItem(CONTENT_CACHE_KEY, JSON.stringify(nextRemote)); } catch { /* cache is optional */ }

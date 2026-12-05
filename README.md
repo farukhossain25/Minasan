@@ -71,7 +71,7 @@ npm run preview
 The app works without Supabase (local-only mode). To enable auth + cloud sync:
 
 1. Create a project at [supabase.com](https://supabase.com).
-2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress` table + RLS policies).
+2. Run `supabase/schema.sql` in **SQL Editor** (creates `progress`, admin `content_documents`, the `videos` bucket and RLS policies).
 3. Copy `.env.example` to `.env` and fill:
    ```env
    VITE_SUPABASE_URL=https://YOUR_PROJECT.supabase.co
@@ -85,6 +85,13 @@ The app works without Supabase (local-only mode). To enable auth + cloud sync:
    ```
 6. For **Google sign-up/login**, open **Authentication → Providers → Google**, enable it, and enter your Google Cloud OAuth Client ID + Client Secret. In Google Cloud, add the provider callback shown by Supabase, normally `https://YOUR_PROJECT.supabase.co/auth/v1/callback`, as an authorized redirect URI. The app sends users back to `/auth` after Google login.
 7. Restart `npm run dev`. Google external configuration is done in Supabase/Google Cloud; the app code is already wired.
+8. **Enable cloud admin writes.** The hidden `/foisal420` route is not a database credential. Open `/auth`, sign in with the email you want to use as administrator, then run this once in the Supabase SQL Editor (replace the email):
+   ```sql
+   update auth.users
+     set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+     where email = 'admin@example.com';
+   ```
+   Sign out and sign in again so the JWT receives `app_metadata.role = admin`, then reopen `/foisal420`. Without this step, saving shows `permission denied for table content_documents` and video upload shows `new row violates row-level security policy`.
 
 No account is required: all reading, listening, writing practice and quizzes stay available in local mode.
 
@@ -100,6 +107,8 @@ The generated `public/robots.txt` and `public/sitemap.xml` use `https://minasan.
 4. Add the two Supabase environment variables if using cloud sync/Google auth.
 5. Deploy. SPA rewrites are already configured in `vercel.json`.
 6. After the first Vercel deploy, add `https://YOUR_VERCEL_DOMAIN/auth` to Supabase Auth redirect URLs and to the Google OAuth redirect configuration through Supabase.
+
+For Netlify, add `https://YOUR_NETLIFY_DOMAIN/auth` in the same Supabase Auth redirect list.
 
 ## Files
 

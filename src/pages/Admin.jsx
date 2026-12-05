@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BookOpen, Cloud, Database, Download, ExternalLink, Eye, EyeOff, Film, FileText, Image,
-  LayoutDashboard, MapPin, Plus, RefreshCw, RotateCcw, Save, Settings,
+  LayoutDashboard, LogIn, MapPin, Plus, RefreshCw, RotateCcw, Save, Settings,
   ShieldCheck, Trash2, Upload, Wifi, WifiOff,
 } from 'lucide-react';
 import { contentId, useContent } from '../context/ContentContext';
 import { useOnboarding } from '../context/OnboardingContext';
+import { useProgress } from '../context/ProgressContext';
 import { getSupabase } from '../lib/supabase';
 import { useOnlineStatus } from '../lib/pwa';
 import { Breadcrumbs, NeuButton, NeuCard, SectionTitle } from '../components/ui';
@@ -238,6 +240,8 @@ function SettingsEditor({ notify }) {
 
 function PrefectureEditor({ notify }) {
   const { prefectures, saveDocument, cloudEnabled } = useContent();
+  const { user } = useProgress();
+  const cloudAdmin = user?.app_metadata?.role === 'admin';
   const [draft, setDraft] = useDraft(prefectures);
   const [busy, setBusy] = useState(false);
   const [uploading, setUploading] = useState('');
@@ -279,6 +283,19 @@ function PrefectureEditor({ notify }) {
       notify('সরাসরি ফাইল আপলোড করতে Supabase Storage কনফিগার করো; অথবা ভিডিওর URL বসাও।', true);
       return;
     }
+    if (!cloudAdmin) {
+      notify('Cloud ভিডিও আপলোড করতে admin account-এ sign in করে app_metadata.role = admin সেট করো।', true);
+      return;
+    }
+    const allowedTypes = ['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime'];
+    if (file.type && !allowedTypes.includes(file.type)) {
+      notify('শুধু MP4, WebM, Ogg বা MOV ভিডিও আপলোড করা যাবে।', true);
+      return;
+    }
+    if (file.size > 104857600) {
+      notify('ভিডিওর আকার 100 MB-এর বেশি। ছোট ফাইল ব্যবহার করো বা সরাসরি ভিডিও URL বসাও।', true);
+      return;
+    }
     setUploading(`${prefectureIndex}-${videoIndex}`);
     const supabase = await getSupabase();
     if (!supabase) {
@@ -292,7 +309,12 @@ function PrefectureEditor({ notify }) {
     const { error } = await supabase.storage.from('videos').upload(path, file, { cacheControl: '3600', upsert: false, contentType: file.type || 'video/mp4' });
     if (error) {
       setUploading('');
-      notify(`আপলোড ব্যর্থ: ${error.message}`, true);
+      const message = /row-level security|permission denied/i.test(error.message)
+        ? 'Supabase admin অনুমতি পাওয়া যায়নি। Admin হিসেবে sign in করে role ও schema আবার যাচাই করো।'
+        : /too large|exceeded|payload/i.test(error.message)
+          ? 'ফাইলটি Storage-এর অনুমোদিত আকারের চেয়ে বড়।'
+          : error.message;
+      notify(`আপলোড ব্যর্থ: ${message}`, true);
       return;
     }
     const { data } = supabase.storage.from('videos').getPublicUrl(path);
@@ -377,7 +399,7 @@ function PrefectureEditor({ notify }) {
                     <div className="flex items-end gap-2">
                       <label className="neu-btn inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 px-3 text-xs font-bold">
                         <Upload size={15} /> {uploading === `${index}-${videoIndex}` ? 'আপলোড…' : 'ফাইল'}
-                        <input type="file" accept="video/mp4,video/webm,video/ogg" className="sr-only" onChange={(event) => uploadVideo(index, videoIndex, event.target.files?.[0])} />
+                        <input type="file" accept="video/mp4,video/webm,video/ogg,video/quicktime" className="sr-only" onChange={(event) => uploadVideo(index, videoIndex, event.target.files?.[0])} />
                       </label>
                       <NeuButton className="!text-[var(--danger)]" onClick={() => removeVideo(index, videoIndex)} aria-label={`${video.title} মুছে ফেলো`}><Trash2 size={16} /></NeuButton>
                     </div>
@@ -851,8 +873,53 @@ function Overview({ setTab }) {
   );
 }
 
+function CloudAdminStatus({ cloudEnabled }) {
+  const { user, authReady } = useProgress();
+  if (!cloudEnabled) {
+    return (
+      <div className="rounded-[16px] border border-[var(--line)] bg-[var(--surface-subtle)] p-4 text-sm leading-6">
+        <b>লোকাল-অনলি মোড:</b> পরিবর্তন এই browser-এ সংরক্ষিত হবে। সব ডিভাইসে ভিডিও আপলোড ও কনটেন্ট প্রকাশ করতে Supabase সেটআপ ও admin লগইন প্রয়োজন।
+      </div>
+    );
+  }
+  if (!authReady) {
+    return <div className="rounded-[16px] border border-[var(--line)] p-4 text-sm font-bold">Admin session যাচাই হচ্ছে…</div>;
+  }
+  if (user?.app_metadata?.role === 'admin') {
+    return (
+      <div className="flex flex-wrap items-center gap-2 rounded-[16px] border border-success/30 bg-success/10 p-4 text-sm font-bold text-success" role="status">
+        <ShieldCheck size={18} /> Cloud admin session সক্রিয় — কনটেন্ট সংরক্ষণ ও ভিডিও আপলোড অনুমোদিত।
+        <span className="subtext font-semibold">{user.email}</span>
+      </div>
+    );
+  }
+  const email = typeof user?.email === 'string' ? user.email : 'YOUR_LOGIN_EMAIL';
+  return (
+    <div className="rounded-[16px] border border-warning/35 bg-warning/10 p-4 text-sm leading-6" role="alert">
+      <div className="flex items-start gap-2 font-extrabold text-warning">
+        <ShieldCheck className="mt-0.5 shrink-0" size={18} />
+        <div>
+          <p>Cloud admin লগইন প্রয়োজন</p>
+          <p className="mt-1 font-semibold text-[var(--text)]">
+            {user
+              ? `বর্তমান account (${email}) admin নয়। নিচের SQL চালিয়ে role দিন, তারপর sign out/in করুন।`
+              : '`/foisal420` জানা মানেই database admin হওয়া নয়। আগে একটি Supabase account-এ sign in করুন।'}
+          </p>
+        </div>
+      </div>
+      {!user && <Link to="/auth" className="neu-btn mt-3 inline-flex min-h-[44px] items-center gap-2 px-4 text-sm font-extrabold"><LogIn size={16} /> Admin account-এ sign in</Link>}
+      {user && (
+        <pre className="mt-3 overflow-x-auto rounded-[12px] bg-[var(--surface)] p-3 text-left text-[11px] leading-5 text-[var(--text)]"><code>{`update auth.users
+set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::jsonb) || '{"role":"admin"}'::jsonb
+where email = '${email.replace(/'/g, "''")}';`}</code></pre>
+      )}
+    </div>
+  );
+}
+
 export default function Admin() {
   const [tab, setTab] = useState('overview');
+  const { cloudEnabled } = useContent();
   const [notice, setNotice] = useState(null);
   const notify = (message, warning = false) => {
     setNotice({ message, warning });
@@ -863,6 +930,7 @@ export default function Admin() {
     <div className="space-y-5">
       <Breadcrumbs items={[{ label: 'হোম', to: '/' }, { label: 'অ্যাডমিন প্যানেল' }]} />
       <SectionTitle jp="かんりパネル" bn="Minasan অ্যাডমিন প্যানেল" sub="গন্তব্য, ভিডিও, লেসন, কাঞ্জি, প্রশ্ন, মক টেস্ট ও সাইট সেটিংস—সবকিছু এখান থেকে পরিচালনা করো।" />
+      <CloudAdminStatus cloudEnabled={cloudEnabled} />
       {notice && (
         <div role={notice.warning ? 'alert' : 'status'} className={cn('rounded-[15px] border p-4 text-sm font-bold', notice.warning ? 'border-accent/30 bg-accent/10 text-accent' : 'border-success/30 bg-success/10 text-success')}>
           {notice.message}
