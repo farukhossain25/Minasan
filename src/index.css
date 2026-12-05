@@ -254,7 +254,7 @@ img, svg, canvas { max-width: 100%; }
 .safe-bottom { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 
 .audio-player {
-  bottom: calc(86px + env(safe-area-inset-bottom));
+  bottom: calc(20px + env(safe-area-inset-bottom));
 }
 @media (min-width: 768px) {
   .audio-player { bottom: 24px; }
