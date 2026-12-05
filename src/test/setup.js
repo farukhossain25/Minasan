@@ -9,9 +9,12 @@ window.HTMLElement.prototype.scrollIntoView = vi.fn();
 
 window.__audioInstances = [];
 class AudioMock {
-  constructor() { this.paused = true; this.playbackRate = 1; this.preload = 'auto'; window.__audioInstances.push(this); }
+  constructor() { this.paused = true; this.playbackRate = 1; this.preload = 'auto'; this.muted = false; this.volume = 1; window.__audioInstances.push(this); }
   play() { this.paused = false; return Promise.resolve(); }
   pause() { this.paused = true; }
+  getAttribute(name) { return this[name] ?? null; }
+  removeAttribute(name) { delete this[name]; }
+  load() {}
 }
 global.Audio = AudioMock;
 

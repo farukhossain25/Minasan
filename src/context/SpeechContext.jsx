@@ -71,27 +71,39 @@ export function SpeechProvider({ children }) {
     };
     refresh();
     if ('speechSynthesis' in window) window.speechSynthesis.onvoiceschanged = refresh;
+    // Voice lists are populated asynchronously in Chrome/Android. Refresh a
+    // few times as well so the first tap already knows about female voices.
+    const voiceTimers = [250, 1000, 2500].map((delay) => setTimeout(refresh, delay));
 
     // Mobile browsers only allow audio after a real user gesture. Unlock the
     // two reusable media elements once, then later auto-read can use them.
     const unlock = () => {
       if (unlockedRef.current) return;
       unlockedRef.current = true;
-      try { window.speechSynthesis?.resume(); } catch { /* ignore */ }
+      try { refresh(); window.speechSynthesis?.resume(); } catch { /* ignore */ }
       [audioJaRef.current, audioBnRef.current].forEach((audio) => {
         if (!audio) return;
         try {
           audio.muted = true;
           audio.src = SILENT_WAV;
           const play = audio.play();
-          if (play?.then) {
-            play.then(() => {
-              try { audio.pause(); audio.muted = false; audio.removeAttribute?.('src'); audio.load?.(); } catch { /* ignore */ }
-            }).catch(() => { try { audio.muted = false; } catch { /* ignore */ } });
-          } else {
-            audio.pause();
-            audio.muted = false;
-          }
+          // The silent clip itself is inaudible. Unmute immediately so a tap
+          // that starts real narration on the same element is never muted.
+          audio.muted = false;
+          const finishUnlock = () => {
+            try {
+              audio.muted = false;
+              // A click may have replaced the silent clip with real TTS while
+              // play() was resolving. Never pause/clear that newer source.
+              if (audio.getAttribute('src') === SILENT_WAV) {
+                audio.pause();
+                audio.removeAttribute('src');
+                audio.load?.();
+              }
+            } catch { /* ignore */ }
+          };
+          if (play?.then) play.then(finishUnlock).catch(() => { try { audio.muted = false; } catch { /* ignore */ } });
+          else finishUnlock();
         } catch { try { audio.muted = false; } catch { /* ignore */ } }
       });
     };
@@ -101,6 +113,10 @@ export function SpeechProvider({ children }) {
     return () => {
       document.removeEventListener('pointerdown', unlock);
       document.removeEventListener('keydown', unlock);
+      voiceTimers.forEach(clearTimeout);
+      if ('speechSynthesis' in window && window.speechSynthesis.onvoiceschanged === refresh) {
+        window.speechSynthesis.onvoiceschanged = null;
+      }
       stop();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -111,10 +127,11 @@ export function SpeechProvider({ children }) {
   const streamTTS = useCallback((audio, text, lang, done) => {
     if (!audio) { done?.(); return () => {}; }
     const encoded = encodeURIComponent(text);
+    const query = `ie=UTF-8&tl=${lang}&total=1&idx=0&textlen=${text.length}&q=${encoded}`;
     const sources = [
-      `https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${encoded}`,
-      `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${lang}&q=${encoded}`,
-      `https://translate.google.com/translate_tts?ie=UTF-8&client=gtx&tl=${lang}&q=${encoded}`,
+      `https://translate.googleapis.com/translate_tts?${query}&client=gtx`,
+      `https://translate.google.com/translate_tts?${query}&client=tw-ob`,
+      `https://translate.google.com/translate_tts?${query}&client=gtx`,
     ];
     let settled = false;
     let timer = null;
@@ -141,13 +158,15 @@ export function SpeechProvider({ children }) {
         audio.onerror = next;
         audio.onplaying = () => { if (timer) clearTimeout(timer); };
         audio.preload = 'auto';
+        audio.muted = false;
+        audio.volume = 1;
         audio.playbackRate = rateRef.current;
         audio.src = sources[index];
         try { audio.load?.(); } catch { /* ignore */ }
         const play = audio.play();
         if (play?.catch) play.catch(next);
         if (timer) clearTimeout(timer);
-        timer = setTimeout(() => { if (audio.paused) next(); }, 3500);
+        timer = setTimeout(() => { if (audio.paused) next(); }, 5000);
       } catch {
         next();
       }
@@ -177,11 +196,14 @@ export function SpeechProvider({ children }) {
     const supported = typeof window !== 'undefined'
       && 'speechSynthesis' in window
       && typeof window.SpeechSynthesisUtterance !== 'undefined';
-    const voices = (() => {
-      try { return synth?.getVoices?.() || voicesRef.current || []; } catch { return voicesRef.current || []; }
-    })();
-    if (voices.length) voicesRef.current = voices;
-    const voice = pickVoice(voices, prefix);
+    const currentVoice = () => {
+      const list = (() => {
+        try { return synth?.getVoices?.() || voicesRef.current || []; } catch { return voicesRef.current || []; }
+      })();
+      if (list.length) voicesRef.current = list;
+      return pickVoice(voicesRef.current, prefix);
+    };
+    let voice = currentVoice();
 
     const finish = () => {
       if (finished) return;
@@ -194,16 +216,15 @@ export function SpeechProvider({ children }) {
       if (finished || synthStarted || !isCurrent() || !supported) { finish(); return; }
       // Never fall back to the browser's arbitrary default voice: it can be
       // male. Direct speech is allowed only with a recognised female voice.
+      voice = voice || currentVoice();
       if (!voice) { finish(); return; }
       synthStarted = true;
       try {
         const utterance = new window.SpeechSynthesisUtterance(text);
         utterance.lang = lang === 'ja' ? 'ja-JP' : 'bn-BD';
         utterance.rate = rateRef.current;
-        if (voice) {
-          utterance.voice = voice;
-          utterance.pitch = 1.06;
-        }
+        utterance.voice = voice;
+        utterance.pitch = 1.06;
         utterance.onstart = () => {
           if (!isCurrent()) return;
           started = true;
@@ -238,10 +259,12 @@ export function SpeechProvider({ children }) {
         if (success) {
           preferStream.current = true;
           finish();
-        } else if (!synthStarted && supported && voice) {
-          // Retry only through the verified female voice; unknown/default
-          // voices are intentionally excluded from learner narration.
-          startSynth();
+        } else if (!synthStarted && supported) {
+          // Retry only through a verified female voice. Refresh the voice list
+          // first because Chrome may have populated it while TTS was loading.
+          voice = currentVoice();
+          if (voice) startSynth();
+          else finish();
         } else {
           finish();
         }

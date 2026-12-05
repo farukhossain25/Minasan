@@ -17,6 +17,11 @@ const LEVEL_WORDS = {
   N4: N4.flatMap((lesson) => lesson.v.map((word) => ({ word, level: 'N4', lesson: lesson.n }))),
 };
 
+function letterOf(item) {
+  const letter = item.word[1].charAt(0).toUpperCase();
+  return /[A-Z]/.test(letter) ? letter : '#';
+}
+
 export default function Vocabulary() {
   const { level: levelParam } = useParams();
   const navigate = useNavigate();
@@ -27,6 +32,8 @@ export default function Vocabulary() {
   const [favOnly, setFavOnly] = useState(false);
   const [level, setLevel] = useState(routeLevel || progress.level || 'N5');
   const [lesson, setLesson] = useState('all');
+  const [visibleCount, setVisibleCount] = useState(120);
+  const [pendingLetter, setPendingLetter] = useState(null);
   const showRomaji = progress.script === 'romaji';
 
   useEffect(() => {
@@ -48,18 +55,49 @@ export default function Vocabulary() {
     });
   }, [sourceWords, query, favOnly, lesson, progress.fav]);
 
+  useEffect(() => {
+    setVisibleCount(120);
+    setPendingLetter(null);
+  }, [query, favOnly, level, lesson]);
+
+  // Rendering all 2,692 cards at once is needlessly expensive on phones.
+  // Keep the complete searchable dataset, but mount a small batch at a time.
+  const visibleWords = useMemo(() => filtered.slice(0, visibleCount), [filtered, visibleCount]);
   const groups = useMemo(() => {
     const map = {};
-    filtered.forEach((item) => {
-      let letter = item.word[1].charAt(0).toUpperCase();
-      if (!/[A-Z]/.test(letter)) letter = '#';
+    visibleWords.forEach((item) => {
+      const letter = letterOf(item);
       (map[letter] ||= []).push(item);
     });
     return Object.entries(map).sort(([a], [b]) => a.localeCompare(b));
+  }, [visibleWords]);
+
+  const letters = useMemo(() => {
+    const set = new Set(filtered.map(letterOf));
+    return [...set].sort((a, b) => a.localeCompare(b));
   }, [filtered]);
 
-  const letters = groups.map(([letter]) => letter);
+  useEffect(() => {
+    if (!pendingLetter) return;
+    const target = document.getElementById(`letter-${pendingLetter}`);
+    if (!target) return;
+    try { target.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* ignore */ }
+    setPendingLetter(null);
+  }, [pendingLetter, visibleCount]);
+
   const flowLevel = level === 'all' ? progress.level : level;
+
+  const jumpToLetter = (letter) => {
+    const existing = document.getElementById(`letter-${letter}`);
+    if (existing) {
+      try { existing.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch { /* ignore */ }
+      return;
+    }
+    const index = filtered.findIndex((item) => letterOf(item) === letter);
+    if (index < 0) return;
+    setPendingLetter(letter);
+    setVisibleCount((count) => Math.max(count, Math.min(filtered.length, index + 121)));
+  };
 
   const chooseLevel = (nextLevel) => {
     setLevel(nextLevel);
@@ -124,12 +162,12 @@ export default function Vocabulary() {
         )}
       </NeuCard>
 
-      {!query && !favOnly && groups.length > 1 && (
+      {!query && !favOnly && letters.length > 1 && (
         <div className="neu-sm sticky top-[92px] z-30 flex flex-wrap gap-1.5 p-2 md:top-[104px]">
           {letters.map((letter) => (
             <button
               key={letter}
-              onClick={() => document.getElementById(`letter-${letter}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              onClick={() => jumpToLetter(letter)}
               className="neu-btn flex h-9 w-9 items-center justify-center text-xs font-extrabold"
             >
               {letter}
@@ -151,7 +189,7 @@ export default function Vocabulary() {
               const key = wordKey(lv, word);
               const fav = Boolean(progress.fav[key]);
               return (
-                <div key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="neu-sm flex items-center gap-3 p-3.5">
+                <div key={`${lv}-${lessonNo}-${word[1]}-${index}`} className="neu-sm cv-auto flex items-center gap-3 p-3.5">
                   <button className="min-w-0 flex-1 text-left" onClick={() => speak(word[0])}>
                     <div className={cn('text-lg font-extrabold wrap-anywhere', showRomaji ? '' : 'jp')}>{showRomaji ? word[1] : <KanaText jp={word[0]} romaji={word[1]} />}</div>
                     <div className="subtext text-xs wrap-anywhere">{showRomaji ? <KanaText jp={word[0]} romaji={word[1]} /> : word[1]}</div>
@@ -168,6 +206,21 @@ export default function Vocabulary() {
           </div>
         </section>
       ))}
+
+      {visibleWords.length < filtered.length && (
+        <NeuCard className="flex flex-col items-center gap-3 !p-5 text-center sm:flex-row sm:justify-between sm:text-left">
+          <div>
+            <div className="text-sm font-extrabold">আরও শব্দ দেখো ・ もっとみる</div>
+            <div className="subtext mt-1 text-xs">{visibleWords.length.toLocaleString('bn-BD')} / {filtered.length.toLocaleString('bn-BD')}টি শব্দ দেখানো হচ্ছে</div>
+          </div>
+          <div className="flex flex-wrap justify-center gap-2">
+            <NeuButton onClick={() => setVisibleCount((count) => Math.min(filtered.length, count + 240))}>
+              আরও {Math.min(240, filtered.length - visibleWords.length).toLocaleString('bn-BD')}টি
+            </NeuButton>
+            <NeuButton className="!bg-accent !text-white" onClick={() => setVisibleCount(filtered.length)}>সব দেখাও</NeuButton>
+          </div>
+        </NeuCard>
+      )}
 
       <FlowNav level={flowLevel} current="vocabulary" />
     </div>
