@@ -25,6 +25,10 @@ function mergeProgress(local, remote) {
     },
     fav: mergeMap(local.fav, remote.fav),
     known: mergeMap(local.known, remote.known),
+    kanjiLearned: {
+      N5: mergeMap(local.kanjiLearned?.N5, remote.kanjiLearned?.N5),
+      N4: mergeMap(local.kanjiLearned?.N4, remote.kanjiLearned?.N4),
+    },
     streak,
   };
 }
@@ -125,6 +129,13 @@ export function ProgressProvider({ children }) {
   const setSpeed = useCallback((speed) => update({ speed }), [update]);
   const setAutoRead = useCallback((autoRead) => update({ autoRead }), [update]);
   const toggleKanji = useCallback(() => update((p) => ({ ...p, showKanji: !p.showKanji })), [update]);
+  const markKanjiLearned = useCallback((level, kanji) => update((p) => ({
+    ...p,
+    kanjiLearned: {
+      ...p.kanjiLearned,
+      [level]: { ...p.kanjiLearned?.[level], [kanji]: true },
+    },
+  })), [update]);
 
   const markVisited = useCallback((level, n) => {
     update((p) => ({
@@ -194,6 +205,14 @@ export function ProgressProvider({ children }) {
     });
   }, []);
 
+  const signInWithGoogle = useCallback(async () => {
+    if (!supabaseEnabled) return { error: new Error('Supabase is not configured') };
+    return supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: `${window.location.origin}/auth` },
+    });
+  }, []);
+
   const signOut = useCallback(async () => {
     if (supabaseEnabled) await supabase.auth.signOut();
     setUser(null);
@@ -211,6 +230,7 @@ export function ProgressProvider({ children }) {
     setSpeed,
     setAutoRead,
     toggleKanji,
+    markKanjiLearned,
     markVisited,
     saveQuiz,
     setBookLesson,
@@ -219,8 +239,9 @@ export function ProgressProvider({ children }) {
     touchStreak,
     resetProgress,
     signInWithEmail,
+    signInWithGoogle,
     signOut,
-  }), [progress, user, authReady, syncStatus, setLevel, toggleTheme, toggleScript, setSpeed, setAutoRead, toggleKanji, markVisited, saveQuiz, setBookLesson, toggleFav, setKnown, touchStreak, resetProgress, signInWithEmail, signOut]);
+  }), [progress, user, authReady, syncStatus, setLevel, toggleTheme, toggleScript, setSpeed, setAutoRead, toggleKanji, markKanjiLearned, markVisited, saveQuiz, setBookLesson, toggleFav, setKnown, touchStreak, resetProgress, signInWithEmail, signInWithGoogle, signOut]);
 
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;
 }

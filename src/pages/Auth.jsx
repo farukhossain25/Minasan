@@ -1,28 +1,58 @@
 import { useState } from 'react';
-import { Cloud, LogIn, LogOut, Mail, ShieldCheck, User } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ArrowRight, Cloud, LogIn, LogOut, Mail, ShieldCheck, User, UserCheck } from 'lucide-react';
 import { useProgress } from '../context/ProgressContext';
 import { supabaseConfigError } from '../lib/supabase';
 import { NeuButton, NeuCard, SectionTitle } from '../components/ui';
 
 export default function Auth() {
-  const { user, authReady, supabaseEnabled, syncStatus, signInWithEmail, signOut } = useProgress();
+  const { user, authReady, supabaseEnabled, syncStatus, signInWithEmail, signInWithGoogle, signOut } = useProgress();
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
+  const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
+  const avatar = user?.user_metadata?.avatar_url;
+  const displayName = user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email?.split('@')[0];
 
   const submit = async (e) => {
     e.preventDefault();
     if (!email.trim()) return;
     setBusy(true);
     setMessage('');
-    const { error } = await signInWithEmail(email.trim());
+    setError(false);
+    const { error: authError } = await signInWithEmail(email.trim());
     setBusy(false);
-    setMessage(error ? `সমস্যা: ${error.message}` : 'ইমেইলে লগইন লিংক পাঠানো হয়েছে। ইনবক্স দেখো।');
+    setError(Boolean(authError));
+    setMessage(authError ? `সমস্যা: ${authError.message}` : 'ইমেইলে লগইন লিংক পাঠানো হয়েছে। ইনবক্স দেখো।');
+  };
+
+  const google = async () => {
+    setBusy(true);
+    setMessage('');
+    setError(false);
+    const { error: authError } = await signInWithGoogle();
+    if (authError) {
+      setBusy(false);
+      setError(true);
+      setMessage(`Google লগইন শুরু করা যায়নি: ${authError.message}`);
+    } else {
+      setMessage('Google-এ নিয়ে যাওয়া হচ্ছে… ・ グーグルへいどう');
+    }
   };
 
   return (
-    <div className="mx-auto max-w-xl space-y-5">
-      <SectionTitle jp="アカウント" bn="অ্যাকাউন্ট ・ ログイン" sub="Supabase auth দিয়ে প্রгреস সব ডিভাইসে sync করো" />
+    <div className="mx-auto max-w-2xl space-y-5">
+      <SectionTitle jp="アカウント" bn="অ্যাকাউন্ট ・ ログイン" sub="Google দিয়ে সাইন আপ বা লগইন — আর লগইন ছাড়াই সব পড়া ও শেখা যাবে" />
+
+      <NeuCard className="flex items-start gap-3 !p-4">
+        <span className="neu-inset flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-success"><UserCheck size={19} /></span>
+        <div>
+          <div className="font-extrabold">লগইন একদম ঐচ্ছিক ・ ログインはにんいです</div>
+          <p className="subtext mt-1 text-sm leading-6">সাইন আপ না করলেও শব্দ, বই, কানা, কাঞ্জি, Auto-read ও কুইজ ব্যবহার করা যাবে। লগইন করলে প্রগ্রেস ক্লাউডে sync হয়।</p>
+          <Link to="/" className="mt-2 inline-flex items-center gap-1.5 text-sm font-extrabold text-accent">লগইন ছাড়াই পড়ি <ArrowRight size={15} /></Link>
+        </div>
+      </NeuCard>
+
       <NeuCard>
         {supabaseConfigError && (
           <div className="neu-inset mb-4 rounded-2xl p-4 text-sm leading-7 text-accent">
@@ -30,11 +60,11 @@ export default function Auth() {
             `.env`-এর URL ও anon key ঠিক করে আবার build করো। অ্যাপটি এখন লোকাল মোডে চলছে।
           </div>
         )}
-        {!supabaseEnabled && (
+        {!supabaseEnabled && !supabaseConfigError && (
           <div className="neu-inset mb-4 rounded-2xl p-4 text-sm leading-7">
             <Cloud className="mb-2 text-accent" />
             <b>ローカルモード ・ লোকাল মোড</b><br />
-            Supabase এখনো কনফিগার করা হয়নি। প্রগ্রেস এই ডিভাইসেই সেভ হচ্ছে। ক্লাউড sync চালু করতে <code className="text-accent">.env</code> ফাইলে <code>VITE_SUPABASE_URL</code> ও <code>VITE_SUPABASE_ANON_KEY</code> দাও।
+            Supabase এখনো কনফিগার করা হয়নি। প্রগ্রেস এই ডিভাইসেই সেভ হচ্ছে। ক্লাউড sync ও Google লগইন চালু করতে <code className="text-accent">.env</code> ফাইলে <code>VITE_SUPABASE_URL</code> ও <code>VITE_SUPABASE_ANON_KEY</code> দাও এবং Supabase-এ Google provider চালু করো।
           </div>
         )}
         {!authReady ? (
@@ -42,27 +72,65 @@ export default function Auth() {
         ) : user ? (
           <div className="space-y-4">
             <div className="flex items-center gap-3">
-              <div className="neu-inset flex h-14 w-14 items-center justify-center rounded-2xl text-success"><User /></div>
+              {avatar ? (
+                <img src={avatar} alt="" className="neu-inset h-14 w-14 rounded-2xl object-cover" referrerPolicy="no-referrer" />
+              ) : (
+                <div className="neu-inset flex h-14 w-14 items-center justify-center rounded-2xl text-success"><User /></div>
+              )}
               <div className="min-w-0">
                 <div className="font-extrabold">ログインちゅう ・ লগইন করা আছে</div>
-                <div className="subtext truncate text-sm">{user.email}</div>
+                <div className="truncate font-semibold">{displayName}</div>
+                <div className="subtext truncate text-xs">{user.email}</div>
               </div>
             </div>
             <div className="chip"><ShieldCheck size={14} className="text-success" /> {syncStatus === 'synced' ? 'সিঙ্ক হয়েছে' : syncStatus === 'syncing' ? 'সিঙ্ক হচ্ছে…' : syncStatus === 'error' ? 'সিঙ্ক সমস্যা' : 'লোকাল'}</div>
             <NeuButton className="w-full" onClick={signOut}><LogOut size={17} /> ログアウト ・ লগআউট</NeuButton>
           </div>
         ) : (
-          <form onSubmit={submit} className="space-y-4">
-            <p className="subtext text-sm leading-7">ইমেইল দাও — পাসওয়ার্ড ছাড়াই magic link পাঠাবো। লগইন করলে তোমার প্রগ্রেস database-এ সেভ হবে।</p>
-            <div className="neu-inset flex items-center gap-2 rounded-2xl px-4 py-3">
-              <Mail size={18} className="subtext" />
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tomar@email.com" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
+          <div className="space-y-5">
+            <button
+              type="button"
+              onClick={google}
+              disabled={busy || !supabaseEnabled}
+              className="neu-btn flex w-full items-center justify-center gap-3 !rounded-[20px] px-5 py-3.5 text-sm font-extrabold disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <GoogleIcon />
+              <span>{busy ? 'অপেক্ষা করো…' : 'Google দিয়ে সাইন আপ / লগইন'}</span>
+              <span className="jp hidden text-[10px] font-bold subtext sm:inline">グーグルでログイン</span>
+            </button>
+
+            <div className="flex items-center gap-3">
+              <span className="h-px flex-1 bg-[var(--line)]" />
+              <span className="subtext text-[11px] font-bold">অথবা ইমেইল ・ またはメール</span>
+              <span className="h-px flex-1 bg-[var(--line)]" />
             </div>
-            <NeuButton type="submit" disabled={busy || !supabaseEnabled} className="w-full !bg-accent !text-white"><LogIn size={17} /> {busy ? 'পাঠানো হচ্ছে…' : 'লগইন লিংক পাঠাও'}</NeuButton>
-            {message && <p className="text-sm font-semibold text-success">{message}</p>}
-          </form>
+
+            <form onSubmit={submit} className="space-y-4">
+              <p className="subtext text-sm leading-7">ইমেইল দাও — পাসওয়ার্ড ছাড়াই magic link পাঠাবো। লগইন করলে তোমার প্রগ্রেস database-এ সেভ হবে।</p>
+              <div className="neu-inset flex items-center gap-2 rounded-2xl px-4 py-3">
+                <Mail size={18} className="subtext" />
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="tomar@email.com" className="min-w-0 flex-1 bg-transparent text-sm outline-none placeholder:text-[var(--muted)]" />
+              </div>
+              <NeuButton type="submit" disabled={busy || !supabaseEnabled} className="w-full !bg-accent !text-white"><LogIn size={17} /> {busy ? 'পাঠানো হচ্ছে…' : 'লগইন লিংক পাঠাও'}</NeuButton>
+            </form>
+
+            {message && <p className={`text-sm font-semibold ${error ? 'text-accent' : 'text-success'}`}>{message}</p>}
+          </div>
         )}
       </NeuCard>
+
+      <p className="subtext text-center text-xs leading-6">🔒 Google-এর পাসওয়ার্ড Minasan কখনো দেখবে না। Supabase Authentication শুধু তোমার নাম, ইমেইল ও প্রোফাইল ছবি দেবে।</p>
     </div>
+  );
+}
+
+function GoogleIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" className="shrink-0">
+      <path fill="#4285F4" d="M21.6 12.23c0-.68-.06-1.36-.19-2.02H12v3.83h5.38a4.6 4.6 0 0 1-2 3.02v2.48h3.23c1.9-1.74 2.99-4.31 2.99-7.31z" />
+      <path fill="#34A853" d="M12 22c2.7 0 4.98-.9 6.63-2.43l-3.24-2.48c-.9.6-2.05.96-3.39.96-2.61 0-4.82-1.76-5.61-4.12H3.06v2.56A10 10 0 0 0 12 22z" />
+      <path fill="#FBBC05" d="M6.39 13.93A6 6 0 0 1 6.07 12c0-.67.12-1.32.31-1.93V7.51H3.06A10 10 0 0 0 2 12c0 1.61.39 3.14 1.06 4.49l3.33-2.56z" />
+      <path fill="#EA4335" d="M12 5.95c1.47 0 2.78.5 3.82 1.5l2.86-2.86A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.94 5.51l3.33 2.56C7.18 7.71 9.39 5.95 12 5.95z" />
+    </svg>
   );
 }

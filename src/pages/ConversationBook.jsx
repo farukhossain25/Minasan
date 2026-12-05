@@ -32,8 +32,12 @@ export default function ConversationBook() {
   const [audioBangla, setAudioBangla] = useState(true);
   const [showBangla, setShowBangla] = useState(true);
   const [bookMode, setBookMode] = useState(false);
+  const [finishedBook, setFinishedBook] = useState(false);
   const bookModeRef = useRef(false);
+  const autoAdvanceRef = useRef(false);
+  const wasPlayingRef = useRef(false);
   const lesson = data[level][lessonNo - 1] || data[level][0];
+  const lessonItems = useMemo(() => data[level], [level]);
   const showRomaji = progress.script === 'romaji';
 
   useEffect(() => {
@@ -43,18 +47,23 @@ export default function ConversationBook() {
   useEffect(() => {
     setLessonNo(1);
     bookModeRef.current = false;
+    autoAdvanceRef.current = false;
+    wasPlayingRef.current = false;
     setBookMode(false);
+    setFinishedBook(false);
   }, [level]);
 
   const start = useCallback((all = false) => {
     bookModeRef.current = all;
+    autoAdvanceRef.current = Boolean(progress.autoRead) && !all;
+    setFinishedBook(false);
     setBookMode(all);
     const items = conversationItems({ data, level, lessonNo, all, withBangla: audioBangla });
     speakSeq(items, (item) => {
       if (all && item.lesson) setLessonNo(item.lesson);
       setTimeout(() => focusLine(item.el), all ? 160 : 80);
     });
-  }, [audioBangla, level, lessonNo, speakSeq]);
+  }, [audioBangla, level, lessonNo, progress.autoRead, speakSeq]);
 
   useEffect(() => {
     if (!progress.autoRead || bookModeRef.current) return undefined;
@@ -71,10 +80,31 @@ export default function ConversationBook() {
     return () => clearTimeout(timer);
   }, [bookMode, player.visible]);
 
+  // Auto-read walks through the whole Minna no Nihongo conversation book:
+  // when one lesson finishes, the next lesson opens and starts automatically.
+  useEffect(() => {
+    if (player.visible) {
+      wasPlayingRef.current = true;
+      return undefined;
+    }
+    if (!wasPlayingRef.current) return undefined;
+    wasPlayingRef.current = false;
+    if (!autoAdvanceRef.current || bookModeRef.current || !progress.autoRead) return undefined;
+    if (lessonNo >= lessonItems.length) {
+      autoAdvanceRef.current = false;
+      setFinishedBook(true);
+      return undefined;
+    }
+    const timer = setTimeout(() => setLessonNo((n) => Math.min(lessonItems.length, n + 1)), 800);
+    return () => clearTimeout(timer);
+  }, [player.visible, progress.autoRead, lessonNo, lessonItems.length]);
+
   const chooseLesson = (n) => {
     stop();
     bookModeRef.current = false;
+    autoAdvanceRef.current = false;
     setBookMode(false);
+    setFinishedBook(false);
     setLessonNo(n);
   };
 
@@ -84,6 +114,7 @@ export default function ConversationBook() {
     if (!next) {
       stop();
       bookModeRef.current = false;
+      autoAdvanceRef.current = false;
       setBookMode(false);
     }
   };
@@ -91,7 +122,9 @@ export default function ConversationBook() {
   const stopListening = () => {
     stop();
     bookModeRef.current = false;
+    autoAdvanceRef.current = false;
     setBookMode(false);
+    setFinishedBook(false);
   };
 
   const changeLevel = (nextLevel) => {
@@ -99,8 +132,6 @@ export default function ConversationBook() {
     setLevel(nextLevel);
     navigate(`/conversation/${nextLevel}`);
   };
-
-  const lessonItems = useMemo(() => data[level], [level]);
 
   return (
     <div className="space-y-5">
@@ -130,7 +161,7 @@ export default function ConversationBook() {
             <span className="min-w-0 flex-1">
               <span className="block font-extrabold">Auto-read {progress.autoRead ? 'চালু আছে' : 'বন্ধ আছে'}</span>
               <span className="subtext mt-0.5 block text-xs leading-5">
-                {progress.autoRead ? 'লেসন বদলালেই かいわ নিজে থেকে পড়া শুরু হবে。' : 'চালু করলে এই বইয়ের かいわ অটোমেটিক শোনা যাবে।'}
+                {progress.autoRead ? 'এক かいわ শেষ হলে পরের かいわ নিজে থেকে শুরু হবে — পুরো বই পর্যন্ত।' : 'চালু করলে এই বইয়ের শুরু থেকে শেষ পর্যন্ত かいわ অটোমেটিক শোনা যাবে।'}
               </span>
             </span>
             <span className={cn('relative h-8 w-14 shrink-0 rounded-full transition', progress.autoRead ? 'bg-success' : 'neu-inset')}>
@@ -154,12 +185,24 @@ export default function ConversationBook() {
           </button>
           <NeuButton onClick={toggleScript}>{showRomaji ? 'あ にほんご' : 'Aa Romaji'}</NeuButton>
           {bookMode && <span className="chip text-success">পুরো বই চলছে ・ れんぞくさいせいちゅう</span>}
+          {progress.autoRead && !bookMode && <span className="chip text-success">Auto-next ・ つぎのかいわへ</span>}
         </div>
 
         <p className="subtext mt-3 text-xs leading-6">
-          ধাপ ১: Auto-read চালু করো → ধাপ ২: লেসন বাছো → ধাপ ৩: A/B লাইন শুনে শুনে জোরে বলো। «পুরো বই» চাপলে ২৫টি かいわ একের পর এক শোনা যাবে。
+          ধাপ ১: Auto-read চালু করো → ধাপ ২: লেসন বাছো → ধাপ ৩: A/B লাইন শুনে শুনে জোরে বলো। Auto-read চালু থাকলে এক かいわ শেষে পরের かいわ; «পুরো বই» চাপলে ২৫টি かいわ একের পর এক শোনা যাবে।
         </p>
       </NeuCard>
+
+      {finishedBook && !player.visible && (
+        <NeuCard className="flex flex-wrap items-center gap-4 !border !border-success/20 !p-4">
+          <span className="neu-inset flex h-12 w-12 items-center justify-center rounded-2xl text-success"><Volume2 size={22} /></span>
+          <div className="min-w-0 flex-1">
+            <div className="font-extrabold">{level} কথোপকথনের বইয়ের Auto-read শেষ 🎉</div>
+            <p className="subtext text-xs">২৫টি かいわ শোনা হয়েছে। এখন shadowing করো অথবা কুইজ দিয়ে নিজেকে যাচাই করো।</p>
+          </div>
+          <NeuButton className="!bg-accent !text-white" onClick={() => navigate(`/quiz/${level}`)}>クイズへ ・ কুইজ</NeuButton>
+        </NeuCard>
+      )}
 
       {player.visible && (
         <NeuCard className="flex flex-wrap items-center gap-3 !p-4">
