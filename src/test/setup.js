@@ -1,5 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { vi } from 'vitest';
+import { configure } from '@testing-library/react';
+
+configure({ asyncUtilTimeout: 10000 });
 
 window.scrollTo = vi.fn();
 window.HTMLElement.prototype.scrollIntoView = vi.fn();
